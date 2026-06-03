@@ -5,6 +5,21 @@ let categorias = [];
 let chatHistorico = [];
 const now = new Date();
 
+/* ── SEGURANÇA: sanitização de HTML ── */
+/**
+ * Escapa caracteres especiais HTML para prevenir XSS.
+ * Use SEMPRE que inserir dados do servidor/usuário via innerHTML.
+ */
+function escapeHtml(str) {
+  if (str == null) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 /* ── INIT ── */
 document.addEventListener('DOMContentLoaded', () => {
   initMonthPicker();
@@ -13,6 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
     loadGastos();
     loadAlertas();
     loadCatsList();
+    verificarOnboarding();
   });
   document.getElementById('f-data').value = now.toISOString().slice(0, 10);
 
@@ -23,18 +39,32 @@ document.addEventListener('DOMContentLoaded', () => {
       if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); enviarChat(); }
     });
   }
+
+  // Fechar modais clicando fora deles
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', e => {
+      if (e.target === overlay) overlay.classList.remove('open');
+    });
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-overlay.open').forEach(o => o.classList.remove('open'));
+      fecharModalDelete();
+    }
+  });
 });
 
 /* ── NAVIGATION ── */
-function showPage(name) {
+// Recebe o próprio botão como parâmetro — evita dependência do `event` global implícito
+function showPage(name, btn) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   document.getElementById('page-' + name).classList.add('active');
-  event.currentTarget.classList.add('active');
-  if (name === 'gastos') loadGastos();
-  if (name === 'alertas') loadAlertas();
-  if (name === 'categorias') loadCatsList();
-  if (name === 'dashboard') loadDashboard();
+  if (btn) btn.classList.add('active');
+  if (name === 'gastos')      loadGastos();
+  if (name === 'alertas')     loadAlertas();
+  if (name === 'categorias')  loadCatsList();
+  if (name === 'dashboard')   loadDashboard();
 }
 
 /* ── TOAST ── */
@@ -43,6 +73,17 @@ function toast(msg, error = false) {
   t.textContent = msg;
   t.className = 'show' + (error ? ' error' : '');
   setTimeout(() => t.className = '', 3000);
+}
+
+/* ── FETCH COM TRATAMENTO DE ERRO ── */
+async function apiFetch(url, opts = {}) {
+  try {
+    const r = await fetch(url, opts);
+    return r;
+  } catch (err) {
+    toast('❌ Sem conexão com o servidor. Verifique se o app está rodando.', true);
+    throw err;
+  }
 }
 
 /* ── MONTH PICKER ── */
@@ -62,7 +103,7 @@ function getAno() { return +document.getElementById('sel-ano').value; }
 
 /* ── CATEGORIAS ── */
 async function loadCategorias() {
-  const r = await fetch('/api/categorias/');
+  const r = await apiFetch('/api/categorias/');
   categorias = await r.json();
   populateCatSelects();
 }
@@ -76,6 +117,7 @@ function populateCatSelects() {
     categorias.forEach(c => {
       const o = document.createElement('option');
       o.value = c.id;
+      // textContent é seguro — não interpreta HTML
       o.textContent = `${c.icone} ${c.nome}`;
       sel.appendChild(o);
     });
@@ -89,18 +131,50 @@ async function loadCatsList() {
     list.innerHTML = '<div class="empty"><div class="empty-icon">🏷️</div><div class="empty-text">Nenhuma categoria</div></div>';
     return;
   }
-  list.innerHTML = categorias.map(c => `
-    <div class="gasto-item">
-      <span class="gasto-icone">${c.icone}</span>
-      <div class="gasto-info">
-        <div class="gasto-desc">${c.nome}</div>
-        <div class="gasto-meta" style="color:${c.cor}">limite: R$ ${fmtNum(c.limite_mensal)}</div>
-      </div>
-      <div class="gasto-actions">
-        <button class=\"btn btn-danger\" data-id="${c.id}" data-label="${c.icone} ${c.nome}" data-type="categoria" onclick=\"abrirModalDelete(this)\">🗑</button>
-      </div>
-    </div>
-  `).join('');
+
+  // Constrói itens via DOM (evita XSS via innerHTML com dados do servidor)
+  list.innerHTML = '';
+  categorias.forEach(c => {
+    const item = document.createElement('div');
+    item.className = 'gasto-item';
+
+    const icone = document.createElement('span');
+    icone.className = 'gasto-icone';
+    icone.textContent = c.icone;
+
+    const info = document.createElement('div');
+    info.className = 'gasto-info';
+
+    const desc = document.createElement('div');
+    desc.className = 'gasto-desc';
+    desc.textContent = c.nome;
+
+    const meta = document.createElement('div');
+    meta.className = 'gasto-meta';
+    meta.style.color = c.cor;
+    meta.textContent = `limite: R$ ${fmtNum(c.limite_mensal)}`;
+
+    info.appendChild(desc);
+    info.appendChild(meta);
+
+    const actions = document.createElement('div');
+    actions.className = 'gasto-actions';
+
+    const btnDel = document.createElement('button');
+    btnDel.className = 'btn btn-danger';
+    btnDel.type = 'button';
+    btnDel.textContent = '🗑';
+    btnDel.dataset.id = c.id;
+    btnDel.dataset.label = `${c.icone} ${c.nome}`;
+    btnDel.dataset.type = 'categoria';
+    btnDel.addEventListener('click', () => abrirModalDelete(btnDel));
+
+    actions.appendChild(btnDel);
+    item.appendChild(icone);
+    item.appendChild(info);
+    item.appendChild(actions);
+    list.appendChild(item);
+  });
 }
 
 function openModalCat() {
@@ -112,16 +186,23 @@ function closeModalCat() {
 
 async function salvarCategoria() {
   const payload = {
-    nome: document.getElementById('mc-nome').value,
-    icone: document.getElementById('mc-icone').value || '📦',
-    cor: document.getElementById('mc-cor').value,
+    nome:         document.getElementById('mc-nome').value.trim(),
+    icone:        document.getElementById('mc-icone').value || '📦',
+    cor:          document.getElementById('mc-cor').value,
     limite_mensal: parseFloat(document.getElementById('mc-limite').value) || 0,
   };
   if (!payload.nome) { toast('Informe o nome da categoria', true); return; }
-  const r = await fetch('/api/categorias/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+
+  const r = await apiFetch('/api/categorias/', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
   if (r.ok) {
     toast('✔ Categoria criada!');
     closeModalCat();
+    document.getElementById('mc-nome').value = '';
+    document.getElementById('mc-icone').value = '';
     await loadCategorias();
     loadCatsList();
   } else {
@@ -131,13 +212,7 @@ async function salvarCategoria() {
 }
 
 async function _executarDeletarCategoria(id) {
-  const r = await fetch(`/api/categorias/${id}`, { method: 'DELETE' });
-  if (r.ok) { toast('Categoria removida'); await loadCategorias(); loadCatsList(); }
-  else toast('Erro ao remover categoria', true);
-}
-
-async function deletarCategoria(id) {
-  const r = await fetch(`/api/categorias/${id}`, { method: 'DELETE' });
+  const r = await apiFetch(`/api/categorias/${id}`, { method: 'DELETE' });
   if (r.ok) { toast('Categoria removida'); await loadCategorias(); loadCatsList(); }
   else toast('Erro ao remover categoria', true);
 }
@@ -145,29 +220,27 @@ async function deletarCategoria(id) {
 /* ── DASHBOARD ── */
 async function loadDashboard() {
   const mes = getMes(), ano = getAno();
-  const r = await fetch(`/api/dashboard/?mes=${mes}&ano=${ano}`);
+  const r = await apiFetch(`/api/dashboard/?mes=${mes}&ano=${ano}`);
   const d = await r.json();
 
   document.getElementById('d-total').textContent = 'R$ ' + fmtNum(d.total_mes);
   document.getElementById('d-qtd').textContent = `${d.quantidade_gastos} transações`;
   document.getElementById('d-alertas').textContent = d.alertas_pendentes;
 
-  // badge
   const badge = document.getElementById('badge-alertas');
   badge.textContent = d.alertas_pendentes;
   badge.style.display = d.alertas_pendentes > 0 ? 'inline-block' : 'none';
 
-  // ── FIX: sempre limpa antes de preencher ──
   document.getElementById('d-maior-cat').textContent = '—';
   document.getElementById('d-maior-val').textContent = '—';
 
   if (d.por_categoria.length) {
     const maior = d.por_categoria.reduce((a, b) => a.total > b.total ? a : b);
+    // textContent é seguro aqui
     document.getElementById('d-maior-cat').textContent = `${maior.categoria.icone} ${maior.categoria.nome}`;
     document.getElementById('d-maior-val').textContent = `R$ ${fmtNum(maior.total)} (${maior.percentual}%)`;
   }
 
-  // limites estourados
   const estourados = d.por_categoria.filter(c => c.uso_limite_pct >= 100).length;
   document.getElementById('d-estourados').textContent = estourados;
 
@@ -232,17 +305,21 @@ function renderChartPizza(dados) {
 
 function renderCatLimits(dados) {
   const body = document.getElementById('cat-limits-body');
-  if (!dados.length) { body.innerHTML = '<tr><td colspan="4" style="color:var(--muted);text-align:center;padding:20px">Sem dados</td></tr>'; return; }
+  if (!dados.length) {
+    body.innerHTML = '<tr><td colspan="4" style="color:var(--muted);text-align:center;padding:20px">Sem dados</td></tr>';
+    return;
+  }
+  // Usa escapeHtml nos dados que vêm do servidor
   body.innerHTML = dados.map(c => {
     const pct = Math.min(c.uso_limite_pct, 100);
     const cor = pct >= 100 ? 'var(--red)' : pct >= 80 ? 'var(--yellow)' : 'var(--green)';
     return `<tr class="cat-row">
-      <td>${c.categoria.icone} ${c.categoria.nome}</td>
+      <td>${escapeHtml(c.categoria.icone)} ${escapeHtml(c.categoria.nome)}</td>
       <td style="font-family:var(--mono)">R$ ${fmtNum(c.total)}</td>
       <td style="font-family:var(--mono);color:var(--muted)">${c.limite_mensal > 0 ? 'R$ ' + fmtNum(c.limite_mensal) : '—'}</td>
       <td style="min-width:120px">
         ${c.limite_mensal > 0 ? `
-          <span style="font-family:var(--mono);font-size:12px;color:${cor}">${c.uso_limite_pct}%</span>
+          <span style="font-family:var(--mono);font-size:12px;color:${cor}">${escapeHtml(String(c.uso_limite_pct))}%</span>
           <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${cor}"></div></div>
         ` : '<span style="color:var(--muted);font-size:12px">sem limite</span>'}
       </td>
@@ -256,7 +333,7 @@ async function loadGastos() {
   const mes = getMes(), ano = getAno();
   let url = `/api/gastos/?mes=${mes}&ano=${ano}`;
   if (catId) url += `&categoria_id=${catId}`;
-  const r = await fetch(url);
+  const r = await apiFetch(url);
   const gastos = await r.json();
   const list = document.getElementById('gastos-list');
 
@@ -265,25 +342,80 @@ async function loadGastos() {
     return;
   }
 
-  list.innerHTML = gastos.map(g => `
-    <div class="gasto-item">
-      <span class="gasto-icone">${g.categoria?.icone || '📦'}</span>
-      <div class="gasto-info">
-        <div class="gasto-desc">${g.descricao}</div>
-        <div class="gasto-meta">${g.categoria?.nome || '—'} · ${fmtDate(g.data)}</div>
-      </div>
-      <div class="gasto-valor">- R$ ${fmtNum(g.valor)}</div>
-      <div class="gasto-actions">
-        <button class="btn btn-ghost" style="padding:6px 12px;font-size:12px" onclick="abrirEdicao(${g.id},'${g.descricao}',${g.valor},'${g.data}',${g.categoria_id})">✏</button>
-        <button class=\"btn btn-danger\" data-id="${g.id}" data-label="${g.descricao}" data-type="gasto" onclick=\"abrirModalDelete(this)\">🗑</button>
-      </div>
-    </div>
-  `).join('');
+  // Constrói itens via DOM para evitar XSS (descricao é input do usuário)
+  list.innerHTML = '';
+  gastos.forEach(g => {
+    const item = document.createElement('div');
+    item.className = 'gasto-item';
+
+    const icone = document.createElement('span');
+    icone.className = 'gasto-icone';
+    icone.textContent = g.categoria?.icone || '📦';
+
+    const info = document.createElement('div');
+    info.className = 'gasto-info';
+
+    const desc = document.createElement('div');
+    desc.className = 'gasto-desc';
+    desc.textContent = g.descricao;  // textContent — seguro contra XSS
+
+    const meta = document.createElement('div');
+    meta.className = 'gasto-meta';
+    meta.textContent = `${g.categoria?.nome || '—'} · ${fmtDate(g.data)}`;
+
+    info.appendChild(desc);
+    info.appendChild(meta);
+
+    const valor = document.createElement('div');
+    valor.className = 'gasto-valor';
+    valor.textContent = `- R$ ${fmtNum(g.valor)}`;
+
+    const actions = document.createElement('div');
+    actions.className = 'gasto-actions';
+
+    const btnEdit = document.createElement('button');
+    btnEdit.className = 'btn btn-ghost';
+    btnEdit.type = 'button';
+    btnEdit.style.cssText = 'padding:6px 12px;font-size:12px';
+    btnEdit.textContent = '✏';
+    // Armazena dados no botão para evitar injeção via onclick string
+    btnEdit.dataset.id = g.id;
+    btnEdit.dataset.descricao = g.descricao;
+    btnEdit.dataset.valor = g.valor;
+    btnEdit.dataset.data = g.data;
+    btnEdit.dataset.categoriaId = g.categoria_id;
+    btnEdit.addEventListener('click', () => abrirEdicao(
+      btnEdit.dataset.id,
+      btnEdit.dataset.descricao,
+      btnEdit.dataset.valor,
+      btnEdit.dataset.data,
+      btnEdit.dataset.categoriaId,
+    ));
+
+    const btnDel = document.createElement('button');
+    btnDel.className = 'btn btn-danger';
+    btnDel.type = 'button';
+    btnDel.textContent = '🗑';
+    btnDel.dataset.id = g.id;
+    btnDel.dataset.label = g.descricao;
+    btnDel.dataset.type = 'gasto';
+    btnDel.addEventListener('click', () => abrirModalDelete(btnDel));
+
+    actions.appendChild(btnEdit);
+    actions.appendChild(btnDel);
+
+    item.appendChild(icone);
+    item.appendChild(info);
+    item.appendChild(valor);
+    item.appendChild(actions);
+    list.appendChild(item);
+  });
 }
 
 async function registrarGasto() {
+  const btn = document.getElementById('btn-salvar-gasto');
   const payload = {
-    descricao:    document.getElementById('f-desc').value,
+    descricao:    document.getElementById('f-desc').value.trim(),
     valor:        parseFloat(document.getElementById('f-valor').value),
     data:         document.getElementById('f-data').value,
     categoria_id: parseInt(document.getElementById('f-cat').value),
@@ -292,18 +424,28 @@ async function registrarGasto() {
     toast('Preencha todos os campos', true);
     return;
   }
-  const r = await fetch('/api/gastos/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-  if (r.ok) {
-    toast('✔ Gasto registrado!');
-    document.getElementById('f-desc').value = '';
-    document.getElementById('f-valor').value = '';
-    // ── FIX: atualiza lista de gastos também ──
-    loadGastos();
-    loadDashboard();
-    loadAlertas();
-  } else {
-    const e = await r.json();
-    toast(e.erro || 'Erro ao salvar', true);
+
+  // Desabilita botão para evitar duplo clique
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Salvando...'; }
+  try {
+    const r = await apiFetch('/api/gastos/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (r.ok) {
+      toast('✔ Gasto registrado!');
+      document.getElementById('f-desc').value = '';
+      document.getElementById('f-valor').value = '';
+      loadGastos();
+      loadDashboard();
+      loadAlertas();
+    } else {
+      const e = await r.json();
+      toast(e.erro || 'Erro ao salvar', true);
+    }
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '✔ Salvar Gasto'; }
   }
 }
 
@@ -318,19 +460,33 @@ function abrirEdicao(id, desc, valor, data, catId) {
 
 async function salvarEdicao() {
   const id = document.getElementById('edit-id').value;
+  const btn = document.getElementById('btn-salvar-edicao');
   const payload = {
-    descricao:    document.getElementById('edit-desc').value,
+    descricao:    document.getElementById('edit-desc').value.trim(),
     valor:        parseFloat(document.getElementById('edit-valor').value),
     data:         document.getElementById('edit-data').value,
     categoria_id: parseInt(document.getElementById('edit-cat').value),
   };
-  const r = await fetch(`/api/gastos/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-  if (r.ok) {
-    toast('✔ Gasto atualizado!');
-    document.getElementById('modal-edit').classList.remove('open');
-    loadGastos();
-    loadDashboard();
-  } else toast('Erro ao atualizar', true);
+
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Salvando...'; }
+  try {
+    const r = await apiFetch(`/api/gastos/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (r.ok) {
+      toast('✔ Gasto atualizado!');
+      document.getElementById('modal-edit').classList.remove('open');
+      loadGastos();
+      loadDashboard();
+    } else {
+      const e = await r.json();
+      toast(e.erro || 'Erro ao atualizar', true);
+    }
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Salvar'; }
+  }
 }
 
 /* ── MODAL DELETE ── */
@@ -343,12 +499,13 @@ function abrirModalDelete(btn) {
   const type  = btn.dataset.type;
   _deleteId   = id;
   _deleteType = type;
-  const titulo   = type === 'gasto' ? 'Remover gasto?' : 'Remover categoria?';
+  const titulo    = type === 'gasto' ? 'Remover gasto?' : 'Remover categoria?';
   const subtitulo = type === 'gasto'
     ? 'Essa ação não pode ser desfeita.'
     : 'Isso irá remover a categoria e <strong>todos os gastos</strong> vinculados a ela.';
   document.querySelector('#modal-delete .delete-title').textContent = titulo;
   document.querySelector('#modal-delete .delete-subtitle').innerHTML = subtitulo;
+  // textContent — label vem do servidor, não do usuário direto, mas sanitizamos por segurança
   document.getElementById('delete-item-label').textContent = label;
   document.getElementById('modal-delete').classList.add('open');
 }
@@ -361,7 +518,7 @@ function fecharModalDelete() {
 
 async function confirmarDelete() {
   if (!_deleteId || !_deleteType) return;
-  const id   = _deleteId;    // salva antes de fechar
+  const id   = _deleteId;
   const type = _deleteType;
   fecharModalDelete();
   if (type === 'gasto') await _executarDeletarGasto(id);
@@ -369,20 +526,14 @@ async function confirmarDelete() {
 }
 
 async function _executarDeletarGasto(id) {
-  const r = await fetch(`/api/gastos/${id}`, { method: 'DELETE' });
-  if (r.ok) { toast('Gasto removido'); loadGastos(); loadDashboard(); }
-  else toast('Erro ao remover', true);
-}
-
-async function deletarGasto(id) {
-  const r = await fetch(`/api/gastos/${id}`, { method: 'DELETE' });
+  const r = await apiFetch(`/api/gastos/${id}`, { method: 'DELETE' });
   if (r.ok) { toast('Gasto removido'); loadGastos(); loadDashboard(); }
   else toast('Erro ao remover', true);
 }
 
 /* ── ALERTAS ── */
 async function loadAlertas() {
-  const r = await fetch('/api/dashboard/alertas');
+  const r = await apiFetch('/api/dashboard/alertas');
   const alertas = await r.json();
   const list = document.getElementById('alertas-list');
 
@@ -396,49 +547,63 @@ async function loadAlertas() {
     return;
   }
 
+  // Usa escapeHtml para a mensagem (gerada pelo servidor, mas pode conter dados do usuário)
   list.innerHTML = alertas.map(a => `
-    <div class="alerta-item ${a.tipo} ${a.lido ? 'lido' : ''}">
+    <div class="alerta-item ${escapeHtml(a.tipo)} ${a.lido ? 'lido' : ''}">
       <div style="flex:1">
-        <div class="alerta-msg">${a.mensagem}</div>
+        <div class="alerta-msg">${escapeHtml(a.mensagem)}</div>
         <div class="alerta-time">${fmtDatetime(a.criado_em)}</div>
       </div>
-      ${!a.lido ? `<button class="btn btn-ghost" style="padding:5px 10px;font-size:12px" onclick="marcarLido(${a.id})">✓ Lido</button>` : ''}
+      ${!a.lido ? `<button class="btn btn-ghost" type="button" style="padding:5px 10px;font-size:12px" onclick="marcarLido(${Number(a.id)})">✓ Lido</button>` : ''}
     </div>
   `).join('');
 }
 
 async function marcarLido(id) {
-  await fetch(`/api/dashboard/alertas/${id}/lido`, { method: 'PATCH' });
+  await apiFetch(`/api/dashboard/alertas/${id}/lido`, { method: 'PATCH' });
   loadAlertas();
 }
 
 async function limparAlertas() {
-  await fetch('/api/dashboard/alertas/limpar', { method: 'DELETE' });
+  await apiFetch('/api/dashboard/alertas/limpar', { method: 'DELETE' });
   loadAlertas();
   toast('Alertas lidos removidos');
 }
 
 /* ── IA ── */
 async function analisarIA() {
+  const btn = document.getElementById('btn-analisar-ia');
   const box = document.getElementById('ia-response');
   box.style.display = 'block';
   box.innerHTML = '<span class="spinner"></span> Analisando seus gastos com IA...';
-  const r = await fetch('/api/ia/analisar', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ mes: getMes(), ano: getAno() }),
-  });
-  const d = await r.json();
-  box.textContent = d.analise;
+  if (btn) btn.disabled = true;
+  try {
+    const r = await apiFetch('/api/ia/analisar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mes: getMes(), ano: getAno() }),
+    });
+    const d = await r.json();
+    // textContent — resposta da IA não deve ser renderizada como HTML
+    box.textContent = d.analise || d.erro || 'Sem resposta.';
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 }
 
 async function dicaIA() {
+  const btn = document.getElementById('btn-dica-ia');
   const box = document.getElementById('ia-response');
   box.style.display = 'block';
   box.innerHTML = '<span class="spinner"></span> Buscando dica do dia...';
-  const r = await fetch('/api/ia/dica');
-  const d = await r.json();
-  box.textContent = '💡 ' + d.dica;
+  if (btn) btn.disabled = true;
+  try {
+    const r = await apiFetch('/api/ia/dica');
+    const d = await r.json();
+    box.textContent = '💡 ' + (d.dica || d.erro || 'Sem resposta.');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 }
 
 /* ── CHAT IA ── */
@@ -446,7 +611,7 @@ function appendChatMsg(role, text) {
   const msgs = document.getElementById('chat-msgs');
   const div = document.createElement('div');
   div.className = 'chat-msg chat-' + role;
-  div.textContent = text;
+  div.textContent = text;  // textContent — nunca innerHTML para mensagens do usuário
   msgs.appendChild(div);
   msgs.scrollTop = msgs.scrollHeight;
 }
@@ -455,12 +620,15 @@ async function enviarChat() {
   const input = document.getElementById('chat-input');
   const mensagem = input.value.trim();
   if (!mensagem) return;
+  if (mensagem.length > 1000) {
+    toast('Mensagem muito longa (máximo 1000 caracteres)', true);
+    return;
+  }
   input.value = '';
   input.disabled = true;
 
   appendChatMsg('user', mensagem);
 
-  // placeholder
   const msgs = document.getElementById('chat-msgs');
   const placeholder = document.createElement('div');
   placeholder.className = 'chat-msg chat-assistant chat-loading';
@@ -469,7 +637,7 @@ async function enviarChat() {
   msgs.scrollTop = msgs.scrollHeight;
 
   try {
-    const r = await fetch('/api/ia/chat', {
+    const r = await apiFetch('/api/ia/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -487,7 +655,6 @@ async function enviarChat() {
 
     chatHistorico.push({ role: 'user', content: mensagem });
     chatHistorico.push({ role: 'assistant', content: resposta });
-    // manter só últimos 10 turnos
     if (chatHistorico.length > 20) chatHistorico = chatHistorico.slice(-20);
   } catch (e) {
     placeholder.remove();
@@ -515,4 +682,159 @@ function fmtDate(iso) {
 function fmtDatetime(iso) {
   const dt = new Date(iso);
   return dt.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+/* ══════════════════════════════════════════════
+   ONBOARDING
+   ══════════════════════════════════════════════ */
+
+let _obDados = { situacao: '', objetivo: '', salario: null };
+
+async function verificarOnboarding() {
+  try {
+    const r = await apiFetch('/api/perfil/');
+    if (!r.ok) return;
+    const perfil = await r.json();
+    if (!perfil.onboarding_completo) {
+      document.getElementById('modal-onboarding').classList.add('open');
+    }
+  } catch (_) { /* se falhar, não bloqueia o app */ }
+}
+
+function obStep(n) {
+  document.querySelectorAll('.ob-step').forEach(s => s.style.display = 'none');
+  const el = document.getElementById('ob-step-' + n);
+  if (el) el.style.display = 'block';
+}
+
+function selecionarOpcao(btn, campoId) {
+  btn.closest('.ob-options').querySelectorAll('.ob-option').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  document.getElementById(campoId).value = btn.dataset.val;
+}
+
+function obProximo(atual, proximo, campoId, msgErro) {
+  const val = document.getElementById(campoId).value;
+  if (!val) { toast(msgErro, true); return; }
+  if (atual === 2) _obDados.situacao = val;
+  if (atual === 3) _obDados.objetivo = val;
+  obStep(proximo);
+}
+
+async function finalizarOnboarding() {
+  const salarioInput = document.getElementById('ob-salario').value;
+  _obDados.salario = salarioInput ? parseFloat(salarioInput) : null;
+
+  const btn = document.getElementById('btn-ob-finalizar');
+  btn.disabled = true;
+  btn.textContent = '⏳ Consultando IA...';
+
+  try {
+    const r = await apiFetch('/api/ia/sugerir-limites', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        salario:  _obDados.salario,
+        objetivo: _obDados.objetivo,
+        situacao: _obDados.situacao,
+      }),
+    });
+    const d = await r.json();
+    obStep(5);
+    _renderPreviewLimites(d.sugestoes || {}, d.explicacao || '');
+  } catch (_) {
+    toast('Erro ao consultar a IA. Tente novamente.', true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Gerar limites com IA ✨';
+  }
+}
+
+function _renderPreviewLimites(sugestoes, explicacao) {
+  document.getElementById('ob-explicacao').textContent = explicacao;
+  const container = document.getElementById('ob-limites-preview');
+  container.innerHTML = '';
+
+  Object.entries(sugestoes).forEach(([nome, valor]) => {
+    const row = document.createElement('div');
+    row.className = 'ob-limit-row';
+
+    const label = document.createElement('span');
+    label.className = 'ob-lim-label';
+
+    // Encontra ícone da categoria
+    const cat = categorias.find(c => c.nome === nome);
+    label.textContent = (cat ? cat.icone + ' ' : '') + nome;
+
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.min = '0';
+    input.step = '50';
+    input.value = valor;
+    input.dataset.cat = nome;
+    input.title = 'Ajuste o valor se quiser';
+
+    const prefix = document.createElement('span');
+    prefix.textContent = 'R$';
+    prefix.style.cssText = 'font-size:13px;color:var(--muted)';
+
+    row.appendChild(label);
+    row.appendChild(prefix);
+    row.appendChild(input);
+    container.appendChild(row);
+  });
+
+  if (!Object.keys(sugestoes).length) {
+    container.textContent = 'A IA não conseguiu gerar sugestões. Você pode configurar manualmente nas Categorias.';
+  }
+}
+
+async function aplicarLimites() {
+  const inputs = document.querySelectorAll('#ob-limites-preview input');
+  const limites = {};
+  inputs.forEach(inp => {
+    const v = parseFloat(inp.value);
+    if (!isNaN(v) && v >= 0) limites[inp.dataset.cat] = v;
+  });
+
+  const btn = document.getElementById('btn-ob-aplicar');
+  btn.disabled = true;
+  btn.textContent = '⏳ Aplicando...';
+
+  try {
+    const r = await apiFetch('/api/ia/aplicar-limites', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        limites,
+        salario:  _obDados.salario,
+        objetivo: _obDados.objetivo,
+        situacao: _obDados.situacao,
+      }),
+    });
+    if (r.ok) {
+      obStep(6);
+      await loadCategorias();
+    } else {
+      toast('Erro ao aplicar limites', true);
+    }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '✔ Aplicar esses limites';
+  }
+}
+
+async function pularOnboarding() {
+  // Marca como completo mesmo pulando para não mostrar de novo
+  await apiFetch('/api/perfil/', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ onboarding_completo: true }),
+  }).catch(() => {});
+  fecharOnboarding();
+}
+
+function fecharOnboarding() {
+  document.getElementById('modal-onboarding').classList.remove('open');
+  loadDashboard();
 }

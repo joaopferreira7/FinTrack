@@ -1,6 +1,29 @@
 from datetime import datetime
 from app import db
 
+
+class Perfil(db.Model):
+    """Perfil financeiro do usuário — usado para personalizar limites e análises de IA."""
+    __tablename__ = 'perfil'
+
+    id                   = db.Column(db.Integer, primary_key=True)
+    salario              = db.Column(db.Float, nullable=True)          # renda líquida mensal
+    objetivo             = db.Column(db.String(30), default='controlar')
+    # economizar | dividas | investir | controlar
+    situacao             = db.Column(db.String(20), default='individual')
+    # individual | casal | familia
+    onboarding_completo  = db.Column(db.Boolean, default=False)
+    atualizado_em        = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    def to_dict(self):
+        return {
+            'salario':             self.salario,
+            'objetivo':            self.objetivo,
+            'situacao':            self.situacao,
+            'onboarding_completo': self.onboarding_completo,
+        }
+
+
 class Categoria(db.Model):
     __tablename__ = 'categorias'
 
@@ -48,11 +71,11 @@ class Gasto(db.Model):
 class Alerta(db.Model):
     __tablename__ = 'alertas'
 
-    id         = db.Column(db.Integer, primary_key=True)
-    mensagem   = db.Column(db.String(300), nullable=False)
-    tipo       = db.Column(db.String(20), default='aviso')   # aviso | critico | info
-    lido       = db.Column(db.Boolean, default=False)
-    criado_em  = db.Column(db.DateTime, default=datetime.utcnow)
+    id        = db.Column(db.Integer, primary_key=True)
+    mensagem  = db.Column(db.String(300), nullable=False)
+    tipo      = db.Column(db.String(20), default='aviso')  # aviso | critico | info
+    lido      = db.Column(db.Boolean, default=False)
+    criado_em = db.Column(db.DateTime, default=datetime.utcnow)
 
     def to_dict(self):
         return {
