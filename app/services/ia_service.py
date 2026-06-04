@@ -1,0 +1,248 @@
+"""
+Serviço de Inteligência Artificial.
+
+Isola toda a lógica de comunicação com o Groq e montagem de prompts.
+Prompts carregados de arquivos .txt (editáveis sem alterar código Python).
+Erros da API traduzidos para mensagens amigáveis — nunca expõe detalhes internos.
+"""
+from __future__ import annotations
+import json
+import os
+import requests
+from flask import current_app
+from app.repositories.gasto import GastoRepository
+from app.models import Perfil, Categoria
+from app.constants import (
+    IA_TOKENS_ANALISE, IA_TOKENS_DICA,
+    IA_TOKENS_CHAT, IA_TOKENS_LIMITES,
+    IA_MSG_MAX_LEN, IA_HIST_MAX,
+    OBJETIVOS_VALIDOS, SITUACOES_VALIDAS,
+)
+from app.exceptions import ValidationError
+
+_PROMPTS_DIR = os.path.join(os.path.dirname(__file__), "..", "prompts")
+
+GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
+
+
+def _load_prompt(filename: str) -> str:
+    """Carrega prompt de arquivo .txt — separação entre código e conteúdo."""
+    path = os.path.join(_PROMPTS_DIR, filename)
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+class IAService:
+
+    def __init__(self):
+        self._gastos = GastoRepository()
+
+    # ── Groq client ───────────────────────────────────────
+
+    def _chamar_groq(self, messages: list[dict], max_tokens: int) -> str:
+        api_key = current_app.config.get("GROQ_API_KEY", "")
+        if not api_key:
+            return "⚠️ Configure GROQ_API_KEY no arquivo .env para usar análises com IA."
+
+        try:
+            resp = requests.post(
+                GROQ_API_URL,
+                headers={
+                    "Content-Type":  "application/json",
+                    "Authorization": f"Bearer {api_key}",
+                },
+                json={
+                    "model":      current_app.config["GROQ_MODEL"],
+                    "max_tokens": max_tokens,
+                    "messages":   messages,
+                },
+                timeout=current_app.config["GROQ_TIMEOUT"],
+            )
+            resp.raise_for_status()
+            return resp.json()["choices"][0]["message"]["content"]
+
+        except requests.HTTPError as e:
+            status = getattr(e.response, "status_code", "?")
+            if status == 401:
+                return "❌ Chave de API inválida. Verifique GROQ_API_KEY no .env."
+            if status == 429:
+                return "⏳ Limite de requisições atingido. Tente novamente em instantes."
+            # Não expõe e.response.text — pode conter dados sensíveis
+            current_app.logger.error("Groq HTTPError %s", status)
+            return f"❌ Erro na IA (código {status}). Tente novamente."
+
+        except requests.Timeout:
+            return "⏱️ A IA demorou demais para responder. Tente novamente."
+
+        except Exception as e:
+            current_app.logger.exception("Groq unexpected error: %s", e)
+            return "❌ Não foi possível conectar à IA."
+
+    # ── Contexto financeiro ───────────────────────────────
+
+    def _montar_contexto(self, usuario_id: int, mes: int, ano: int) -> dict:
+        por_cat  = self._gastos.resumo_por_categoria(usuario_id, mes, ano)
+        total    = sum(c["total"] for c in por_cat)
+        alertas  = [c for c in por_cat if c["uso_limite_pct"] >= 80]
+
+        linhas = "\n".join(
+            f"  - {c['categoria']['nome']}: R${c['total']:.2f} ({c['total']/total*100:.1f}%)"
+            for c in por_cat
+        ) if total > 0 else "  Nenhum gasto registrado."
+
+        return {
+            "total":         total,
+            "por_cat_texto": linhas,
+            "alertas":       [f"{a['categoria']['nome']}: {a['uso_limite_pct']}% do limite" for a in alertas],
+            "qtd":           sum(c["qtd"] for c in por_cat),
+        }
+
+    def _texto_perfil(self, perfil: Perfil | None) -> str:
+        if not perfil:
+            return ""
+        partes = []
+        if perfil.salario:
+            partes.append(f"renda líquida mensal de R${float(perfil.salario):.2f}")
+        objetivo_label = {
+            "economizar": "economizar dinheiro",
+            "dividas":    "quitar dívidas",
+            "investir":   "investir",
+            "controlar":  "controlar os gastos",
+        }.get(perfil.objetivo or "controlar", "controlar os gastos")
+        partes.append(f"objetivo: {objetivo_label}")
+        situacao_label = {
+            "individual": "individual",
+            "casal":      "casal (renda combinada)",
+            "familia":    "família com dependentes",
+        }.get(perfil.situacao or "individual", "individual")
+        partes.append(f"situação: {situacao_label}")
+        return "Perfil: " + ", ".join(partes) + "."
+
+    # ── Endpoints de IA ───────────────────────────────────
+
+    def analisar(self, usuario_id: int, mes: int, ano: int) -> dict:
+        ctx    = self._montar_contexto(usuario_id, mes, ano)
+        perfil = Perfil.query.filter_by(usuario_id=usuario_id).first()
+
+        if ctx["total"] == 0:
+            return {"analise": "Nenhum gasto registrado neste mês para analisar."}
+
+        renda_ctx = ""
+        if perfil and perfil.salario:
+            pct = ctx["total"] / float(perfil.salario) * 100
+            renda_ctx = f"\nPercentual da renda comprometido: {pct:.1f}%"
+
+        template = _load_prompt("analise.txt")
+        user_msg = template.format(
+            mes=mes, ano=ano,
+            perfil=self._texto_perfil(perfil),
+            total=ctx["total"],
+            renda_ctx=renda_ctx,
+            qtd=ctx["qtd"],
+            por_cat=ctx["por_cat_texto"],
+            alertas=(", ".join(ctx["alertas"]) if ctx["alertas"] else "Nenhum limite ultrapassado."),
+        )
+
+        analise = self._chamar_groq([
+            {"role": "system", "content": "Você é um consultor financeiro pessoal amigável. Responda em português brasileiro."},
+            {"role": "user",   "content": user_msg},
+        ], IA_TOKENS_ANALISE)
+
+        return {"analise": analise, "mes": mes, "ano": ano}
+
+    def dica_do_dia(self, usuario_id: int) -> dict:
+        perfil  = Perfil.query.filter_by(usuario_id=usuario_id).first()
+        ctx_str = self._texto_perfil(perfil) if perfil else ""
+        dica    = self._chamar_groq([{
+            "role":    "user",
+            "content": f"{ctx_str}\nDê uma dica financeira prática em 2-3 frases, em português informal.",
+        }], IA_TOKENS_DICA)
+        return {"dica": dica}
+
+    def chat(self, usuario_id: int, mes: int, ano: int, mensagem: str, historico: list[dict]) -> dict:
+        if len(mensagem) > IA_MSG_MAX_LEN:
+            raise ValidationError(f"Mensagem muito longa (máximo {IA_MSG_MAX_LEN} caracteres).")
+
+        ctx    = self._montar_contexto(usuario_id, mes, ano)
+        perfil = Perfil.query.filter_by(usuario_id=usuario_id).first()
+
+        renda_linha = ""
+        if perfil and perfil.salario and ctx["total"] > 0:
+            renda_linha = f"\n- Percentual da renda usado: {ctx['total']/float(perfil.salario)*100:.1f}%"
+
+        system_template = _load_prompt("chat_system.txt")
+        system_msg = system_template.format(
+            perfil=self._texto_perfil(perfil),
+            mes=mes, ano=ano,
+            total=ctx["total"],
+            qtd=ctx["qtd"],
+            renda_linha=renda_linha,
+            por_cat=ctx["por_cat_texto"],
+            alertas=("; ".join(ctx["alertas"]) if ctx["alertas"] else "Nenhum."),
+        )
+
+        messages = [{"role": "system", "content": system_msg}]
+        for h in historico[-IA_HIST_MAX:]:
+            role    = h.get("role", "")
+            content = str(h.get("content", "")).strip()
+            if role in ("user", "assistant") and content:
+                messages.append({"role": role, "content": content[:IA_MSG_MAX_LEN]})
+        messages.append({"role": "user", "content": mensagem})
+
+        resposta = self._chamar_groq(messages, IA_TOKENS_CHAT)
+        return {"resposta": resposta}
+
+    def sugerir_limites(self, usuario_id: int, salario: float | None, objetivo: str, situacao: str) -> dict:
+        categorias = Categoria.query.filter_by(usuario_id=usuario_id).order_by(Categoria.nome).all()
+        if not categorias:
+            raise ValidationError("Nenhuma categoria cadastrada.")
+
+        nomes = ", ".join(c.nome for c in categorias)
+        template = _load_prompt("sugerir_limites.txt")
+        prompt = template.format(
+            salario=f"R${salario:.2f}" if salario else "não informada (use valores de referência)",
+            objetivo=objetivo,
+            situacao=situacao,
+            categorias=nomes,
+        )
+
+        raw = self._chamar_groq([{"role": "user", "content": prompt}], IA_TOKENS_LIMITES)
+
+        try:
+            limpo = raw.strip()
+            if "```" in limpo:
+                limpo = limpo.split("```")[1]
+                if limpo.startswith("json"):
+                    limpo = limpo[4:]
+            parsed    = json.loads(limpo)
+            sugestoes = {
+                k: round(float(v), 2)
+                for k, v in parsed.get("sugestoes", {}).items()
+                if float(v) > 0
+            }
+            return {"sugestoes": sugestoes, "explicacao": parsed.get("explicacao", "")}
+        except (json.JSONDecodeError, ValueError, KeyError):
+            current_app.logger.error("Groq retornou JSON inválido: %s", raw[:200])
+            return {"sugestoes": {}, "explicacao": raw, "erro_parse": True}
+
+    def aplicar_limites(self, usuario_id: int, limites: dict, perfil_dados: dict) -> dict:
+        atualizadas = 0
+        for cat in Categoria.query.filter_by(usuario_id=usuario_id).all():
+            if cat.nome in limites:
+                cat.limite_mensal = limites[cat.nome]
+                atualizadas += 1
+
+        perfil = Perfil.query.filter_by(usuario_id=usuario_id).first()
+        if not perfil:
+            perfil = Perfil(usuario_id=usuario_id)
+            from app.extensions import db
+            db.session.add(perfil)
+
+        for campo in ("salario", "objetivo", "situacao"):
+            if campo in perfil_dados and perfil_dados[campo] is not None:
+                setattr(perfil, campo, perfil_dados[campo])
+        perfil.onboarding_completo = True
+
+        from app.extensions import db
+        db.session.commit()
+        return {"atualizadas": atualizadas}

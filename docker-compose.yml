@@ -1,14 +1,75 @@
-version: '3.9'
+version: "3.9"
+
+# docker-compose.yml — ambiente de PRODUÇÃO
+# Para desenvolvimento local use: docker-compose -f docker-compose.dev.yml up
 
 services:
-  fintrack:
-    build: .
-    container_name: fintrack_app
-    ports:
-      - "5000:5000"
-    volumes:
-      - ./fintrack.db:/app/fintrack.db
-    environment:
-      - SECRET_KEY=fintrack-secret-production
-      - GROQ_API_KEY=${GROQ_API_KEY}
+
+  # ── Banco de dados PostgreSQL ────────────────────────────
+  db:
+    image: postgres:16-alpine
     restart: unless-stopped
+    environment:
+      POSTGRES_DB:       fintrack
+      POSTGRES_USER:     fintrack
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD não definido no .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fintrack -d fintrack"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # ── Redis (cache + rate limiting) ───────────────────────
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  # ── Aplicação Flask ──────────────────────────────────────
+  app:
+    build:
+      context: .
+      target: final
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      FLASK_ENV:     production
+      DATABASE_URL:  postgresql://fintrack:${DB_PASSWORD}@db:5432/fintrack
+      SECRET_KEY:    ${SECRET_KEY:?SECRET_KEY não definido no .env}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?JWT_SECRET_KEY não definido no .env}
+      GROQ_API_KEY:  ${GROQ_API_KEY:-}
+      REDIS_URL:     redis://redis:6379/0
+      CORS_ORIGINS:  ${CORS_ORIGINS:-http://localhost}
+    expose:
+      - "8000"
+
+  # ── Nginx (proxy reverso + SSL) ──────────────────────────
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - nginx_logs:/var/log/nginx
+
+volumes:
+  postgres_data:
+    driver: local
+  nginx_logs:
+    driver: local

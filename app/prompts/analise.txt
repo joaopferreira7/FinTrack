@@ -1,0 +1,19 @@
+Analise os gastos de {mes:02d}/{ano}:
+
+{perfil}
+
+Total gasto: R${total:.2f}{renda_ctx}
+Transações: {qtd}
+
+Por categoria:
+{por_cat}
+
+Alertas de limite: {alertas}
+
+Forneça:
+1. Avaliação geral considerando o perfil (2-3 frases)
+2. Ponto mais preocupante (1-2 frases)
+3. 2 dicas práticas alinhadas ao objetivo do usuário
+4. Mensagem motivacional curta
+
+Responda em texto simples, sem markdown excessivo.

@@ -569,14 +569,116 @@
       font-family: var(--mono); font-size: 13px;
       text-align: right;
     }
+
+    /* AUTH SCREEN */
+    #auth-container {
+      width: 100vw; min-height: 100vh;
+      background: var(--bg);
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px;
+    }
+    .auth-wrapper { width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; gap: 28px; }
+    .auth-brand { text-align: center; }
+    .auth-logo { font-size: 36px; font-weight: 800; color: var(--text); letter-spacing: -1px; }
+    .auth-logo span { color: var(--green); }
+    .auth-tagline { color: var(--muted); font-size: 14px; margin-top: 4px; }
+    .auth-card {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px 28px;
+      display: flex; flex-direction: column; gap: 20px;
+      box-shadow: 0 16px 48px rgba(0,0,0,.35);
+      animation: slideUp .3s ease;
+    }
+    .auth-title { font-size: 20px; font-weight: 700; color: var(--text); margin: 0; text-align: center; }
+    .auth-erro { color: #ef4444; font-size: 13px; text-align: center; min-height: 18px; margin: 0; }
+    .auth-field { display: flex; flex-direction: column; gap: 6px; }
+    .auth-field label { font-size: 13px; color: var(--muted); }
+    .auth-field input {
+      padding: 12px 14px;
+      background: var(--bg-hover);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      color: var(--text); font-size: 14px;
+      transition: border-color .2s;
+    }
+    .auth-field input:focus { outline: none; border-color: var(--green); }
+    .auth-switch { text-align: center; font-size: 13px; color: var(--muted); margin: 0; }
+    .auth-link { background: none; border: none; color: var(--green); cursor: pointer; font-size: 13px; text-decoration: underline; }
+    #app-container { width: 100%; }
   </style>
 </head>
 <body>
 
+<!-- ══ TELA DE AUTENTICAÇÃO (visível antes do login) ══ -->
+<div id="auth-container" style="display:none">
+  <div class="auth-wrapper">
+    <div class="auth-brand">
+      <div class="auth-logo">Fin<span>Track</span></div>
+      <p class="auth-tagline">Controle financeiro inteligente</p>
+    </div>
+
+    <!-- Formulário de Login -->
+    <div id="form-login" class="auth-card">
+      <h2 class="auth-title">Entrar na sua conta</h2>
+      <p id="auth-erro" class="auth-erro"></p>
+
+      <div class="auth-field">
+        <label for="auth-email">E-mail</label>
+        <input type="email" id="auth-email" placeholder="seu@email.com" autocomplete="email">
+      </div>
+      <div class="auth-field">
+        <label for="auth-senha">Senha</label>
+        <input type="password" id="auth-senha" placeholder="••••••••" autocomplete="current-password"
+               onkeydown="if(event.key==='Enter') login()">
+      </div>
+
+      <button id="btn-login" type="button" class="btn btn-primary" style="width:100%;padding:14px;font-size:15px" onclick="login()">
+        Entrar
+      </button>
+      <p class="auth-switch">
+        Não tem conta? <button type="button" class="auth-link" onclick="abrirRegistro()">Criar conta grátis</button>
+      </p>
+    </div>
+
+    <!-- Formulário de Registro -->
+    <div id="form-registro" class="auth-card" style="display:none">
+      <h2 class="auth-title">Criar conta</h2>
+      <p id="reg-erro" class="auth-erro"></p>
+
+      <div class="auth-field">
+        <label for="reg-nome">Nome</label>
+        <input type="text" id="reg-nome" placeholder="Seu nome" autocomplete="name">
+      </div>
+      <div class="auth-field">
+        <label for="reg-email">E-mail</label>
+        <input type="email" id="reg-email" placeholder="seu@email.com" autocomplete="email">
+      </div>
+      <div class="auth-field">
+        <label for="reg-senha">Senha</label>
+        <input type="password" id="reg-senha" placeholder="Mínimo 8 caracteres com letras e números"
+               autocomplete="new-password">
+      </div>
+
+      <button id="btn-registro" type="button" class="btn btn-primary" style="width:100%;padding:14px;font-size:15px" onclick="registro()">
+        Criar conta
+      </button>
+      <p class="auth-switch">
+        Já tem conta? <button type="button" class="auth-link" onclick="abrirLogin()">Entrar</button>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ══ APLICAÇÃO PRINCIPAL (visível após login) ══ -->
+<div id="app-container" style="display:none;width:100%">
+
 <!-- SIDEBAR -->
 <aside class="sidebar">
   <div class="logo">Fin<span>Track</span></div>
-  <div class="logo-sub">controle financeiro</div>
+  <div class="logo-sub" id="user-nome" style="font-size:11px;color:var(--muted);margin-top:2px;padding:0 16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>
 
   <button class="nav-item active" onclick="showPage('dashboard', this)">
     <span class="nav-icon">📊</span><span>Dashboard</span>
@@ -598,6 +700,9 @@
     </button>
     <button class="nav-item" onclick="showPage('categorias', this)">
       <span class="nav-icon">🏷️</span><span>Categorias</span>
+    </button>
+    <button class="nav-item" onclick="logout()" style="color:var(--muted)">
+      <span class="nav-icon">🚪</span><span>Sair</span>
     </button>
   </div>
 </aside>
@@ -951,6 +1056,9 @@
 
   </div>
 </div>
+
+</main>
+</div><!-- /#app-container -->
 
 <script src="/static/js/app.js"></script>
 </body>

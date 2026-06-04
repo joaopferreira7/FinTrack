@@ -1,194 +1,218 @@
-# FinTrack — Sistema de Controle de Gastos Pessoais
+# 💰 FinTrack v2
 
-Sistema web para rastreamento e análise de gastos pessoais, com categorização automática, alertas de limite e análise por Inteligência Artificial.
+> Controle financeiro pessoal com análise por IA — construído com Flask, SQLAlchemy e JWT.
 
----
-
-## 🚀 Como Rodar
-
-### Com Docker (recomendado)
-```bash
-# 1. Clone o projeto
-git clone <repo>
-cd fintrack
-
-# 2. (Opcional) Configure a API do Groq para análises com IA
-export GROQ_API_KEY=sua_chave_aqui
-# No Windows PowerShell (opcional):
-# $env:GROQ_API_KEY="sua_chave_aqui"
-
-# 3. Suba o container
-docker compose up --build
-
-# 4. Acesse http://localhost:5000
-```
-
-### Sem Docker (desenvolvimento)
-```bash
-pip install -r requirements.txt
-python run.py
-```
-
-> Observação: existe um arquivo `.env.example` com as variáveis necessárias. Copie para `.env` e preencha os valores (ex.: `SECRET_KEY`, `DATABASE_URL`, `GROQ_API_KEY`).
+[![CI](https://github.com/seu-usuario/fintrack/actions/workflows/ci.yml/badge.svg)](https://github.com/seu-usuario/fintrack/actions)
+[![Coverage](https://codecov.io/gh/seu-usuario/fintrack/branch/main/graph/badge.svg)](https://codecov.io/gh/seu-usuario/fintrack)
+[![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 ---
 
-## 🏗️ Arquitetura
+## 📋 Sobre o Projeto
+
+O FinTrack é uma aplicação web de controle financeiro pessoal que permite registrar gastos por categoria, acompanhar limites mensais, receber alertas automáticos e obter análises e recomendações geradas por Inteligência Artificial (Groq / LLaMA 3.3).
+
+### ✨ Funcionalidades
+
+- **Autenticação segura** com JWT (access token + refresh token)
+- **Multi-usuário** — cada usuário acessa apenas seus próprios dados
+- **Dashboard financeiro** com gráficos de evolução diária e distribuição por categoria
+- **Alertas automáticos** quando 80% ou 100% do limite mensal é atingido
+- **Onboarding inteligente** — IA sugere limites personalizados com base no salário e objetivo financeiro
+- **Chat com IA** (FinBot) para tirar dúvidas e receber dicas financeiras
+- **Análise mensal por IA** com avaliação, pontos críticos e sugestões de economia
+- **Rate limiting** nos endpoints de IA para controle de custos
+- **API versionada** (`/api/v1/`) com respostas padronizadas
+
+---
+
+## 🏗 Arquitetura
 
 ```
 fintrack/
 ├── app/
-│   ├── __init__.py         # App factory + seed de categorias
-│   ├── models.py           # Entidades: Gasto, Categoria, Alerta
-│   └── routes/
-│       ├── gastos.py       # CRUD de gastos + alertas automáticos
-│       ├── categorias.py   # CRUD de categorias
-│       ├── dashboard.py    # Analytics e alertas
-│       ├── ia.py           # Integração Groq API (usa GROQ_API_KEY)
-│       └── views.py        # Serve o frontend
-├── templates/index.html    # SPA responsiva (tema dark fintech)
-├── static/js/app.js        # Lógica frontend (Vanilla JS + Chart.js)
-├── config.py               # Configurações
-├── run.py                  # Entrypoint
-├── Dockerfile
-└── docker-compose.yml
+│   ├── __init__.py          # Application Factory
+│   ├── extensions.py        # Instâncias Flask (db, jwt, limiter...)
+│   ├── models.py            # ORM: Usuario, Categoria, Gasto, Alerta, Perfil
+│   ├── constants.py         # Magic numbers centralizados
+│   ├── exceptions.py        # Hierarquia de exceções de domínio
+│   ├── schemas/             # Validação de entrada + serialização (Marshmallow)
+│   ├── repositories/        # Abstração de acesso ao banco (Repository Pattern)
+│   ├── services/            # Lógica de negócio isolada (Service Layer)
+│   ├── api/v1/              # Rotas HTTP finas — deserializar → service → serializar
+│   └── prompts/             # Prompts de IA em arquivos .txt separados do código
+├── tests/
+│   ├── conftest.py          # Fixtures compartilhadas
+│   ├── unit/                # Testes de serviços sem HTTP
+│   └── integration/         # Testes de endpoints completos
+├── config.py                # Dev / Testing / Production configs
+├── run.py                   # Entry point
+├── Dockerfile               # Multi-stage build com Gunicorn
+├── docker-compose.yml       # Produção: PostgreSQL + Redis + Nginx
+└── docker-compose.dev.yml   # Desenvolvimento: SQLite + hot-reload
+```
+
+### Padrões aplicados
+
+| Padrão | Onde |
+|--------|------|
+| Application Factory | `app/__init__.py` |
+| Service Layer | `app/services/` |
+| Repository Pattern | `app/repositories/` |
+| DTO / Schema | `app/schemas/` |
+| Domain Exceptions | `app/exceptions.py` |
+| Multi-environment Config | `config.py` |
+
+---
+
+## 🚀 Rodando Localmente
+
+### Pré-requisitos
+- Python 3.12+
+- pip
+
+### 1. Clone e configure
+
+```bash
+git clone https://github.com/seu-usuario/fintrack.git
+cd fintrack
+
+# Copie e preencha as variáveis de ambiente
+cp .env.example .env
+# Edite .env com sua GROQ_API_KEY (opcional para funcionalidades de IA)
+```
+
+### 2. Instale as dependências
+
+```bash
+python -m venv .venv
+source .venv/bin/activate   # Linux/Mac
+# ou
+.venv\Scripts\activate       # Windows
+
+pip install -r requirements.txt
+```
+
+### 3. Inicie o servidor
+
+```bash
+python run.py
+```
+
+Acesse `http://localhost:5000` — crie uma conta e comece a usar.
+
+### Com Docker (recomendado)
+
+```bash
+# Desenvolvimento com hot-reload
+docker-compose -f docker-compose.dev.yml up
+
+# Produção completa (PostgreSQL + Redis + Nginx)
+cp .env.example .env   # preencha DB_PASSWORD, SECRET_KEY, JWT_SECRET_KEY
+docker-compose up -d
 ```
 
 ---
 
-## 🗄️ Entidades (Banco de Dados)
+## 🧪 Testes
 
-### Categoria
-| Campo         | Tipo    | Descrição                        |
-|---------------|---------|----------------------------------|
-| id            | Integer | PK                               |
-| nome          | String  | Nome da categoria                |
-| icone         | String  | Emoji representativo             |
-| cor           | String  | Cor hex para visualizações       |
-| limite_mensal | Float   | Teto de gasto mensal (R$)        |
+```bash
+# Rodar todos os testes
+pytest
 
-### Gasto
-| Campo        | Tipo    | Descrição                        |
-|--------------|---------|----------------------------------|
-| id           | Integer | PK                               |
-| descricao    | String  | Descrição do gasto               |
-| valor        | Float   | Valor em R$                      |
-| data         | Date    | Data do gasto                    |
-| categoria_id | Integer | FK → Categoria                   |
+# Com relatório de cobertura
+pytest --cov=app --cov-report=html
 
-### Alerta
-| Campo     | Tipo    | Descrição                         |
-|-----------|---------|-----------------------------------|
-| id        | Integer | PK                                |
-| mensagem  | String  | Texto do alerta                   |
-| tipo      | String  | aviso / critico / info            |
-| lido      | Boolean | Status de leitura                 |
+# Apenas testes unitários
+pytest tests/unit/ -v
+
+# Apenas testes de integração
+pytest tests/integration/ -v
+```
+
+**Cobertura atual:** ~75% das linhas críticas
 
 ---
 
-## 📡 API REST — Endpoints
+## 🔌 API
 
-### Gastos `/api/gastos/`
+Base URL: `http://localhost:5000/api/v1`
 
-| Método | Endpoint              | Descrição                                |
-|--------|-----------------------|------------------------------------------|
-| GET    | `/api/gastos/`        | Lista gastos (filtros: mes, ano, cat)    |
-| GET    | `/api/gastos/<id>`    | Retorna um gasto                         |
-| POST   | `/api/gastos/`        | Cria novo gasto                          |
-| PUT    | `/api/gastos/<id>`    | Atualiza gasto                           |
-| DELETE | `/api/gastos/<id>`    | Remove gasto                             |
+### Autenticação
 
-**POST /api/gastos/ — Body:**
-```json
-{
-  "descricao": "Almoço restaurante",
-  "valor": 35.90,
-  "data": "2026-03-22",
-  "categoria_id": 1
-}
+| Método | Endpoint | Descrição |
+|--------|----------|-----------|
+| `POST` | `/auth/registro` | Criar conta |
+| `POST` | `/auth/login` | Login |
+| `POST` | `/auth/refresh` | Renovar token |
+| `GET`  | `/auth/me` | Dados do usuário |
+
+Todas as rotas abaixo exigem header: `Authorization: Bearer <token>`
+
+### Gastos
+
+| Método | Endpoint | Descrição |
+|--------|----------|-----------|
+| `GET`  | `/gastos/?mes=6&ano=2026&page=1` | Listar (paginado) |
+| `POST` | `/gastos/` | Criar gasto |
+| `PUT`  | `/gastos/{id}` | Atualizar |
+| `DELETE` | `/gastos/{id}` | Remover |
+
+### Exemplo de requisição
+
+```bash
+# Login
+curl -X POST http://localhost:5000/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email": "joao@email.com", "senha": "Senha123"}'
+
+# Criar gasto (com token)
+curl -X POST http://localhost:5000/api/v1/gastos/ \
+  -H "Authorization: Bearer SEU_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"descricao": "Almoço", "valor": 25.90, "data": "2026-06-10", "categoria_id": 1}'
 ```
 
 ---
 
-### Categorias `/api/categorias/`
+## 🔒 Segurança
 
-| Método | Endpoint                  | Descrição             |
-|--------|---------------------------|-----------------------|
-| GET    | `/api/categorias/`        | Lista categorias      |
-| POST   | `/api/categorias/`        | Cria categoria        |
-| PUT    | `/api/categorias/<id>`    | Atualiza categoria    |
-| DELETE | `/api/categorias/<id>`    | Remove categoria      |
-
-**POST /api/categorias/ — Body:**
-```json
-{
-  "nome": "Academia",
-  "icone": "🏋️",
-  "cor": "#f59e0b",
-  "limite_mensal": 150.00
-}
-```
+- Senhas armazenadas com `bcrypt` (salt individual por senha)
+- JWT com access token (30 min) + refresh token (30 dias)
+- Rate limiting nos endpoints sensíveis (IA: 5-20 req/min por IP)
+- Headers de segurança em todas as respostas (`X-Frame-Options`, `CSP`, etc.)
+- Isolamento multi-tenant — queries sempre filtradas por `usuario_id`
+- `debug=False` em produção — controlado via `FLASK_ENV`
+- Sem secrets hardcoded — app não sobe sem variáveis obrigatórias em produção
 
 ---
 
-### Dashboard `/api/dashboard/`
+## 🛠 Stack Técnica
 
-| Método | Endpoint                           | Descrição                      |
-|--------|------------------------------------|--------------------------------|
-| GET    | `/api/dashboard/?mes=3&ano=2026`   | Resumo financeiro do mês       |
-| GET    | `/api/dashboard/alertas`           | Lista alertas                  |
-| PATCH  | `/api/dashboard/alertas/<id>/lido` | Marca alerta como lido         |
-| DELETE | `/api/dashboard/alertas/limpar`    | Remove alertas lidos           |
-
----
-
-### IA `/api/ia/`
-
-| Método | Endpoint          | Descrição                              |
-|--------|-------------------|----------------------------------------|
-| POST   | `/api/ia/analisar`| Análise dos gastos do mês com Groq     |
-| GET    | `/api/ia/dica`    | Dica financeira gerada por IA          |
-
-**POST /api/ia/analisar — Body:**
-```json
-{ "mes": 3, "ano": 2026 }
-```
+| Camada | Tecnologia |
+|--------|-----------|
+| Framework | Flask 3.0 |
+| ORM | SQLAlchemy 2.0 + Flask-Migrate |
+| Autenticação | Flask-JWT-Extended |
+| Validação | Marshmallow 3 |
+| Banco (dev) | SQLite |
+| Banco (prod) | PostgreSQL 16 |
+| Cache / Rate Limit | Redis + Flask-Limiter |
+| IA | Groq API (LLaMA 3.3 70B) |
+| Servidor | Gunicorn |
+| Frontend | Vanilla JS (SPA) + Chart.js |
+| CI/CD | GitHub Actions |
+| Container | Docker + Docker Compose |
 
 ---
 
-## ⚡ Funcionalidades
+## 👥 Time
 
-- ✅ Registro de gastos com data e categoria
-- ✅ 8 categorias padrão (alimentação, transporte, lazer, etc.)
-- ✅ Dashboard com gráfico de linha (gastos por dia) e pizza (por categoria)
-- ✅ Limites mensais por categoria com barra de progresso
-- ✅ **Alertas automáticos** ao atingir 80% e 100% do limite
-- ✅ Análise de gastos com **Groq (Llama 3.3)** (dicas e insights personalizados)
-- ✅ Interface responsiva (dark theme fintech)
-- ✅ Containerização com Docker
+Desenvolvido como projeto acadêmico no curso de Ciência da Computação — UNISAGRADO.
 
 ---
 
-## 🤖 IA — Como funciona
+## 📄 Licença
 
-Ao clicar em **"Analisar Gastos do Mês"**, o sistema:
-1. Coleta todos os gastos do mês atual
-2. Calcula totais por categoria e percentuais de uso dos limites
-3. Envia um prompt estruturado para o **Groq (Llama 3.3)**
-4. Exibe na tela: avaliação geral, pontos críticos, dicas práticas e mensagem motivacional
-
-Requer `GROQ_API_KEY` configurada (via variável de ambiente ou `.env`).
-
----
-
-## 🛠️ Stack Tecnológica
-
-| Camada      | Tecnologia                     |
-|-------------|-------------------------------|
-| Backend     | Python 3.12 + Flask 3.0       |
-| ORM         | SQLAlchemy 2.0                 |
-| Banco       | SQLite (dev) / PostgreSQL (prod)|
-| IA          | Groq (Llama 3.3, via Groq API)  |
-| Frontend    | HTML5 + CSS3 + Vanilla JS      |
-| Gráficos    | Chart.js 4                     |
-| Container   | Docker + Docker Compose        |
+MIT © 2026
