@@ -155,9 +155,16 @@ class Alerta(db.Model):
     lido       = db.Column(db.Boolean, default=False, nullable=False)
     criado_em  = db.Column(db.DateTime, default=utcnow, nullable=False)
 
+    # Origem do alerta de limite: permite emitir no máximo um por
+    # (categoria, mês, nível). Nulos em alertas criados antes desta coluna.
+    categoria_id = db.Column(db.Integer, db.ForeignKey("categorias.id", ondelete="CASCADE"), nullable=True)
+    mes          = db.Column(db.SmallInteger, nullable=True)
+    ano          = db.Column(db.SmallInteger, nullable=True)
+
     __table_args__ = (
         db.Index("idx_alerta_usuario_lido", "usuario_id", "lido"),
         db.Index("idx_alerta_criado",       "criado_em"),
+        db.Index("idx_alerta_origem",       "usuario_id", "categoria_id", "ano", "mes"),
     )
 
     def to_dict(self) -> dict:

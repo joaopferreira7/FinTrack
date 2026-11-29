@@ -33,9 +33,9 @@ Cada item abaixo tem um critério de pronto verificável. A ordem das fases é a
 
 - [x] **2.0 JSON inválido virava `{}`.** Encontrado no smoke test da Fase 1: um corpo malformado respondia "campo obrigatório ausente". Agora responde 400 `INVALID_JSON`.
 
-- [ ] **2.1 Alertas duplicados.** `GastoService._verificar_limite` cria um alerta novo a cada gasto lançado enquanto a categoria estiver acima de 80%. Dez lançamentos no mês geram dez alertas iguais. Correção: emitir no máximo um alerta por (categoria, mês, nível), ou seja, um `aviso` ao cruzar 80% e um `critico` ao cruzar 100%. Isso pode exigir colunas `categoria_id`/`periodo` em `Alerta` e uma migration.
+- [x] **2.1 Alertas duplicados.** `GastoService._verificar_limite` cria um alerta novo a cada gasto lançado enquanto a categoria estiver acima de 80%. Dez lançamentos no mês geram dez alertas iguais. Correção: emitir no máximo um alerta por (categoria, mês, nível), ou seja, um `aviso` ao cruzar 80% e um `critico` ao cruzar 100%. Isso pode exigir colunas `categoria_id`/`periodo` em `Alerta` e uma migration.
   *Pronto quando:* existir um teste que lança 5 gastos acima de 80% e espera exatamente 1 alerta.
-- [ ] **2.2 Editar ou excluir um gasto não reavalia os alertas.** `atualizar` não chama `_verificar_limite`. Aumentar o valor de um gasto pode estourar o limite sem gerar alerta. Decidir a regra e cobrir com teste.
+- [x] **2.2 Editar ou excluir um gasto não reavalia os alertas.** `atualizar` não chama `_verificar_limite`. Aumentar o valor de um gasto pode estourar o limite sem gerar alerta. Decidir a regra e cobrir com teste.
 - [ ] **2.3 Fluxos no navegador.** Passar manualmente por registro, onboarding com IA, lançamento, edição e exclusão de gasto, alertas, troca de mês, chat, reset de senha e expiração do token com refresh. Anotar o que quebrar e virar item aqui. Não existe teste automatizado do frontend.
 
 ## Fase 3 — CI e qualidade

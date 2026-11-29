@@ -12,9 +12,17 @@ from app.constants import CAT_ALERTA_PCT_AVISO, CAT_ALERTA_PCT_CRITICO
 from app.exceptions import NotFoundError
 from app.extensions import db
 from app.models import Alerta, Gasto
+from app.repositories.alerta import AlertaRepository
 from app.repositories.categoria import CategoriaRepository
 from app.repositories.gasto import GastoRepository
 from app.utils import utcnow
+
+# Um alerta já emitido "cobre" o próprio nível e os mais brandos: depois do
+# crítico, voltar para a faixa de aviso (ex: um gasto apagado) não gera aviso.
+_NIVEIS_QUE_COBREM: dict[str, tuple[str, ...]] = {
+    "aviso":   ("aviso", "critico"),
+    "critico": ("critico",),
+}
 
 
 class GastoService:
@@ -22,6 +30,7 @@ class GastoService:
     def __init__(self):
         self._gastos     = GastoRepository()
         self._categorias = CategoriaRepository()
+        self._alertas    = AlertaRepository()
 
     def listar(self, usuario_id: int, **filtros) -> dict:
         """Lista gastos paginados com filtros opcionais."""
@@ -69,6 +78,10 @@ class GastoService:
             gasto.categoria_id = dados["categoria_id"]
 
         db.session.commit()
+
+        # Valor, data ou categoria novos podem levar a categoria ao limite.
+        self._verificar_limite(gasto)
+
         return gasto.to_dict()
 
     def deletar(self, id: int, usuario_id: int) -> None:
@@ -105,7 +118,19 @@ class GastoService:
             return
 
         mensagem, tipo = aviso
-        db.session.add(Alerta(usuario_id=gasto.usuario_id, mensagem=mensagem, tipo=tipo))
+        mes, ano = gasto.data.month, gasto.data.year
+
+        # Um alerta por (categoria, mês, nível): já avisado neste nível — ou
+        # num mais grave — não avisa de novo a cada lançamento.
+        if self._alertas.existe_para_periodo(
+            gasto.usuario_id, cat.id, mes, ano, _NIVEIS_QUE_COBREM[tipo]
+        ):
+            return
+
+        db.session.add(Alerta(
+            usuario_id=gasto.usuario_id, mensagem=mensagem, tipo=tipo,
+            categoria_id=cat.id, mes=mes, ano=ano,
+        ))
         db.session.commit()
 
     @staticmethod
