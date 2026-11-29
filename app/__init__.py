@@ -49,8 +49,28 @@ def create_app(config_override: dict | None = None) -> Flask:
     _register_error_handlers(app)
     _register_jwt_callbacks(app)
     _register_security_headers(app)
+    _avisar_configuracao_incompleta(app)
 
     return app
+
+
+def _avisar_configuracao_incompleta(app: Flask) -> None:
+    """
+    Fora de dev, aponta no log de inicialização o que faz a recuperação de
+    senha falhar em silêncio. Não derruba a app: o resto funciona sem e-mail.
+    """
+    if app.config.get("DEBUG") or app.config.get("TESTING"):
+        return
+    if not app.config.get("MAIL_USERNAME"):
+        app.logger.warning(
+            "MAIL_USERNAME não definido: e-mails de recuperação de senha não serão enviados."
+        )
+    frontend = app.config.get("FRONTEND_URL", "")
+    if "localhost" in frontend or "127.0.0.1" in frontend:
+        app.logger.warning(
+            "FRONTEND_URL aponta para %s: os links enviados por e-mail não vão abrir "
+            "para o usuário. Defina a URL pública do site.", frontend
+        )
 
 
 def _register_blueprints(app: Flask) -> None:

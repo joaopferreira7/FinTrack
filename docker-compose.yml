@@ -53,6 +53,17 @@ services:
       # 1 proxy (o nginx abaixo) entre o cliente e a app: sem isto o
       # rate limiting enxerga o IP do nginx no lugar do IP de cada usuário.
       TRUSTED_PROXY_COUNT: "1"
+      # URL pública do site: entra nos links enviados por e-mail.
+      FRONTEND_URL:  ${FRONTEND_URL:-http://localhost}
+      # SMTP da recuperação de senha. Sem MAIL_USERNAME nenhum e-mail sai
+      # (e a app avisa no log de inicialização).
+      MAIL_SERVER:   ${MAIL_SERVER:-smtp.gmail.com}
+      MAIL_PORT:     ${MAIL_PORT:-587}
+      MAIL_USE_TLS:  ${MAIL_USE_TLS:-true}
+      MAIL_USE_SSL:  ${MAIL_USE_SSL:-false}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_DEFAULT_SENDER: ${MAIL_DEFAULT_SENDER:-}
     expose:
       - "8000"
 

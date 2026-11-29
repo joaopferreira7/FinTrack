@@ -195,6 +195,15 @@ class AuthService:
         link     = f"{base_url}/redefinir-senha?token={token_bruto}"
 
         if not current_app.config.get("MAIL_USERNAME"):
+            if not current_app.config.get("DEBUG"):
+                # Produção sem SMTP: o token é uma credencial e não pode ir
+                # para o log. A resposta ao cliente segue genérica.
+                current_app.logger.error(
+                    "Reset de senha solicitado, mas o SMTP não está configurado "
+                    "(MAIL_USERNAME vazio): nenhum e-mail foi enviado."
+                )
+                return
+
             # ── Modo DEV: link no console ────────────────
             borda = "=" * 65
             current_app.logger.info(borda)

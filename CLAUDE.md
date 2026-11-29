@@ -7,7 +7,7 @@ FinTrack: controle financeiro pessoal (Flask + SQLAlchemy + JWT) com análise po
 ## Comandos
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements-dev.txt   # app + pytest + ruff (prod usa só requirements.txt)
 flask db upgrade                  # cria/atualiza o schema (não existe create_all() na app)
 python run.py                     # dev em http://localhost:5000
 

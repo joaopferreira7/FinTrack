@@ -17,19 +17,21 @@ Cada item abaixo tem um critério de pronto verificável. A ordem das fases é a
 
 ## Fase 0 — Checkpoint (antes de tudo)
 
-- [ ] **0.1 Commitar o refactor de agosto.** São cerca de 36 arquivos modificados e 70 novos, sem commit desde 03/06. Criar uma branch e fazer commits por área: backend (camadas e deps), segurança (sessão/reset), frontend (core/features/partials/CSS), infra (Docker/nginx/CI/migrations) e testes. Inclui o `CLAUDE.md` e este `PLAN.md`.
+- [x] **0.1 Commitar o refactor de agosto.** São cerca de 36 arquivos modificados e 70 novos, sem commit desde 03/06. Criar uma branch e fazer commits por área: backend (camadas e deps), segurança (sessão/reset), frontend (core/features/partials/CSS), infra (Docker/nginx/CI/migrations) e testes. Inclui o `CLAUDE.md` e este `PLAN.md`.
   *Pronto quando:* `git status` estiver limpo e a CI estiver verde no push.
 
 ## Fase 1 — Bloqueadores de produção
 
-- [ ] **1.1 Driver do PostgreSQL ausente.** O `docker-compose.yml` usa `DATABASE_URL=postgresql://...`, mas o `psycopg2-binary` está comentado no `requirements.txt`. Em produção, a app quebra na inicialização com `ModuleNotFoundError: psycopg2`. Correção: habilitar o driver, de preferência `psycopg[binary]` 3 com URL `postgresql+psycopg://`.
+- [x] **1.1 Driver do PostgreSQL ausente.** O `docker-compose.yml` usa `DATABASE_URL=postgresql://...`, mas o `psycopg2-binary` está comentado no `requirements.txt`. Em produção, a app quebra na inicialização com `ModuleNotFoundError: psycopg2`. Correção: habilitar o driver, de preferência `psycopg[binary]` 3 com URL `postgresql+psycopg://`.
   *Pronto quando:* `docker-compose up -d` subir, `/api/v1/health/` responder 200 e o `flask db upgrade` rodar contra o Postgres.
-- [ ] **1.2 E-mail de reset não funciona em produção.** As variáveis `MAIL_*` e `FRONTEND_URL` não estão no `docker-compose.yml` nem no `.env.example`. Sem elas, o link de reset só vai para o log e aponta para `http://localhost:5000`. Correção: repassar as variáveis no compose, documentá-las no `.env.example` e registrar um aviso no log ao subir em produção sem `MAIL_USERNAME`.
+- [x] **1.2 E-mail de reset não funciona em produção.** As variáveis `MAIL_*` e `FRONTEND_URL` não estão no `docker-compose.yml` nem no `.env.example`. Sem elas, o link de reset só vai para o log e aponta para `http://localhost:5000`. Correção: repassar as variáveis no compose, documentá-las no `.env.example` e registrar um aviso no log ao subir em produção sem `MAIL_USERNAME`.
   *Pronto quando:* um reset em produção enviar um e-mail com link para o domínio real.
-- [ ] **1.3 Separar dependências de dev.** `pytest`, `pytest-flask`, `pytest-cov`, `factory-boy` e `faker` vão hoje para a imagem de produção. `factory-boy` e `faker` não são usados em nenhum teste. Correção: criar `requirements-dev.txt` com os pacotes de teste e o `ruff`, remover os que não são usados e ajustar a CI e o README.
+- [x] **1.3 Separar dependências de dev.** `pytest`, `pytest-flask`, `pytest-cov`, `factory-boy` e `faker` vão hoje para a imagem de produção. `factory-boy` e `faker` não são usados em nenhum teste. Correção: criar `requirements-dev.txt` com os pacotes de teste e o `ruff`, remover os que não são usados e ajustar a CI e o README.
   *Pronto quando:* a imagem final não tiver `pytest` instalado e a CI continuar verde.
 
 ## Fase 2 — Bugs de produto
+
+- [x] **2.0 JSON inválido virava `{}`.** Encontrado no smoke test da Fase 1: um corpo malformado respondia "campo obrigatório ausente". Agora responde 400 `INVALID_JSON`.
 
 - [ ] **2.1 Alertas duplicados.** `GastoService._verificar_limite` cria um alerta novo a cada gasto lançado enquanto a categoria estiver acima de 80%. Dez lançamentos no mês geram dez alertas iguais. Correção: emitir no máximo um alerta por (categoria, mês, nível), ou seja, um `aviso` ao cruzar 80% e um `critico` ao cruzar 100%. Isso pode exigir colunas `categoria_id`/`periodo` em `Alerta` e uma migration.
   *Pronto quando:* existir um teste que lança 5 gastos acima de 80% e espera exatamente 1 alerta.

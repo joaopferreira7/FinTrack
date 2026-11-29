@@ -96,7 +96,7 @@ source .venv/bin/activate   # Linux/Mac
 # ou
 .venv\Scripts\activate       # Windows
 
-pip install -r requirements.txt
+pip install -r requirements-dev.txt   # app + testes + lint
 ```
 
 ### 3. Aplique as migrations
@@ -161,8 +161,7 @@ config de teste para que a chave do `.env` local não vaze para os testes.
 ## 🧹 Qualidade de código
 
 ```bash
-pip install ruff
-ruff check .          # lint
+ruff check .          # lint (ruff vem no requirements-dev.txt)
 ```
 
 Configuração em `pyproject.toml`. O CI (`.github/workflows/ci.yml`) roda `ruff check`

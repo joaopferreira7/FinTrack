@@ -24,6 +24,8 @@ from flask import request
 from flask_jwt_extended import get_jwt_identity
 from marshmallow import Schema
 
+from app.exceptions import ValidationError
+
 __all__ = ["current_user_id", "validate_body", "validate_query"]
 
 
@@ -50,9 +52,23 @@ def _inject(schema: Schema, source: Callable[[], Any], arg: str) -> Callable:
     return decorator
 
 
+def _corpo_json() -> Any:
+    """
+    Corpo JSON da requisição; `{}` quando não há corpo.
+
+    Corpo presente mas ilegível (sintaxe quebrada, bytes fora de UTF-8) é
+    400 INVALID_JSON. Antes ele virava `{}` em silêncio e a resposta
+    acusava "campo obrigatório ausente" para campos que o cliente mandou.
+    """
+    dados = request.get_json(silent=True)
+    if dados is None and request.get_data(cache=True):
+        raise ValidationError("O corpo da requisição não é um JSON válido.", "INVALID_JSON")
+    return dados or {}
+
+
 def validate_body(schema: Schema, arg: str = "dados") -> Callable:
     """Valida o corpo JSON da requisição e injeta o dict resultante."""
-    return _inject(schema, lambda: request.get_json(silent=True) or {}, arg)
+    return _inject(schema, _corpo_json, arg)
 
 
 def validate_query(schema: Schema, arg: str = "filtros") -> Callable:

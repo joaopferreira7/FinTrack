@@ -63,6 +63,30 @@ class TestModoDesenvolvimento:
         assert usuario.email in caplog.text
 
 
+class TestProducaoSemSmtp:
+    """
+    Em produção sem SMTP, o link NÃO pode ir para o log: o token de reset é
+    uma credencial, e log de produção é lido por mais gente (e fica guardado
+    por mais tempo) do que a caixa de e-mail do usuário.
+    """
+
+    def test_nao_loga_o_token(self, db, usuario, config, caplog):
+        config(MAIL_USERNAME="", DEBUG=False)
+
+        with caplog.at_level("INFO"):
+            AuthService()._enviar_email_reset(usuario, "token-secreto")
+
+        assert "token-secreto" not in caplog.text
+
+    def test_registra_erro_de_configuracao(self, db, usuario, config, caplog):
+        config(MAIL_USERNAME="", DEBUG=False)
+
+        with caplog.at_level("ERROR"):
+            AuthService()._enviar_email_reset(usuario, "token-secreto")
+
+        assert "SMTP" in caplog.text
+
+
 class TestModoProducao:
 
     def test_envia_email_para_o_usuario(self, db, usuario, modo_producao):

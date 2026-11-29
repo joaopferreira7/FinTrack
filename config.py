@@ -11,6 +11,11 @@ load_dotenv()
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 
 
+def _env(key: str, default: str = "") -> str:
+    """Variável de ambiente, tratando string vazia como ausente."""
+    return os.environ.get(key) or default
+
+
 def _require(key: str) -> str:
     value = os.environ.get(key)
     if not value:
@@ -21,9 +26,24 @@ def _require(key: str) -> str:
     return value
 
 
+def normalizar_db_url(url: str) -> str:
+    """
+    Força o dialeto do psycopg 3 em URLs do PostgreSQL.
+
+    Provedores e o docker-compose entregam `postgresql://` (ou o antigo
+    `postgres://`). Sem driver explícito o SQLAlchemy escolhe o psycopg2,
+    que não é dependência do projeto — a app quebraria ao subir.
+    URLs que já trazem driver (`postgresql+...`) e as de SQLite passam intactas.
+    """
+    for prefixo in ("postgresql://", "postgres://"):
+        if url.startswith(prefixo):
+            return "postgresql+psycopg://" + url[len(prefixo):]
+    return url
+
+
 class Config:
     # Flask
-    SECRET_KEY: str      = os.environ.get("SECRET_KEY", "dev-insecure-key")
+    SECRET_KEY: str      = _env("SECRET_KEY", "dev-insecure-key")
     JSON_SORT_KEYS: bool = False
 
     # Tamanho máximo do corpo da requisição. O nginx do docker-compose já
@@ -45,8 +65,8 @@ class Config:
     SESSION_COOKIE_SECURE: bool   = False
 
     # Banco de dados
-    SQLALCHEMY_DATABASE_URI: str = (
-        os.environ.get("DATABASE_URL")
+    SQLALCHEMY_DATABASE_URI: str = normalizar_db_url(
+        _env("DATABASE_URL")
         or f"sqlite:///{os.path.join(BASE_DIR, 'fintrack.db')}"
     )
     SQLALCHEMY_TRACK_MODIFICATIONS: bool = False
@@ -56,7 +76,7 @@ class Config:
     }
 
     # JWT
-    JWT_SECRET_KEY: str                  = os.environ.get("JWT_SECRET_KEY") or "jwt-dev-insecure-key"
+    JWT_SECRET_KEY: str                  = _env("JWT_SECRET_KEY") or "jwt-dev-insecure-key"
     JWT_ACCESS_TOKEN_EXPIRES: timedelta  = timedelta(minutes=30)
     JWT_REFRESH_TOKEN_EXPIRES: timedelta = timedelta(days=30)
     JWT_TOKEN_LOCATION: list             = ["headers"]
@@ -66,7 +86,7 @@ class Config:
     # CORS
     CORS_ORIGINS: list = [
         o.strip()
-        for o in os.environ.get("CORS_ORIGINS", "http://localhost:5000").split(",")
+        for o in _env("CORS_ORIGINS", "http://localhost:5000").split(",")
         if o.strip()
     ]
 
@@ -74,7 +94,7 @@ class Config:
     # Número de proxies (nginx, load balancer) entre o cliente e a app.
     # 0 = sem proxy; os headers X-Forwarded-* são ignorados. Ver
     # app._configure_proxy — ligar isto sem proxy real permitiria forjar IP.
-    TRUSTED_PROXY_COUNT: int = int(os.environ.get("TRUSTED_PROXY_COUNT", 0))
+    TRUSTED_PROXY_COUNT: int = int(_env("TRUSTED_PROXY_COUNT", "0"))
 
     # Rate Limiting
     # O padrão vale para toda rota sem @limiter.limit próprio. Uma única
@@ -83,30 +103,33 @@ class Config:
     # antigas 200/h um usuário ativo era bloqueado em menos de uma hora de
     # uso normal. As rotas caras (auth, IA) continuam com limite próprio,
     # bem mais apertado, definido em cada blueprint.
-    RATELIMIT_STORAGE_URI: str      = os.environ.get("REDIS_URL") or "memory://"
-    RATELIMIT_DEFAULT: str          = os.environ.get("RATELIMIT_DEFAULT", "1000 per hour")
+    RATELIMIT_STORAGE_URI: str      = _env("REDIS_URL") or "memory://"
+    RATELIMIT_DEFAULT: str          = _env("RATELIMIT_DEFAULT", "1000 per hour")
     RATELIMIT_HEADERS_ENABLED: bool = True
 
     # IA
-    GROQ_API_KEY: str = os.environ.get("GROQ_API_KEY", "")
+    GROQ_API_KEY: str = _env("GROQ_API_KEY", "")
     GROQ_MODEL: str   = "llama-3.3-70b-versatile"
     GROQ_TIMEOUT: int = 30
 
     # E-mail (Flask-Mail)
     # Deixe MAIL_USERNAME vazio em dev — o link de reset será impresso no console
-    MAIL_SERVER: str   = os.environ.get("MAIL_SERVER", "smtp.gmail.com")
-    MAIL_PORT: int     = int(os.environ.get("MAIL_PORT", 587))
-    MAIL_USE_TLS: bool = os.environ.get("MAIL_USE_TLS", "true").lower() == "true"
-    MAIL_USE_SSL: bool = os.environ.get("MAIL_USE_SSL", "false").lower() == "true"
-    MAIL_USERNAME: str = os.environ.get("MAIL_USERNAME", "")
-    MAIL_PASSWORD: str = os.environ.get("MAIL_PASSWORD", "")
-    MAIL_DEFAULT_SENDER: str = os.environ.get(
-        "MAIL_DEFAULT_SENDER",
-        os.environ.get("MAIL_USERNAME", "noreply@fintrack.app"),
+    MAIL_SERVER: str   = _env("MAIL_SERVER", "smtp.gmail.com")
+    MAIL_PORT: int     = int(_env("MAIL_PORT", "587"))
+    MAIL_USE_TLS: bool = _env("MAIL_USE_TLS", "true").lower() == "true"
+    MAIL_USE_SSL: bool = _env("MAIL_USE_SSL", "false").lower() == "true"
+    MAIL_USERNAME: str = _env("MAIL_USERNAME", "")
+    MAIL_PASSWORD: str = _env("MAIL_PASSWORD", "")
+    # `or` em vez de default do .get(): o docker-compose repassa variáveis
+    # não definidas como string vazia, e um remetente vazio quebra o envio.
+    MAIL_DEFAULT_SENDER: str = (
+        os.environ.get("MAIL_DEFAULT_SENDER")
+        or os.environ.get("MAIL_USERNAME")
+        or "noreply@fintrack.app"
     )
 
     # URL base do frontend (usada nos links de email)
-    FRONTEND_URL: str = os.environ.get("FRONTEND_URL", "http://localhost:5000")
+    FRONTEND_URL: str = _env("FRONTEND_URL", "http://localhost:5000")
 
     # Expiração do token de reset de senha
     PASSWORD_RESET_EXPIRES_HOURS: int = 1
@@ -153,14 +176,14 @@ def get_config():
     valores grudados no processo — um create_app() posterior (testes, um
     worker que troca de ambiente) herdaria segredos de produção sem querer.
     """
-    env = os.environ.get("FLASK_ENV", "development").lower()
+    env = _env("FLASK_ENV", "development").lower()
     cfg = _configs.get(env, DevelopmentConfig)
 
     if env == "production":
         return type("ResolvedProductionConfig", (cfg,), {
             "SECRET_KEY":              _require("SECRET_KEY"),
             "JWT_SECRET_KEY":          _require("JWT_SECRET_KEY"),
-            "SQLALCHEMY_DATABASE_URI": _require("DATABASE_URL"),
+            "SQLALCHEMY_DATABASE_URI": normalizar_db_url(_require("DATABASE_URL")),
         })
 
     return cfg

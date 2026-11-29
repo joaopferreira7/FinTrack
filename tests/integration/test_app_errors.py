@@ -222,3 +222,72 @@ class TestHealthCheck:
     def test_health_nao_exige_autenticacao(self, client):
         """A sonda do Docker não tem token — não pode receber 401."""
         assert client.get("/api/v1/health/").status_code == 200
+
+
+class TestAvisosDeConfiguracao:
+    """
+    Fora de dev, configuração incompleta de e-mail não derruba a app — mas
+    precisa gritar no log de inicialização, senão o reset de senha falha em
+    silêncio e ninguém descobre até um usuário reclamar.
+    """
+
+    def _criar(self, **extra):
+        return create_app({
+            "TESTING":                 False,
+            "DEBUG":                   False,
+            "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
+            "JWT_SECRET_KEY":          "test-jwt-secret-chave-com-mais-de-32-bytes",
+            "SECRET_KEY":              "test-secret-chave-com-mais-de-32-bytes",
+            "GROQ_API_KEY":            "",
+            **extra,
+        })
+
+    def test_avisa_sem_smtp(self, caplog):
+        with caplog.at_level("WARNING"):
+            self._criar(MAIL_USERNAME="", FRONTEND_URL="https://fintrack.app")
+        assert "MAIL_USERNAME" in caplog.text
+
+    def test_avisa_frontend_url_local(self, caplog):
+        with caplog.at_level("WARNING"):
+            self._criar(MAIL_USERNAME="x@y.com", FRONTEND_URL="http://localhost:5000")
+        assert "FRONTEND_URL" in caplog.text
+
+    def test_configuracao_completa_nao_avisa(self, caplog):
+        with caplog.at_level("WARNING"):
+            self._criar(MAIL_USERNAME="x@y.com", FRONTEND_URL="https://fintrack.app")
+        assert "MAIL_USERNAME" not in caplog.text
+        assert "FRONTEND_URL" not in caplog.text
+
+    def test_em_dev_nao_avisa(self, caplog):
+        with caplog.at_level("WARNING"):
+            self._criar(DEBUG=True, MAIL_USERNAME="", FRONTEND_URL="http://localhost:5000")
+        assert "MAIL_USERNAME" not in caplog.text
+
+
+class TestCorpoJsonInvalido:
+    """
+    JSON malformado (ou com bytes fora de UTF-8) não pode virar `{}` em
+    silêncio: a resposta dizia "campo obrigatório ausente" para campos que
+    o cliente tinha mandado, e o problema real ficava escondido.
+    """
+
+    def test_json_malformado_retorna_400_invalid_json(self, client, auth_headers):
+        resp = client.post(
+            "/api/v1/gastos/", data='{"descricao": ',
+            headers={**auth_headers, "Content-Type": "application/json"},
+        )
+        assert resp.status_code == 400
+        assert resp.get_json()["codigo"] == "INVALID_JSON"
+
+    def test_bytes_fora_de_utf8_retorna_400_invalid_json(self, client, auth_headers):
+        resp = client.post(
+            "/api/v1/gastos/", data=b'{"descricao":"Almo\xe7o","valor":1,"categoria_id":1}',
+            headers={**auth_headers, "Content-Type": "application/json"},
+        )
+        assert resp.status_code == 400
+        assert resp.get_json()["codigo"] == "INVALID_JSON"
+
+    def test_corpo_vazio_continua_validando_campos(self, client, auth_headers):
+        resp = client.post("/api/v1/gastos/", headers=auth_headers)
+        assert resp.status_code == 400
+        assert resp.get_json()["codigo"] == "VALIDATION_ERROR"
