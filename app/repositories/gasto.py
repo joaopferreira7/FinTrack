@@ -18,7 +18,7 @@ from sqlalchemy.orm import joinedload
 from app.extensions import db
 from app.models import Categoria, Gasto
 from app.repositories.base import BaseRepository
-from app.utils import intervalo_mes
+from app.utils import contem_texto, intervalo_mes
 
 
 class GastoRepository(BaseRepository[Gasto]):
@@ -46,6 +46,7 @@ class GastoRepository(BaseRepository[Gasto]):
         mes: int | None = None,
         ano: int | None = None,
         categoria_id: int | None = None,
+        q: str | None = None,
         page: int = 1,
         per_page: int = 20,
     ):
@@ -69,6 +70,9 @@ class GastoRepository(BaseRepository[Gasto]):
 
         if categoria_id:
             query = query.filter_by(categoria_id=categoria_id)
+
+        if q:
+            query = query.filter(contem_texto(Gasto.descricao, q))
 
         query = query.order_by(Gasto.data.desc(), Gasto.criado_em.desc())
         return query.paginate(page=page, per_page=per_page, error_out=False)

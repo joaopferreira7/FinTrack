@@ -15,6 +15,7 @@ from app.models import Alerta, Gasto
 from app.repositories.alerta import AlertaRepository
 from app.repositories.categoria import CategoriaRepository
 from app.repositories.gasto import GastoRepository
+from app.services.paginacao import pagina
 from app.utils import utcnow
 
 # Um alerta já emitido "cobre" o próprio nível e os mais brandos: depois do
@@ -34,16 +35,9 @@ class GastoService:
 
     def listar(self, usuario_id: int, **filtros) -> dict:
         """Lista gastos paginados com filtros opcionais."""
-        paginacao = self._gastos.listar_por_periodo(usuario_id, **filtros)
-        return {
-            "data": [g.to_dict() for g in paginacao.items],
-            "meta": {
-                "page":     paginacao.page,
-                "per_page": paginacao.per_page,
-                "total":    paginacao.total,
-                "pages":    paginacao.pages,
-            },
-        }
+        from app.services.recorrencia_service import RecorrenciaService
+        RecorrenciaService().materializar(usuario_id)
+        return pagina(self._gastos.listar_por_periodo(usuario_id, **filtros))
 
     def obter(self, id: int, usuario_id: int) -> dict:
         return self._gastos.get_by_id_or_404(id, usuario_id).to_dict()
@@ -62,7 +56,7 @@ class GastoService:
         db.session.add(gasto)
         db.session.commit()
 
-        self._verificar_limite(gasto)
+        self.verificar_limite(gasto)
 
         return gasto.to_dict()
 
@@ -80,7 +74,7 @@ class GastoService:
         db.session.commit()
 
         # Valor, data ou categoria novos podem levar a categoria ao limite.
-        self._verificar_limite(gasto)
+        self.verificar_limite(gasto)
 
         return gasto.to_dict()
 
@@ -96,7 +90,7 @@ class GastoService:
         if not cat:
             raise NotFoundError(f"Categoria {categoria_id} não encontrada.")
 
-    def _verificar_limite(self, gasto: Gasto) -> None:
+    def verificar_limite(self, gasto: Gasto) -> None:
         """
         Gera alerta se o gasto aproximar ou ultrapassar o limite da categoria.
 

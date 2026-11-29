@@ -4,7 +4,13 @@ from flask_jwt_extended import jwt_required
 
 from app.api.deps import current_user_id, validate_body, validate_query
 from app.extensions import limiter
-from app.schemas.gasto import GastoCreateSchema, GastoListQuerySchema, GastoUpdateSchema
+from app.schemas.gasto import (
+    ExportarQuerySchema,
+    GastoCreateSchema,
+    GastoListQuerySchema,
+    GastoUpdateSchema,
+)
+from app.services.exportacao_service import ExportacaoService
 from app.services.gasto_service import GastoService
 
 gastos_bp = Blueprint("gastos", __name__)
@@ -18,9 +24,20 @@ def listar(filtros: dict):
     """
     Lista gastos com filtros e paginação.
 
-    Query params: mes, ano, categoria_id, page, per_page
+    Query params: mes, ano, categoria_id, q (busca na descrição), page, per_page
     """
     return jsonify(_service.listar(current_user_id(), **filtros)), 200
+
+
+@gastos_bp.route("/exportar", methods=["GET"])
+@jwt_required()
+@limiter.limit("10 per minute")
+@validate_query(ExportarQuerySchema())
+def exportar(filtros: dict):
+    """CSV (Excel pt-BR) com os mesmos filtros da listagem, sem paginação."""
+    filtros.pop("page", None)
+    filtros.pop("per_page", None)
+    return ExportacaoService().gastos_csv(current_user_id(), **filtros)
 
 
 @gastos_bp.route("/<int:id>", methods=["GET"])

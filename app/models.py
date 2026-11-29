@@ -32,6 +32,8 @@ class Usuario(db.Model):
     alertas        = db.relationship("Alerta",             backref="usuario", lazy="dynamic", cascade="all, delete-orphan")
     perfil         = db.relationship("Perfil",             backref="usuario", uselist=False,  cascade="all, delete-orphan")
     reset_tokens   = db.relationship("PasswordResetToken", backref="usuario", lazy="dynamic", cascade="all, delete-orphan")
+    receitas       = db.relationship("Receita",            backref="usuario", lazy="dynamic", cascade="all, delete-orphan")
+    recorrencias   = db.relationship("Recorrencia",        backref="usuario", lazy="dynamic", cascade="all, delete-orphan")
 
     __table_args__ = (db.Index("idx_usuario_email", "email"),)
 
@@ -121,6 +123,10 @@ class Gasto(db.Model):
     valor        = db.Column(db.Numeric(12, 2), nullable=False)
     data         = db.Column(db.Date, nullable=False, default=lambda: utcnow().date())
     categoria_id = db.Column(db.Integer, db.ForeignKey("categorias.id", ondelete="SET NULL"), nullable=True)
+    # Preenchido quando o gasto foi gerado por uma recorrência. Junto com a
+    # data é único: o mesmo mês nunca é lançado duas vezes, nem com duas
+    # requisições gerando ao mesmo tempo (NULLs não colidem entre si).
+    recorrencia_id = db.Column(db.Integer, db.ForeignKey("recorrencias.id", ondelete="SET NULL"), nullable=True)
     criado_em    = db.Column(db.DateTime, default=utcnow, nullable=False)
 
     __table_args__ = (
@@ -128,6 +134,7 @@ class Gasto(db.Model):
         db.Index("idx_gasto_usuario_cat",  "usuario_id", "categoria_id"),
         db.Index("idx_gasto_data",         "data"),
         db.CheckConstraint("valor > 0",    name="ck_gasto_valor_positivo"),
+        db.UniqueConstraint("recorrencia_id", "data", name="uq_gasto_recorrencia_data"),
     )
 
     def to_dict(self) -> dict:
@@ -138,11 +145,95 @@ class Gasto(db.Model):
             "data":         self.data.isoformat(),
             "categoria_id": self.categoria_id,
             "categoria":    self.categoria.to_dict() if self.categoria else None,
+            "recorrencia_id": self.recorrencia_id,
             "criado_em":    self.criado_em.isoformat(),
         }
 
     def __repr__(self) -> str:
         return f"<Gasto {self.descricao} R${self.valor}>"
+
+
+class Receita(db.Model):
+    """Entrada de dinheiro (salário, freela, venda). Sem categoria, de propósito:
+    para o controle mensal basta saber quanto entrou — e manter o formulário curto."""
+    __tablename__ = "receitas"
+
+    id             = db.Column(db.Integer, primary_key=True)
+    usuario_id     = db.Column(db.Integer, db.ForeignKey("usuarios.id", ondelete="CASCADE"), nullable=False)
+    descricao      = db.Column(db.String(200), nullable=False)
+    valor          = db.Column(db.Numeric(12, 2), nullable=False)
+    data           = db.Column(db.Date, nullable=False, default=lambda: utcnow().date())
+    recorrencia_id = db.Column(db.Integer, db.ForeignKey("recorrencias.id", ondelete="SET NULL"), nullable=True)
+    criado_em      = db.Column(db.DateTime, default=utcnow, nullable=False)
+
+    __table_args__ = (
+        db.Index("idx_receita_usuario_data", "usuario_id", "data"),
+        db.CheckConstraint("valor > 0", name="ck_receita_valor_positivo"),
+        db.UniqueConstraint("recorrencia_id", "data", name="uq_receita_recorrencia_data"),
+    )
+
+    def to_dict(self) -> dict:
+        return {
+            "id":             self.id,
+            "descricao":      self.descricao,
+            "valor":          float(self.valor),
+            "data":           self.data.isoformat(),
+            "recorrencia_id": self.recorrencia_id,
+            "criado_em":      self.criado_em.isoformat(),
+        }
+
+    def __repr__(self) -> str:
+        return f"<Receita {self.descricao} R${self.valor}>"
+
+
+class Recorrencia(db.Model):
+    """
+    Lançamento que se repete todo mês (aluguel, assinatura, salário).
+
+    Não existe agendador: os lançamentos de cada mês são criados sob demanda
+    por RecorrenciaService quando o usuário abre o app. `ultima_geracao`
+    guarda o primeiro dia do último mês já lançado.
+    """
+    __tablename__ = "recorrencias"
+
+    id             = db.Column(db.Integer, primary_key=True)
+    usuario_id     = db.Column(db.Integer, db.ForeignKey("usuarios.id", ondelete="CASCADE"), nullable=False)
+    tipo           = db.Column(db.String(10), nullable=False)          # "gasto" | "receita"
+    descricao      = db.Column(db.String(200), nullable=False)
+    valor          = db.Column(db.Numeric(12, 2), nullable=False)
+    # Só para tipo "gasto". Apagar a categoria apaga a recorrência, como já
+    # acontece com os gastos dela.
+    categoria_id   = db.Column(db.Integer, db.ForeignKey("categorias.id", ondelete="CASCADE"), nullable=True)
+    dia            = db.Column(db.SmallInteger, nullable=False)        # 1–31; 31 vira o último dia do mês
+    inicio         = db.Column(db.Date, nullable=False)
+    ativo          = db.Column(db.Boolean, default=True, nullable=False)
+    ultima_geracao = db.Column(db.Date, nullable=True)
+    criado_em      = db.Column(db.DateTime, default=utcnow, nullable=False)
+
+    categoria = db.relationship("Categoria")
+
+    __table_args__ = (
+        db.Index("idx_recorrencia_usuario", "usuario_id", "ativo"),
+        db.CheckConstraint("valor > 0", name="ck_recorrencia_valor_positivo"),
+        db.CheckConstraint("dia BETWEEN 1 AND 31", name="ck_recorrencia_dia"),
+        db.CheckConstraint("tipo IN ('gasto', 'receita')", name="ck_recorrencia_tipo"),
+    )
+
+    def to_dict(self) -> dict:
+        return {
+            "id":           self.id,
+            "tipo":         self.tipo,
+            "descricao":    self.descricao,
+            "valor":        float(self.valor),
+            "categoria_id": self.categoria_id,
+            "categoria":    self.categoria.to_dict() if self.categoria else None,
+            "dia":          self.dia,
+            "inicio":       self.inicio.isoformat(),
+            "ativo":        self.ativo,
+        }
+
+    def __repr__(self) -> str:
+        return f"<Recorrencia {self.tipo} {self.descricao} dia {self.dia}>"
 
 
 class Alerta(db.Model):

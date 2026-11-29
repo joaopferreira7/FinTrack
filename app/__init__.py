@@ -83,6 +83,8 @@ def _register_blueprints(app: Flask) -> None:
     from app.api.v1.health import health_bp
     from app.api.v1.ia import ia_bp
     from app.api.v1.perfil import perfil_bp
+    from app.api.v1.receitas import receitas_bp
+    from app.api.v1.recorrencias import recorrencias_bp
     from app.api.v1.views import SPAPathConverter, views_bp
 
     # Precisa existir no url_map antes de registrar o blueprint que o usa
@@ -95,6 +97,8 @@ def _register_blueprints(app: Flask) -> None:
     app.register_blueprint(dashboard_bp,  url_prefix=f"{prefix}/dashboard")
     app.register_blueprint(ia_bp,         url_prefix=f"{prefix}/ia")
     app.register_blueprint(perfil_bp,     url_prefix=f"{prefix}/perfil")
+    app.register_blueprint(receitas_bp,   url_prefix=f"{prefix}/receitas")
+    app.register_blueprint(recorrencias_bp, url_prefix=f"{prefix}/recorrencias")
     app.register_blueprint(health_bp,     url_prefix=f"{prefix}/health")
     app.register_blueprint(views_bp)
 
