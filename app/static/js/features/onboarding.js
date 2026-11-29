@@ -1,6 +1,6 @@
 /** Onboarding: perfil financeiro e limites sugeridos pela IA. */
 
-import { API, apiFetch } from "../core/api.js";
+import { API, apiFetch, mensagemErro } from "../core/api.js";
 import { $, $$, comBotaoOcupado, el, render } from "../core/dom.js";
 import { fecharModal, toast } from "../core/ui.js";
 import { carregarCategorias, getCategorias } from "./categorias.js";
@@ -59,10 +59,17 @@ export async function gerarLimites(btn) {
   perfil.salario = parseFloat($("ob-salario").value) || null;
 
   await comBotaoOcupado(btn, "⏳ Consultando IA...", async () => {
-    const dados = await (await apiFetch(`${API}/ia/sugerir-limites`, {
+    const resp = await apiFetch(`${API}/ia/sugerir-limites`, {
       method: "POST",
       body:   JSON.stringify(perfil),
-    })).json();
+    });
+    const dados = await resp.json().catch(() => ({}));
+
+    // Falha (limite de uso, IA fora do ar): fica no passo, para tentar de novo.
+    if (!resp.ok) {
+      toast(mensagemErro(dados, "Não foi possível gerar as sugestões."), true);
+      return;
+    }
 
     irParaPasso(5);
     renderPreview(dados.sugestoes || {}, dados.explicacao || "");

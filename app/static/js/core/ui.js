@@ -126,3 +126,25 @@ export function mostrarTelaApp() {
   $("auth-container").classList.add("u-hidden");
   $("app-container").classList.remove("u-hidden");
 }
+
+const AVISO_KEY = "fintrack_aviso";
+
+/**
+ * Fim de sessão: recarrega a página em vez de só trocar de tela.
+ *
+ * Chat, análise da IA, passo do onboarding, filtros, modais abertos e a
+ * senha digitada vivem na memória e no DOM. Escondê-los não basta — a
+ * próxima pessoa a entrar na mesma aba os veria.
+ */
+export function voltarAoLogin(aviso) {
+  if (aviso) sessionStorage.setItem(AVISO_KEY, aviso);
+  window.location.replace("/");
+}
+
+/** Mostra o aviso que precisou atravessar o recarregamento. */
+export function mostrarAvisoPendente() {
+  const aviso = sessionStorage.getItem(AVISO_KEY);
+  if (!aviso) return;
+  sessionStorage.removeItem(AVISO_KEY);
+  toast(aviso);
+}

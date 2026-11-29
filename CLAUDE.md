@@ -46,6 +46,7 @@ Fluxo de uma requisição: **rota (`app/api/v1/`) → service (`app/services/`) 
 
 - Módulos ES nativos, sem build nem bundler. `static/js/app.js` só faz a ligação: registra ações e conecta os módulos. `core/` tem infraestrutura (`api.js` = cliente HTTP + tokens no localStorage + refresh, com `ApiError`/`RedeError`; `ui.js`, `dom.js`, `periodo.js`). `features/` tem uma tela por arquivo.
 - **CSP `script-src 'self'`:** proibido `onclick`, `<script>` inline e scripts de CDN. Botões usam `data-action="nome"` (e `data-action-enter`), e o nome precisa ser registrado em `registrarAcoes({...})` no `app.js` (roteador por delegação em `core/actions.js`). Bibliotecas de terceiros vão para `static/js/vendor/`.
+- **Fim de sessão recarrega a página** (`voltarAoLogin` em `core/ui.js`): é o que zera chat, modais, filtros e campos de senha. Não troque por só esconder a tela.
 - **Nunca use `innerHTML`** com dados. Monte os nós com `textContent` (helpers em `core/dom.js`).
 - `index.html` é composto por `templates/partials/` (as páginas ficam em `partials/pages/`). O CSS é dividido em `static/css/` a partir de `tokens.css`.
 - O catch-all do SPA (`views.py`, `SPAPathConverter`) exclui `/api/`, então endpoint inexistente devolve 404/405 em JSON, não HTML.

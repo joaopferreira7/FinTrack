@@ -91,20 +91,34 @@ async function _executarRefresh() {
   const refreshToken = Auth.getRefresh();
   if (!refreshToken) { Auth.logout(); return false; }
 
+  let resp;
   try {
-    const resp = await fetch(`${API}/auth/refresh`, {
+    resp = await fetch(`${API}/auth/refresh`, {
       method:  "POST",
       headers: { Authorization: `Bearer ${refreshToken}` },
     });
-    if (!resp.ok) { Auth.logout(); return false; }
-
-    const { access_token: novoToken } = await resp.json();
-    localStorage.setItem(TOKEN_KEY, novoToken);
-    return true;
   } catch {
-    Auth.logout();
-    return false;
+    _aoFalharRede();
+    throw new RedeError();
   }
+
+  // Só a recusa do token encerra a sessão: um 429 ou um 5xx passam, e o
+  // refresh_token continua valendo para a próxima tentativa.
+  if (resp.status === 401 || resp.status === 422) { Auth.logout(); return false; }
+
+  const corpo = await resp.json().catch(() => ({}));
+  if (!resp.ok || !corpo.access_token) throw new ApiError(resp.status, corpo);
+
+  localStorage.setItem(TOKEN_KEY, corpo.access_token);
+  return true;
+}
+
+/** A API recusa o token com 401 — ou 422, quando nem a assinatura confere. */
+async function recusouToken(resp) {
+  if (resp.status === 401) return true;
+  if (resp.status !== 422) return false;
+  const corpo = await resp.clone().json().catch(() => ({}));
+  return corpo.codigo === "INVALID_TOKEN";
 }
 
 /**
@@ -137,7 +151,7 @@ export async function apiFetch(url, opts = {}) {
     throw new RedeError();
   }
 
-  if (resp.status !== 401) return resp;
+  if (!await recusouToken(resp)) return resp;
 
   const corpo = await resp.json().catch(() => ({}));
 
@@ -152,7 +166,7 @@ export async function apiFetch(url, opts = {}) {
   }
 
   Auth.logout();
-  throw new ApiError(401, corpo, { sessaoPerdida: true });
+  throw new ApiError(resp.status, corpo, { sessaoPerdida: true });
 }
 
 /**

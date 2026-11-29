@@ -9,7 +9,7 @@
  * funções que o HTML chamava por onclick.
  */
 
-import { Auth, aoFalharRede, aoPerderSessao } from "./core/api.js";
+import { ApiError, Auth, aoFalharRede, aoPerderSessao } from "./core/api.js";
 import { iniciarRoteadorDeAcoes, registrarAcoes } from "./core/actions.js";
 import { $ } from "./core/dom.js";
 import { aoMudarPeriodo, iniciarSeletorDePeriodo } from "./core/periodo.js";
@@ -18,11 +18,13 @@ import {
   falhaAoCarregar,
   fecharModal,
   iniciarComportamentoDeModais,
+  mostrarAvisoPendente,
   mostrarPagina,
   mostrarTelaApp,
   mostrarTelaAuth,
   registrarPagina,
   toast,
+  voltarAoLogin,
 } from "./core/ui.js";
 
 import * as alertas    from "./features/alertas.js";
@@ -131,9 +133,15 @@ aoMudarPeriodo(() => {
 onboarding.aoConcluirOnboarding(() => dashboard.carregarDashboard());
 auth.aoEntrar(() => iniciarAplicacao());
 
-// A sessão só cai de vez depois do refresh falhar; aí voltamos ao login.
-aoPerderSessao(() => mostrarTelaAuth());
+// Logout ou sessão recusada: recarrega, para nada sobrar para o próximo login.
+aoPerderSessao(() => voltarAoLogin());
 aoFalharRede(()   => toast("❌ Sem conexão com o servidor.", true));
+
+// Quem salva algo não trata a falha do refresh (429, 5xx): sem isto o botão
+// só voltaria ao normal, sem dizer nada. falhaAoCarregar ignora sessão perdida.
+window.addEventListener("unhandledrejection", (ev) => {
+  if (ev.reason instanceof ApiError) falhaAoCarregar(ev.reason, "a resposta do servidor");
+});
 
 // Cada página recarrega os próprios dados ao virar a ativa.
 registrarPagina("dashboard",  dashboard.carregarDashboard);
@@ -172,8 +180,7 @@ document.addEventListener("DOMContentLoaded", () => {
   iniciarRoteadorDeAcoes();
   iniciarComportamentoDeModais();
 
-  // Fora de iniciarAplicacao: sair e entrar de novo sem recarregar a página
-  // chamaria a função outra vez, e o filtro passaria a listar duas vezes.
+  // Fora de iniciarAplicacao, que também roda a cada login: aqui é uma vez só.
   $("filtro-cat")?.addEventListener("change", () => gastos.carregarGastos());
   $("rec-tipo")?.addEventListener("change", () => recorrencias.aoTrocarTipo());
   gastos.ligarBuscaGastos();
@@ -187,4 +194,5 @@ document.addEventListener("DOMContentLoaded", () => {
   } else {
     mostrarTelaAuth();
   }
+  mostrarAvisoPendente();
 });

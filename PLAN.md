@@ -36,7 +36,14 @@ Cada item abaixo tem um critério de pronto verificável. A ordem das fases é a
 - [x] **2.1 Alertas duplicados.** `GastoService._verificar_limite` cria um alerta novo a cada gasto lançado enquanto a categoria estiver acima de 80%. Dez lançamentos no mês geram dez alertas iguais. Correção: emitir no máximo um alerta por (categoria, mês, nível), ou seja, um `aviso` ao cruzar 80% e um `critico` ao cruzar 100%. Isso pode exigir colunas `categoria_id`/`periodo` em `Alerta` e uma migration.
   *Pronto quando:* existir um teste que lança 5 gastos acima de 80% e espera exatamente 1 alerta.
 - [x] **2.2 Editar ou excluir um gasto não reavalia os alertas.** `atualizar` não chama `_verificar_limite`. Aumentar o valor de um gasto pode estourar o limite sem gerar alerta. Decidir a regra e cobrir com teste.
-- [ ] **2.3 Fluxos no navegador.** Passar manualmente por registro, onboarding com IA, lançamento, edição e exclusão de gasto, alertas, troca de mês, chat, reset de senha e expiração do token com refresh. Anotar o que quebrar e virar item aqui. Não existe teste automatizado do frontend.
+- [x] **2.3 Fluxos no navegador.** Passar manualmente por registro, onboarding com IA, lançamento, edição e exclusão de gasto, alertas, troca de mês, chat, reset de senha e expiração do token com refresh. Anotar o que quebrar e virar item aqui. Não existe teste automatizado do frontend.
+  *Feito em 29/11/2026* num Chromium headless, com banco temporário e a IA real. Os fluxos passaram; o que quebrou virou os itens 2.4 a 2.9, já corrigidos e repetidos no navegador.
+- [x] **2.4 Dados de quem saiu ficavam na aba.** Depois de "Sair", o login continuava preenchido com e-mail e senha (um clique em "Entrar" voltava à conta), e a próxima pessoa via o chat, a análise da IA e o passo do onboarding da anterior. O seletor de ano também duplicava. Correção: todo fim de sessão recarrega a página.
+- [x] **2.5 Token com assinatura inválida prendia o usuário no app.** A API responde 422 `INVALID_TOKEN` (ex.: troca da `JWT_SECRET_KEY`), e o frontend só encerrava a sessão no 401.
+- [x] **2.6 Falha passageira no refresh deslogava.** Queda de rede ou 429 no `/auth/refresh` apagava um refresh token válido. Agora só 401 e 422 encerram a sessão.
+- [x] **2.7 Erros silenciosos ou enganosos.** Login sem rede não mostrava nada; IA indisponível no onboarding avançava como se não houvesse sugestões; "Limpar lidos" com erro dizia que não havia alertas lidos.
+- [x] **2.8 Mensagens de validação em inglês** ("Length must be between 8 and 128."). Traduzidas em `app/schemas/mensagens.py`.
+- [x] **2.9 Alertas com valor fora do padrão brasileiro** (`R$400.00`, agora `R$ 400,00`). Alertas já gravados mantêm o texto antigo.
 
 ## Fase 3 — CI e qualidade
 

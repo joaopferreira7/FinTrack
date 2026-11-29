@@ -5,7 +5,7 @@
 import { API, Auth, apiFetch, apiJson, mensagemErro } from "../core/api.js";
 import { $, comBotaoOcupado } from "../core/dom.js";
 import { baixarArquivo } from "../core/download.js";
-import { abrirModal, falhaAoCarregar, fecharModal, mostrarTelaAuth, toast } from "../core/ui.js";
+import { abrirModal, falhaAoCarregar, fecharModal, toast, voltarAoLogin } from "../core/ui.js";
 
 export async function carregarConta() {
   try {
@@ -82,7 +82,6 @@ export async function confirmarExclusaoConta(btn) {
 
     fecharModal("modal-excluir-conta");
     Auth.clearTokens();
-    mostrarTelaAuth();
-    toast("Sua conta e todos os seus dados foram excluídos.");
+    voltarAoLogin("Sua conta e todos os seus dados foram excluídos.");
   });
 }

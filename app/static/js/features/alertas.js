@@ -1,6 +1,6 @@
 /** Alertas de limite: listagem, marcar como lido e limpeza. */
 
-import { API, apiFetch, apiJson } from "../core/api.js";
+import { API, apiFetch, apiJson, mensagemErro } from "../core/api.js";
 import { $, el, emptyState, render, skeleton } from "../core/dom.js";
 import { fmtDatetime } from "../core/format.js";
 import { falhaAoCarregar, toast } from "../core/ui.js";
@@ -56,14 +56,18 @@ function linhaAlerta(alerta) {
 }
 
 export async function marcarAlertaLido(btn) {
-  await apiFetch(`${API}/dashboard/alertas/${btn.dataset.id}/lido`, { method: "PATCH" });
+  const resp = await apiFetch(`${API}/dashboard/alertas/${btn.dataset.id}/lido`, { method: "PATCH" });
+  if (!resp.ok) toast("Erro ao marcar o alerta como lido", true);
   await carregarAlertas();
 }
 
 export async function limparAlertasLidos() {
-  const resp = await apiFetch(`${API}/dashboard/alertas/limpar`, { method: "DELETE" });
-  const { removidos = 0 } = await resp.json().catch(() => ({}));
+  const resp  = await apiFetch(`${API}/dashboard/alertas/limpar`, { method: "DELETE" });
+  const dados = await resp.json().catch(() => ({}));
 
+  if (!resp.ok) { toast(mensagemErro(dados, "Erro ao limpar os alertas"), true); return; }
+
+  const { removidos = 0 } = dados;
   await carregarAlertas();
   toast(removidos ? `${removidos} alerta(s) removido(s)` : "Nenhum alerta lido para remover");
 }

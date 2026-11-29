@@ -2,7 +2,7 @@
 
 import { API, Auth, apiJson, mensagemErro } from "../core/api.js";
 import { $, comBotaoOcupado } from "../core/dom.js";
-import { abrirModal, fecharModal, mostrarTelaApp, mostrarTelaAuth } from "../core/ui.js";
+import { abrirModal, fecharModal, mostrarTelaApp } from "../core/ui.js";
 
 /* O que rodar depois de entrar — definido pelo bootstrap do app. */
 let _aposEntrar = () => {};
@@ -13,11 +13,17 @@ export function aoEntrar(fn) { _aposEntrar = fn; }
  * Authorization vencido nelas só geraria um 401 desnecessário.
  */
 async function postPublico(caminho, corpo) {
-  const resp = await fetch(`${API}${caminho}`, {
-    method:  "POST",
-    headers: { "Content-Type": "application/json" },
-    body:    JSON.stringify(corpo),
-  });
+  let resp;
+  try {
+    resp = await fetch(`${API}${caminho}`, {
+      method:  "POST",
+      headers: { "Content-Type": "application/json" },
+      body:    JSON.stringify(corpo),
+    });
+  } catch {
+    // Mesmo formato de uma recusa: a tela mostra a mensagem no próprio campo.
+    return { resp: { ok: false }, dados: { erro: "Sem conexão com o servidor." } };
+  }
   return { resp, dados: await resp.json().catch(() => ({})) };
 }
 
@@ -87,7 +93,6 @@ export async function restaurarSessao() {
 
 export function logout() {
   Auth.logout();
-  mostrarTelaAuth();
 }
 
 /* ── RECUPERAÇÃO DE SENHA ──────────────────────────────── */
@@ -117,21 +122,16 @@ export async function enviarLinkReset(btn) {
   msg.textContent = "";
 
   await comBotaoOcupado(btn, "⏳ Enviando...", async () => {
-    try {
-      const { resp, dados } = await postPublico("/auth/esqueci-senha", { email });
+    const { resp, dados } = await postPublico("/auth/esqueci-senha", { email });
 
-      if (resp.ok) {
-        msg.className   = "auth-erro auth-sucesso";
-        msg.textContent = dados.mensagem || "Link enviado! Verifique seu e-mail.";
-        // Some com o botão: reenviar bate no limite de 3 por hora.
-        btn.classList.add("u-hidden");
-      } else {
-        msg.className   = "auth-erro";
-        msg.textContent = mensagemErro(dados, "Erro ao enviar.");
-      }
-    } catch {
+    if (resp.ok) {
+      msg.className   = "auth-erro auth-sucesso";
+      msg.textContent = dados.mensagem || "Link enviado! Verifique seu e-mail.";
+      // Some com o botão: reenviar bate no limite de 3 por hora.
+      btn.classList.add("u-hidden");
+    } else {
       msg.className   = "auth-erro";
-      msg.textContent = "Sem conexão com o servidor.";
+      msg.textContent = mensagemErro(dados, "Erro ao enviar.");
     }
   });
 }
