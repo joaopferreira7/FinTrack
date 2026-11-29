@@ -100,3 +100,16 @@ class TestEdicaoReavaliaLimite:
         GastoService().atualizar(gasto["id"], usuario.id, {"descricao": "outra"})
 
         assert len(_alertas(usuario)) == 1
+
+
+class TestMensagem:
+
+    def test_valores_saem_no_formato_brasileiro(self, db, usuario, categoria_alimentacao):
+        _lancar(usuario, categoria_alimentacao, 650)
+
+        assert "R$ 650,00 / R$ 800,00" in _alertas(usuario)[0].mensagem
+
+    def test_milhar_usa_ponto_no_alerta_critico(self, db, usuario, categoria_alimentacao):
+        _lancar(usuario, categoria_alimentacao, 1234.5)
+
+        assert "R$ 1.234,50 de R$ 800,00" in _alertas(usuario)[0].mensagem

@@ -17,7 +17,11 @@ onde um `?_=123` na listagem de gastos respondia
 """
 from marshmallow import EXCLUDE, Schema
 
+from app.schemas import mensagens  # noqa: F401 — traduz as mensagens padrão
+
 
 class BaseSchema(Schema):
+    error_messages = {"type": "Formato de entrada inválido."}
+
     class Meta:
         unknown = EXCLUDE

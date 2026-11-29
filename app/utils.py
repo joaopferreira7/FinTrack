@@ -10,6 +10,11 @@ def utcnow() -> datetime:
     return datetime.now(UTC).replace(tzinfo=None)
 
 
+def formatar_moeda(valor) -> str:
+    """`R$ 1.234,56` — o formato brasileiro, sem depender do locale do servidor."""
+    return "R$ " + f"{valor:,.2f}".translate(str.maketrans(",.", ".,"))
+
+
 def intervalo_mes(mes: int, ano: int) -> tuple[date, date]:
     """
     Primeiro e último dia do mês, inclusivos.

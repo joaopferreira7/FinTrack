@@ -184,3 +184,40 @@ class TestBaseSchemaEmTodaEntrada:
         })
 
         assert set(dados) == {"nome", "email", "senha"}
+
+
+class TestMensagensEmPortugues:
+    """As mensagens padrão do Marshmallow aparecem na tela — têm de sair em pt-BR."""
+
+    @staticmethod
+    def _erros(schema, dados):
+        with pytest.raises(ValidationError) as erro:
+            schema.load(dados)
+        return erro.value.messages
+
+    def test_campos_obrigatorios(self):
+        erros = self._erros(RegistroSchema(), {})
+
+        assert erros["nome"] == ["Campo obrigatório."]
+
+    def test_tamanho_e_email(self):
+        erros = self._erros(RegistroSchema(), {"nome": "A", "email": "semarroba", "senha": "Ab1"})
+
+        assert erros["nome"] == ["O tamanho deve ficar entre 2 e 100."]
+        assert "Formato de e-mail inválido." in erros["email"]
+        assert erros["senha"][0].startswith("O tamanho deve ficar entre 8")
+
+    def test_numero_data_e_faixa(self):
+        erros = self._erros(
+            GastoCreateSchema(),
+            {"descricao": "x", "valor": -1, "data": "ontem", "categoria_id": "abc"},
+        )
+
+        assert erros["valor"][0].startswith("O valor deve ser maior")
+        assert erros["data"] == ["Data inválida."]
+        assert erros["categoria_id"] == ["Número inteiro inválido."]
+
+    def test_corpo_que_nao_e_objeto(self):
+        erros = self._erros(RegistroSchema(), ["lista"])
+
+        assert erros["_schema"] == ["Formato de entrada inválido."]

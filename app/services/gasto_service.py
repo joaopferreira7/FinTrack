@@ -16,7 +16,7 @@ from app.repositories.alerta import AlertaRepository
 from app.repositories.categoria import CategoriaRepository
 from app.repositories.gasto import GastoRepository
 from app.services.paginacao import pagina
-from app.utils import utcnow
+from app.utils import formatar_moeda, utcnow
 
 # Um alerta já emitido "cobre" o próprio nível e os mais brandos: depois do
 # crítico, voltar para a faixa de aviso (ex: um gasto apagado) não gera aviso.
@@ -133,13 +133,13 @@ class GastoService:
         if pct >= CAT_ALERTA_PCT_CRITICO:
             return (
                 f"{cat.icone} Limite ESTOURADO em {cat.nome}! "
-                f"R${total:.2f} de R${limite:.2f} ({pct:.0f}%)",
+                f"{formatar_moeda(total)} de {formatar_moeda(limite)} ({pct:.0f}%)",
                 "critico",
             )
         if pct >= CAT_ALERTA_PCT_AVISO:
             return (
                 f"{cat.icone} {pct:.0f}% do limite de {cat.nome} utilizado. "
-                f"R${total:.2f} / R${limite:.2f}",
+                f"{formatar_moeda(total)} / {formatar_moeda(limite)}",
                 "aviso",
             )
         return None
