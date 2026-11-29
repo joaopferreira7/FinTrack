@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="dark">
+  <title>Redefinir senha — FinTrack</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">
+
+  {# Mesmas folhas do app: a página de reset deixa de ter um tema próprio
+     que precisava ser mantido em paralelo. #}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/views.css') }}">
+
+  <script type="module" src="{{ url_for('static', filename='js/redefinir-senha.js') }}"></script>
+</head>
+<body>
+
+<div id="auth-container">
+  <div class="auth-wrapper">
+
+    <div class="auth-brand">
+      <div class="auth-logo">Fin<span>Track</span></div>
+    </div>
+
+    {% if not token %}
+      <section class="auth-card">
+        <h1 class="auth-title">🔑 Link inválido</h1>
+        <p class="ob-desc" style="text-align:center">
+          Este link de recuperação é inválido ou não contém um token.
+          Solicite um novo na tela de login.
+        </p>
+        <a class="btn btn-ghost btn-block" href="/">← Voltar para o login</a>
+      </section>
+    {% else %}
+      {# O token vai num atributo data-, não interpolado dentro de um
+         literal JavaScript: o Jinja escapa atributos, e um token com
+         aspas ou </script> deixa de conseguir escapar do contexto. #}
+      <section class="auth-card" id="form-reset" data-token="{{ token }}">
+        <h1 class="auth-title">🔑 Nova senha</h1>
+        <p class="ob-desc" style="text-align:center">Escolha uma nova senha para sua conta.</p>
+
+        <p id="msg" class="auth-erro" role="alert"></p>
+
+        <div class="auth-field">
+          <label for="nova-senha">Nova senha</label>
+          <input type="password" id="nova-senha" autocomplete="new-password"
+                 placeholder="Mínimo 8 caracteres com letras e números">
+        </div>
+
+        <div class="auth-field">
+          <label for="confirmar-senha">Confirmar senha</label>
+          <input type="password" id="confirmar-senha" autocomplete="new-password"
+                 placeholder="Repita a nova senha">
+        </div>
+
+        <button type="button" class="btn btn-primary btn-block btn-lg" id="btn-redefinir">
+          Redefinir senha
+        </button>
+
+        <p class="auth-switch">
+          Lembrou a senha? <a class="auth-link" href="/">Fazer login</a>
+        </p>
+      </section>
+    {% endif %}
+
+  </div>
+</div>
+
+</body>
+</html>

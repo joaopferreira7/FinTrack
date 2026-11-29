@@ -1,0 +1,14 @@
+{
+  "name": "fintrack-frontend",
+  "private": true,
+  "description": "Ferramentas de lint do frontend (o app não tem build: os módulos ES são servidos direto pelo Flask).",
+  "type": "module",
+  "scripts": {
+    "lint": "eslint app/static/js"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.16.0",
+    "globals": "17.14.0"
+  }
+}

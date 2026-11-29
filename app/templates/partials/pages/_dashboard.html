@@ -1,0 +1,77 @@
+{% from "partials/_periodo.html" import seletor_de_periodo %}
+<section class="page active" id="page-dashboard" aria-labelledby="titulo-dashboard">
+
+  <div class="topbar">
+    <h1 class="page-title" id="titulo-dashboard">Dashboard</h1>
+
+    {{ seletor_de_periodo("dashboard") }}
+  </div>
+
+  <div class="cards-row">
+    <article class="card blue">
+      <div class="card-label">Receitas no Mês</div>
+      <div class="card-value blue" id="d-receitas">R$ 0,00</div>
+      <div class="card-sub variacao" id="d-var-receitas"></div>
+    </article>
+
+    <article class="card yellow">
+      <div class="card-label">Gastos no Mês</div>
+      <div class="card-value yellow" id="d-total">R$ 0,00</div>
+      <div class="card-sub" id="d-qtd">0 transações</div>
+      <div class="card-sub variacao" id="d-var-gastos"></div>
+    </article>
+
+    <article class="card green" id="d-saldo-card">
+      <div class="card-label">Saldo do Mês</div>
+      <div class="card-value green" id="d-saldo">R$ 0,00</div>
+      <div class="card-sub" id="d-saldo-sub">receitas − gastos</div>
+    </article>
+
+    <article class="card yellow">
+      <div class="card-label">Maior Categoria</div>
+      <div class="card-value yellow" id="d-maior-cat">—</div>
+      <div class="card-sub" id="d-maior-val"></div>
+    </article>
+
+    <article class="card red">
+      <div class="card-label">Limites Estourados</div>
+      <div class="card-value red" id="d-estourados">0</div>
+      <div class="card-sub">categorias acima do limite</div>
+    </article>
+
+    <article class="card blue">
+      <div class="card-label">Alertas Pendentes</div>
+      <div class="card-value blue" id="d-alertas">0</div>
+      <div class="card-sub">não lidos</div>
+    </article>
+  </div>
+
+  <div class="charts-row">
+    <div class="chart-card">
+      <h2 class="chart-title">Gastos por Dia</h2>
+      <div class="chart-wrap"><canvas id="chart-linha"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h2 class="chart-title">Por Categoria</h2>
+      <div class="chart-wrap"><canvas id="chart-pizza"></canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <h2 class="chart-title">Uso dos Limites por Categoria</h2>
+    <div class="table-scroll">
+      <table class="cat-table">
+        <thead>
+          <tr>
+            <th scope="col">Categoria</th>
+            <th scope="col">Gasto</th>
+            <th scope="col">Limite</th>
+            <th scope="col">Uso</th>
+          </tr>
+        </thead>
+        <tbody id="cat-limits-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+</section>

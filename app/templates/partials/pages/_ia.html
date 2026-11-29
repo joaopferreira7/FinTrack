@@ -1,0 +1,43 @@
+{% from "partials/_periodo.html" import seletor_de_periodo %}
+<section class="page" id="page-ia" aria-labelledby="titulo-ia">
+  <div class="topbar">
+    <h1 class="page-title" id="titulo-ia">Análise com IA</h1>
+    {{ seletor_de_periodo("ia") }}
+  </div>
+
+  <div class="ia-box">
+    <p class="ia-intro">
+      Análise rápida com <strong>IA Groq</strong> — insights sobre os seus gastos do mês selecionado.
+    </p>
+    <div class="u-row-sm u-wrap">
+      <button type="button" class="btn btn-primary" data-action="analisar-ia">🤖 Analisar Gastos do Mês</button>
+      <button type="button" class="btn btn-ghost"   data-action="dica-ia">💡 Dica do Dia</button>
+    </div>
+    <div class="ia-response u-hidden" id="ia-response" aria-live="polite"></div>
+  </div>
+
+  <div class="ia-box">
+    <p class="ia-intro">
+      💬 <strong>FinBot</strong> — converse com a IA sobre seus gastos, peça dicas ou tire dúvidas.
+    </p>
+
+    <div class="chat-container">
+      <div class="chat-header">
+        <span>🤖 FinBot · powered by Groq</span>
+        <button type="button" class="btn btn-ghost btn-xs" data-action="limpar-chat">↺ Limpar</button>
+      </div>
+
+      <div class="chat-msgs" id="chat-msgs" role="log" aria-live="polite">
+        {# Numa linha só: .chat-msg usa pre-wrap e mostraria a indentação. #}
+        <div class="chat-msg chat-assistant">👋 Olá! Sou o FinBot, seu assistente financeiro. Posso analisar seus gastos, responder dúvidas e dar dicas personalizadas. Como posso ajudar?</div>
+      </div>
+
+      <div class="chat-input-row">
+        <label class="u-sr-only" for="chat-input">Mensagem para o FinBot</label>
+        <input type="text" id="chat-input" maxlength="1000" autocomplete="off"
+               placeholder="Pergunte algo sobre seus gastos..." data-action-enter="enviar-chat">
+        <button type="button" class="btn btn-primary btn-sm" data-action="enviar-chat">Enviar</button>
+      </div>
+    </div>
+  </div>
+</section>

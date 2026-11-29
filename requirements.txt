@@ -1,6 +1,36 @@
+# ── Web framework ──────────────────────────────────────────
 flask==3.0.3
 flask-sqlalchemy==3.1.1
+flask-migrate==4.0.7
 flask-cors==4.0.1
-sqlalchemy==2.0.49
+flask-jwt-extended==4.6.0
+flask-limiter==3.7.0
+flask-marshmallow==1.2.1
+flask-mail==0.10.0
+marshmallow==3.21.3
+marshmallow-sqlalchemy==1.1.0
+
+# ── Segurança ──────────────────────────────────────────────
+bcrypt==4.1.3
+
+# ── Banco de dados ─────────────────────────────────────────
+sqlalchemy==2.0.31
+# psycopg 3 — URLs postgresql:// são convertidas em config.normalizar_db_url
+psycopg[binary]==3.3.9
+
+# ── Fuso horário ───────────────────────────────────────────
+# O Windows e algumas imagens enxutas não trazem a base de fusos do sistema.
+tzdata==2026.5
+
+# ── Cache / Rate Limiting ──────────────────────────────────
+redis==5.0.7
+
+# ── HTTP / IA ──────────────────────────────────────────────
+requests==2.32.3
 python-dotenv==1.0.1
-requests==2.31.0
+
+# ── Monitoramento (opcional: só ativa com SENTRY_DSN) ─────
+sentry-sdk[flask]==3.0.1
+
+# ── Servidor de produção ───────────────────────────────────
+gunicorn==22.0.0

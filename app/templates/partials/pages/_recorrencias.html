@@ -1,0 +1,47 @@
+<section class="page" id="page-recorrencias" aria-labelledby="titulo-recorrencias">
+  <div class="topbar">
+    <h1 class="page-title" id="titulo-recorrencias">Lançamentos Recorrentes</h1>
+  </div>
+
+  <div class="form-card">
+    <p class="ia-intro">
+      Cadastre o que se repete todo mês. O FinTrack lança sozinho, no dia certo,
+      quando você abrir o app.
+    </p>
+    <div class="form-grid">
+      <div class="u-grid-2">
+        <div class="form-group">
+          <label for="rec-tipo">Tipo</label>
+          <select id="rec-tipo">
+            <option value="gasto">Gasto</option>
+            <option value="receita">Receita</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="rec-desc">Descrição</label>
+          <input type="text" id="rec-desc" maxlength="200" placeholder="Ex: Aluguel">
+        </div>
+      </div>
+
+      <div class="u-grid-2">
+        <div class="form-group">
+          <label for="rec-valor">Valor (R$)</label>
+          <input type="number" id="rec-valor" step="0.01" min="0" inputmode="decimal" placeholder="0,00">
+        </div>
+        <div class="form-group">
+          <label for="rec-dia">Dia do mês</label>
+          <input type="number" id="rec-dia" min="1" max="31" step="1" inputmode="numeric" value="5">
+        </div>
+      </div>
+
+      <div class="form-group" id="rec-cat-grupo">
+        <label for="rec-cat">Categoria</label>
+        <select id="rec-cat"></select>
+      </div>
+
+      <button type="button" class="btn btn-primary" data-action="salvar-recorrencia">✔ Salvar Recorrência</button>
+    </div>
+  </div>
+
+  <div class="gastos-list" id="recorrencias-list" aria-live="polite"></div>
+</section>

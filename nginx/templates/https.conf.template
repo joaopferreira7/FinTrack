@@ -1,0 +1,55 @@
+# HTTPS do FinTrack — usado só pelo docker-compose.https.yml.
+#
+# A imagem oficial do nginx roda envsubst nos arquivos de
+# /etc/nginx/templates/ ao iniciar: ${DOMAIN} vem do .env.
+# Certificados: Let's Encrypt via certbot (ver scripts/https-init.sh).
+
+gzip on;
+gzip_types text/css application/javascript application/json;
+gzip_min_length 1024;
+
+upstream fintrack_app {
+    server app:8000;
+}
+
+# Porta 80: só o desafio do Let's Encrypt; o resto vai para HTTPS.
+server {
+    listen 80;
+    server_name ${DOMAIN};
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name ${DOMAIN};
+
+    ssl_certificate     /etc/letsencrypt/live/${DOMAIN}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${DOMAIN}/privkey.pem;
+
+    # Perfil "intermediate" da Mozilla: TLS 1.2+ e cifras com forward secrecy.
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_timeout 1d;
+    ssl_session_tickets off;
+
+    client_max_body_size 2m;
+
+    location / {
+        proxy_pass http://fintrack_app;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        # É isto que faz request.is_secure ser True na app (via ProxyFix):
+        # liga o HSTS e o cookie Secure.
+        proxy_set_header X-Forwarded-Proto https;
+    }
+}

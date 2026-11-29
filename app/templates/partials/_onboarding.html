@@ -1,0 +1,164 @@
+{# Assistente de primeira configuração: situação → objetivo → renda →
+   limites sugeridos pela IA. Cada passo é uma .ob-step; o JS mostra uma
+   por vez (features/onboarding.js). #}
+<div class="modal-overlay onboarding-overlay" id="modal-onboarding"
+     role="dialog" aria-modal="true" aria-labelledby="ob-titulo-atual">
+  <div class="modal onboarding-modal">
+
+    <div class="ob-step" id="ob-step-1">
+      <div class="ob-icon" aria-hidden="true">💰</div>
+      <h2 class="ob-title" id="ob-titulo-atual">Bem-vindo ao FinTrack!</h2>
+      <p class="ob-desc">
+        Antes de começar, vamos configurar seu perfil financeiro para que a IA possa
+        personalizar os limites de gastos e as análises para você.
+      </p>
+      <p class="ob-desc ob-desc-sm">
+        Leva menos de 1 minuto. Você pode pular e configurar depois.
+      </p>
+      <div class="ob-actions">
+        <button type="button" class="btn btn-ghost"   data-action="ob-pular">Pular por agora</button>
+        <button type="button" class="btn btn-primary" data-action="ob-passo" data-para="2">Vamos lá →</button>
+      </div>
+    </div>
+
+    <div class="ob-step u-hidden" id="ob-step-2">
+      <div class="ob-progress"><div class="ob-progress-fill" style="width:33%"></div></div>
+      <div class="ob-icon" aria-hidden="true">👤</div>
+      <h2 class="ob-title">Qual é a sua situação?</h2>
+      <p class="ob-desc">Isso ajuda a IA a entender o contexto dos seus gastos.</p>
+
+      <div class="ob-options" role="group" aria-label="Situação">
+        <button type="button" class="ob-option" aria-pressed="false"
+                data-action="ob-selecionar" data-campo="ob-situacao" data-val="individual">
+          <span class="ob-opt-icon" aria-hidden="true">🧑</span>
+          <span class="ob-opt-label">Individual</span>
+          <span class="ob-opt-desc">Moro sozinho ou com família, mas a renda é só minha</span>
+        </button>
+        <button type="button" class="ob-option" aria-pressed="false"
+                data-action="ob-selecionar" data-campo="ob-situacao" data-val="casal">
+          <span class="ob-opt-icon" aria-hidden="true">👫</span>
+          <span class="ob-opt-label">Casal</span>
+          <span class="ob-opt-desc">Duas rendas combinadas para as despesas da casa</span>
+        </button>
+        <button type="button" class="ob-option" aria-pressed="false"
+                data-action="ob-selecionar" data-campo="ob-situacao" data-val="familia">
+          <span class="ob-opt-icon" aria-hidden="true">👨‍👩‍👧</span>
+          <span class="ob-opt-label">Família</span>
+          <span class="ob-opt-desc">Tenho filhos ou dependentes para sustentar</span>
+        </button>
+      </div>
+
+      <input type="hidden" id="ob-situacao" value="">
+
+      <div class="ob-actions">
+        <button type="button" class="btn btn-ghost" data-action="ob-passo" data-para="1">← Voltar</button>
+        <button type="button" class="btn btn-primary" data-action="ob-avancar"
+                data-de="2" data-para="3" data-campo="ob-situacao" data-erro="Selecione sua situação">
+          Próximo →
+        </button>
+      </div>
+    </div>
+
+    <div class="ob-step u-hidden" id="ob-step-3">
+      <div class="ob-progress"><div class="ob-progress-fill" style="width:66%"></div></div>
+      <div class="ob-icon" aria-hidden="true">🎯</div>
+      <h2 class="ob-title">Qual é o seu objetivo?</h2>
+      <p class="ob-desc">A IA vai ajustar os limites sugeridos de acordo com o seu foco.</p>
+
+      <div class="ob-options" role="group" aria-label="Objetivo">
+        <button type="button" class="ob-option" aria-pressed="false"
+                data-action="ob-selecionar" data-campo="ob-objetivo" data-val="controlar">
+          <span class="ob-opt-icon" aria-hidden="true">📊</span>
+          <span class="ob-opt-label">Só quero controlar</span>
+          <span class="ob-opt-desc">Entender para onde vai meu dinheiro</span>
+        </button>
+        <button type="button" class="ob-option" aria-pressed="false"
+                data-action="ob-selecionar" data-campo="ob-objetivo" data-val="economizar">
+          <span class="ob-opt-icon" aria-hidden="true">🏦</span>
+          <span class="ob-opt-label">Economizar</span>
+          <span class="ob-opt-desc">Quero guardar dinheiro todo mês</span>
+        </button>
+        <button type="button" class="ob-option" aria-pressed="false"
+                data-action="ob-selecionar" data-campo="ob-objetivo" data-val="dividas">
+          <span class="ob-opt-icon" aria-hidden="true">💳</span>
+          <span class="ob-opt-label">Quitar dívidas</span>
+          <span class="ob-opt-desc">Reduzir gastos para pagar o que devo</span>
+        </button>
+        <button type="button" class="ob-option" aria-pressed="false"
+                data-action="ob-selecionar" data-campo="ob-objetivo" data-val="investir">
+          <span class="ob-opt-icon" aria-hidden="true">📈</span>
+          <span class="ob-opt-label">Investir</span>
+          <span class="ob-opt-desc">Sobrar dinheiro para aplicar e fazer crescer</span>
+        </button>
+      </div>
+
+      <input type="hidden" id="ob-objetivo" value="">
+
+      <div class="ob-actions">
+        <button type="button" class="btn btn-ghost" data-action="ob-passo" data-para="2">← Voltar</button>
+        <button type="button" class="btn btn-primary" data-action="ob-avancar"
+                data-de="3" data-para="4" data-campo="ob-objetivo" data-erro="Selecione seu objetivo">
+          Próximo →
+        </button>
+      </div>
+    </div>
+
+    <div class="ob-step u-hidden" id="ob-step-4">
+      <div class="ob-progress"><div class="ob-progress-fill" style="width:90%"></div></div>
+      <div class="ob-icon" aria-hidden="true">💵</div>
+      <h2 class="ob-title">Qual é a sua renda mensal líquida?</h2>
+      <p class="ob-desc">
+        O valor que efetivamente cai na sua conta por mês. Fica guardado na sua conta
+        e só é usado pela IA para sugerir limites.
+      </p>
+
+      <div class="ob-salario-field">
+        <label for="ob-salario">Renda líquida mensal (opcional)</label>
+        <div class="u-row-sm">
+          <span class="u-muted" aria-hidden="true">R$</span>
+          <input type="number" id="ob-salario" class="ob-salario-input"
+                 min="0" max="500000" step="100" inputmode="decimal" placeholder="ex: 3500">
+        </div>
+        <p class="ob-hint">Deixe em branco se preferir — a IA usará valores de referência.</p>
+      </div>
+
+      <div class="ob-actions">
+        <button type="button" class="btn btn-ghost" data-action="ob-passo" data-para="3">← Voltar</button>
+        <button type="button" class="btn btn-primary" data-action="ob-gerar-limites">
+          Gerar limites com IA ✨
+        </button>
+      </div>
+    </div>
+
+    <div class="ob-step u-hidden" id="ob-step-5">
+      <div class="ob-progress"><div class="ob-progress-fill" style="width:100%"></div></div>
+      <div class="ob-icon" aria-hidden="true">✨</div>
+      <h2 class="ob-title">Limites sugeridos pela IA</h2>
+      <p class="ob-desc ob-desc-italic" id="ob-explicacao"></p>
+
+      <div class="ob-preview" id="ob-limites-preview"></div>
+
+      <div class="ob-actions ob-actions--stacked">
+        <button type="button" class="btn btn-primary btn-block" data-action="ob-aplicar-limites">
+          ✔ Aplicar esses limites
+        </button>
+        <button type="button" class="btn btn-ghost btn-block u-sm" data-action="ob-pular">
+          Pular — configurarei manualmente
+        </button>
+      </div>
+    </div>
+
+    <div class="ob-step u-hidden" id="ob-step-6">
+      <div class="ob-icon ob-icon-lg" aria-hidden="true">🎉</div>
+      <h2 class="ob-title">Tudo pronto!</h2>
+      <p class="ob-desc">
+        Seu perfil foi configurado e os limites aplicados. A IA vai usar essas
+        informações para personalizar todas as análises.
+      </p>
+      <div class="ob-actions ob-actions--center">
+        <button type="button" class="btn btn-primary" data-action="ob-concluir">Começar a usar →</button>
+      </div>
+    </div>
+
+  </div>
+</div>

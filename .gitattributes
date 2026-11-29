@@ -1,0 +1,5 @@
+# Scripts executados dentro de containers Linux: CRLF quebra o shebang/sh.
+*.sh text eol=lf
+*.conf text eol=lf
+*.template text eol=lf
+Dockerfile text eol=lf

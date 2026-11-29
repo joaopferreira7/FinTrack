@@ -1,0 +1,22 @@
+# docker-compose.dev.yml — ambiente de DESENVOLVIMENTO
+# SQLite local, hot-reload do código, sem nginx/redis/postgres.
+# Uso: docker-compose -f docker-compose.dev.yml up
+
+services:
+  app:
+    build:
+      context: .
+      target: deps
+    working_dir: /app
+    command: sh -c "flask db upgrade && python run.py"
+    environment:
+      FLASK_ENV: development
+      FLASK_APP: run.py
+      SECRET_KEY: dev-insecure-key
+      JWT_SECRET_KEY: jwt-dev-insecure-key
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      CORS_ORIGINS: http://localhost:5000
+    volumes:
+      - .:/app
+    ports:
+      - "5000:5000"

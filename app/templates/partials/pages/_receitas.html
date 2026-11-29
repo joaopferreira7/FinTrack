@@ -1,0 +1,39 @@
+{% from "partials/_periodo.html" import seletor_de_periodo %}
+<section class="page" id="page-receitas" aria-labelledby="titulo-receitas">
+  <div class="topbar">
+    <h1 class="page-title" id="titulo-receitas">Receitas</h1>
+    <div class="topbar-acoes">
+      {{ seletor_de_periodo("receitas") }}
+      <button type="button" class="btn btn-ghost btn-sm" data-action="exportar-receitas"
+              title="Baixar as receitas do mês em CSV (abre no Excel)">⬇ CSV</button>
+    </div>
+  </div>
+
+  <div class="form-card form-card--linha">
+    <div class="form-linha">
+      <div class="form-group form-linha__desc">
+        <label for="r-desc">Descrição</label>
+        <input type="text" id="r-desc" maxlength="200" placeholder="Ex: Salário, freela, venda..."
+               data-action-enter="salvar-receita">
+      </div>
+      <div class="form-group">
+        <label for="r-valor">Valor (R$)</label>
+        <input type="number" id="r-valor" step="0.01" min="0" inputmode="decimal" placeholder="0,00"
+               data-action-enter="salvar-receita">
+      </div>
+      <div class="form-group">
+        <label for="r-data">Data</label>
+        <input type="date" id="r-data">
+      </div>
+      <button type="button" class="btn btn-primary" id="btn-salvar-receita" data-action="salvar-receita">+ Adicionar</button>
+    </div>
+  </div>
+
+  <div class="busca">
+    <label class="u-sr-only" for="busca-receitas">Buscar na descrição</label>
+    <input type="search" id="busca-receitas" maxlength="200" placeholder="🔎 Buscar na descrição..." autocomplete="off">
+  </div>
+
+  <div class="gastos-list" id="receitas-list" aria-live="polite"></div>
+  <div class="lista-rodape" id="receitas-rodape"></div>
+</section>

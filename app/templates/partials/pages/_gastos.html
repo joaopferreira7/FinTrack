@@ -1,0 +1,27 @@
+{% from "partials/_periodo.html" import seletor_de_periodo %}
+<section class="page" id="page-gastos" aria-labelledby="titulo-gastos">
+  <div class="topbar">
+    <h1 class="page-title" id="titulo-gastos">Meus Gastos</h1>
+
+    <div class="topbar-acoes">
+      {{ seletor_de_periodo("gastos") }}
+      <div class="month-picker">
+        <span aria-hidden="true">🏷️</span>
+        <label class="u-sr-only" for="filtro-cat">Filtrar por categoria</label>
+        <select id="filtro-cat">
+          <option value="">Todas categorias</option>
+        </select>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" data-action="exportar-gastos"
+              title="Baixar os gastos filtrados em CSV (abre no Excel)">⬇ CSV</button>
+    </div>
+  </div>
+
+  <div class="busca">
+    <label class="u-sr-only" for="busca-gastos">Buscar na descrição</label>
+    <input type="search" id="busca-gastos" maxlength="200" placeholder="🔎 Buscar na descrição..." autocomplete="off">
+  </div>
+
+  <div class="gastos-list" id="gastos-list" aria-live="polite"></div>
+  <div class="lista-rodape" id="gastos-rodape"></div>
+</section>

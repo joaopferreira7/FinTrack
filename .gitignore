@@ -1,46 +1,60 @@
-# ─────────────────────────────────────────────
-# FinTrack — .gitignore
-# ─────────────────────────────────────────────
-
-# Variáveis de ambiente (NUNCA versionar!)
-.env
-
-# Banco de dados local
-*.db
-*.sqlite
-*.sqlite3
-
-# Cache Python
+# Python
 __pycache__/
 *.py[cod]
-*$py.class
-*.pyc
-
-# Ambientes virtuais
-venv/
-.venv/
-env/
-.env/
-
-# Dependências Node (caso use ferramentas JS localmente)
-node_modules/
-
-# Distribuição / build Python
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
 dist/
 build/
-*.egg-info/
+.eggs/
 
-# IDEs e editores
+# Ambientes virtuais
+.venv/
+venv/
+env/
+ENV/
+
+# Variáveis de ambiente — NUNCA commite .env com credenciais reais
+.env
+*.env.local
+*.env.production
+
+# Banco de dados SQLite local
+*.db
+*.sqlite3
+
+# Migrações geradas (commite apenas se o projeto usar Flask-Migrate em produção)
+# migrations/versions/
+
+# Cobertura de testes
+.coverage
+coverage.xml
+htmlcov/
+.pytest_cache/
+
+# IDE
 .vscode/
 .idea/
+.vs/
+.claude/settings.local.json
 *.swp
 *.swo
+
+# Sistema operacional
 .DS_Store
 Thumbs.db
+
+# Docker
+# (o .dockerignore PRECISA ser versionado — é ele que mantém .env, banco
+#  local e .git fora da imagem. A regra antiga "*.dockerignore" casava com
+#  o próprio arquivo e o deixava de fora do repositório.)
 
 # Logs
 *.log
 logs/
+node_modules/
 
-# Docker volumes locais
-postgres_data/
+# Backups do PostgreSQL (docker-compose service "backup")
+backups/

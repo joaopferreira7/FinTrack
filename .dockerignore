@@ -1,0 +1,55 @@
+# Nada aqui entra na imagem. O Dockerfile faz `COPY . .`, então sem este
+# arquivo o .env (com a chave real do Groq e os segredos JWT), o banco
+# SQLite de desenvolvimento e o histórico completo do .git iam parar
+# dentro da imagem de produção — que é distribuída e inspecionável por
+# qualquer um com acesso ao registry.
+
+# Segredos e dados locais
+.env
+*.env.local
+*.env.production
+*.db
+*.sqlite3
+
+# Controle de versão e CI
+.git
+.gitignore
+.github
+
+# Ambientes virtuais e cache do Python
+.venv
+venv
+env
+ENV
+__pycache__
+*.py[cod]
+*.egg-info
+
+# Testes e cobertura
+tests
+.pytest_cache
+.ruff_cache
+.coverage
+coverage.xml
+htmlcov
+
+# IDE / SO
+.vscode
+.idea
+.vs
+.DS_Store
+Thumbs.db
+
+# Infra que não é usada dentro do container
+docker-compose*.yml
+Dockerfile
+nginx
+
+# Ferramentas de lint do frontend — não fazem parte da app
+node_modules/
+package.json
+package-lock.json
+eslint.config.js
+requirements-dev.txt
+backups
+scripts
