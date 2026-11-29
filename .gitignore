@@ -38,6 +38,7 @@ htmlcov/
 .vscode/
 .idea/
 .vs/
+.claude/settings.local.json
 *.swp
 *.swo
 
