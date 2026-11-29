@@ -3,21 +3,42 @@ Repository de Gastos — todas as queries de Gasto em um lugar só.
 
 Benefício: se a query precisar mudar (ex: índice diferente no PostgreSQL,
 nova coluna de partição), altera-se aqui e todos os serviços se beneficiam.
+
+Todas as consultas por período usam intervalo de datas em vez de
+extract(month/year, data): assim o índice composto (usuario_id, data)
+é aproveitado. Ver `app.utils.intervalo_mes`.
 """
 from __future__ import annotations
-from datetime import date
+
 from decimal import Decimal
+
 from sqlalchemy import func
 from sqlalchemy.orm import joinedload
+
 from app.extensions import db
-from app.models import Gasto
+from app.models import Categoria, Gasto
 from app.repositories.base import BaseRepository
+from app.utils import intervalo_mes
 
 
 class GastoRepository(BaseRepository[Gasto]):
 
     def __init__(self):
         super().__init__(Gasto)
+
+    # ── helpers de filtro ─────────────────────────────────
+
+    @staticmethod
+    def _filtros_periodo(usuario_id: int, mes: int, ano: int) -> list:
+        """Cláusulas de `usuário + mês` reutilizadas por todas as agregações."""
+        inicio, fim = intervalo_mes(mes, ano)
+        return [
+            Gasto.usuario_id == usuario_id,
+            Gasto.data >= inicio,
+            Gasto.data <= fim,
+        ]
+
+    # ── consultas ─────────────────────────────────────────
 
     def listar_por_periodo(
         self,
@@ -38,15 +59,31 @@ class GastoRepository(BaseRepository[Gasto]):
             .options(joinedload(Gasto.categoria))  # evita N+1
         )
 
-        if mes:
+        if mes and ano:
+            inicio, fim = intervalo_mes(mes, ano)
+            query = query.filter(Gasto.data >= inicio, Gasto.data <= fim)
+        elif ano:
+            query = query.filter(db.extract("year", Gasto.data) == ano)
+        elif mes:
             query = query.filter(db.extract("month", Gasto.data) == mes)
-        if ano:
-            query = query.filter(db.extract("year",  Gasto.data) == ano)
+
         if categoria_id:
             query = query.filter_by(categoria_id=categoria_id)
 
         query = query.order_by(Gasto.data.desc(), Gasto.criado_em.desc())
         return query.paginate(page=page, per_page=per_page, error_out=False)
+
+    def total_e_quantidade(self, usuario_id: int, mes: int, ano: int) -> tuple[float, int]:
+        """Soma e contagem do mês em uma única query."""
+        agg = (
+            db.session.query(
+                func.sum(Gasto.valor).label("total"),
+                func.count(Gasto.id).label("qtd"),
+            )
+            .filter(*self._filtros_periodo(usuario_id, mes, ano))
+            .one()
+        )
+        return float(agg.total or 0), int(agg.qtd or 0)
 
     def total_por_categoria_no_periodo(
         self,
@@ -59,10 +96,8 @@ class GastoRepository(BaseRepository[Gasto]):
         result = (
             db.session.query(func.sum(Gasto.valor))
             .filter(
-                Gasto.usuario_id   == usuario_id,
+                *self._filtros_periodo(usuario_id, mes, ano),
                 Gasto.categoria_id == categoria_id,
-                db.extract("month", Gasto.data) == mes,
-                db.extract("year",  Gasto.data) == ano,
             )
             .scalar()
         )
@@ -73,7 +108,6 @@ class GastoRepository(BaseRepository[Gasto]):
         Agrega total gasto por categoria num período — uma única query SQL com GROUP BY.
         Muito mais eficiente que carregar todos os gastos e somar no Python.
         """
-        from app.models import Categoria
         rows = (
             db.session.query(
                 Categoria.id,
@@ -85,11 +119,7 @@ class GastoRepository(BaseRepository[Gasto]):
                 func.count(Gasto.id).label("qtd"),
             )
             .join(Gasto, Gasto.categoria_id == Categoria.id)
-            .filter(
-                Gasto.usuario_id == usuario_id,
-                db.extract("month", Gasto.data) == mes,
-                db.extract("year",  Gasto.data) == ano,
-            )
+            .filter(*self._filtros_periodo(usuario_id, mes, ano))
             .group_by(Categoria.id)
             .order_by(func.sum(Gasto.valor).desc())
             .all()
@@ -116,11 +146,7 @@ class GastoRepository(BaseRepository[Gasto]):
                 Gasto.data,
                 func.sum(Gasto.valor).label("total"),
             )
-            .filter(
-                Gasto.usuario_id == usuario_id,
-                db.extract("month", Gasto.data) == mes,
-                db.extract("year",  Gasto.data) == ano,
-            )
+            .filter(*self._filtros_periodo(usuario_id, mes, ano))
             .group_by(Gasto.data)
             .order_by(Gasto.data)
             .all()

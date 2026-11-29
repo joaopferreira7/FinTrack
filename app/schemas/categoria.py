@@ -1,15 +1,15 @@
 """Schemas de validação e serialização de Categorias."""
 import re
-from marshmallow import Schema, fields, validate, validates, ValidationError, EXCLUDE
-from app.constants import CAT_NOME_MAX, CAT_LIMITE_MAX, HEX_COLOR_PATTERN
+
+from marshmallow import Schema, ValidationError, fields, validate, validates
+
+from app.constants import CAT_LIMITE_MAX, CAT_NOME_MAX, HEX_COLOR_PATTERN
+from app.schemas.base import BaseSchema
 
 _HEX_RE = re.compile(HEX_COLOR_PATTERN)
 
 
-class CategoriaCreateSchema(Schema):
-    class Meta:
-        unknown = EXCLUDE
-
+class CategoriaCreateSchema(BaseSchema):
     nome          = fields.Str(required=True,
                                 validate=validate.Length(min=1, max=CAT_NOME_MAX))
     icone         = fields.Str(load_default="📦")
@@ -28,10 +28,7 @@ class CategoriaCreateSchema(Schema):
             raise ValidationError("Ícone inválido. Use apenas um emoji.")
 
 
-class CategoriaUpdateSchema(Schema):
-    class Meta:
-        unknown = EXCLUDE
-
+class CategoriaUpdateSchema(BaseSchema):
     nome          = fields.Str(validate=validate.Length(min=1, max=CAT_NOME_MAX))
     icone         = fields.Str()
     cor           = fields.Str()

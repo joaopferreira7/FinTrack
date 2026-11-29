@@ -1,9 +1,9 @@
 """Serviço de Categorias."""
 from __future__ import annotations
-from app.extensions import db
+
+from app.exceptions import ConflictError
 from app.models import Categoria
 from app.repositories.categoria import CategoriaRepository
-from app.exceptions import ConflictError, NotFoundError
 
 
 class CategoriaService:

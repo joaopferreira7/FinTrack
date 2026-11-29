@@ -1,8 +1,10 @@
 """Schemas de validação e serialização de Gastos."""
-import re
 from datetime import date
-from marshmallow import Schema, fields, validate, validates, ValidationError, EXCLUDE
-from app.constants import GASTO_DESC_MIN, GASTO_DESC_MAX, GASTO_VALOR_MAX, GASTO_ANO_MIN
+
+from marshmallow import Schema, ValidationError, fields, pre_load, validate, validates
+
+from app.constants import GASTO_ANO_MIN, GASTO_DESC_MAX, GASTO_DESC_MIN, GASTO_VALOR_MAX
+from app.schemas.base import BaseSchema
 
 
 class CategoriaEmbeddedSchema(Schema):
@@ -12,11 +14,8 @@ class CategoriaEmbeddedSchema(Schema):
     cor   = fields.Str()
 
 
-class GastoCreateSchema(Schema):
+class GastoCreateSchema(BaseSchema):
     """Validação para criação de um novo gasto."""
-    class Meta:
-        unknown = EXCLUDE  # ignora campos extras em vez de dar erro
-
     descricao    = fields.Str(required=True,
                                validate=validate.Length(min=GASTO_DESC_MIN, max=GASTO_DESC_MAX))
     valor        = fields.Float(required=True,
@@ -24,9 +23,14 @@ class GastoCreateSchema(Schema):
     data         = fields.Date(required=False, load_default=None)
     categoria_id = fields.Int(required=True, validate=validate.Range(min=1))
 
-    @validates("descricao")
-    def strip_descricao(self, value: str):
-        return value.strip()
+    @pre_load
+    def strip_descricao(self, data, **_):
+        # Era um @validates que retornava value.strip() — o marshmallow
+        # descarta o retorno de validadores, então o strip nunca acontecia
+        # e "   " passava pelo min de 1 caractere. Em @pre_load funciona.
+        if isinstance(data, dict) and isinstance(data.get("descricao"), str):
+            data = {**data, "descricao": data["descricao"].strip()}
+        return data
 
     @validates("data")
     def validate_data_range(self, value: date | None):
@@ -36,11 +40,8 @@ class GastoCreateSchema(Schema):
             raise ValidationError("Data não pode ser no futuro distante.")
 
 
-class GastoUpdateSchema(Schema):
+class GastoUpdateSchema(BaseSchema):
     """Validação para atualização parcial (PATCH/PUT) de um gasto."""
-    class Meta:
-        unknown = EXCLUDE
-
     descricao    = fields.Str(validate=validate.Length(min=GASTO_DESC_MIN, max=GASTO_DESC_MAX))
     valor        = fields.Float(validate=validate.Range(min=0.01, max=GASTO_VALOR_MAX))
     data         = fields.Date()
@@ -58,7 +59,7 @@ class GastoResponseSchema(Schema):
     criado_em    = fields.DateTime(dump_only=True)
 
 
-class GastoListQuerySchema(Schema):
+class GastoListQuerySchema(BaseSchema):
     """Parâmetros de query para listagem de gastos."""
     mes          = fields.Int(validate=validate.Range(min=1, max=12))
     ano          = fields.Int(validate=validate.Range(min=GASTO_ANO_MIN, max=2100))

@@ -6,16 +6,15 @@ O parâmetro `usuario_id` em todos os métodos garante isolamento multi-tenant:
 nenhum dado de um usuário vaza para outro.
 """
 from __future__ import annotations
-from typing import TypeVar, Generic, Type
+
+from app.exceptions import NotFoundError
 from app.extensions import db
 
-T = TypeVar("T", bound=db.Model)
 
-
-class BaseRepository(Generic[T]):
+class BaseRepository[T: db.Model]:
     """CRUD genérico para um model SQLAlchemy."""
 
-    def __init__(self, model: Type[T]):
+    def __init__(self, model: type[T]):
         self._model = model
 
     def get_by_id(self, id: int, usuario_id: int) -> T | None:
@@ -24,7 +23,6 @@ class BaseRepository(Generic[T]):
     def get_by_id_or_404(self, id: int, usuario_id: int) -> T:
         obj = self.get_by_id(id, usuario_id)
         if not obj:
-            from app.exceptions import NotFoundError
             raise NotFoundError(f"{self._model.__name__} {id} não encontrado.")
         return obj
 

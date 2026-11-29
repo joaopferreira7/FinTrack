@@ -1,12 +1,11 @@
 """Schemas de validação e serialização do Perfil financeiro."""
-from marshmallow import Schema, fields, validate, validates, ValidationError, EXCLUDE
-from app.constants import SALARIO_MAX, OBJETIVOS_VALIDOS, SITUACOES_VALIDAS
+from marshmallow import Schema, fields, validate
+
+from app.constants import OBJETIVOS_VALIDOS, SALARIO_MAX, SITUACOES_VALIDAS
+from app.schemas.base import BaseSchema
 
 
-class PerfilUpdateSchema(Schema):
-    class Meta:
-        unknown = EXCLUDE
-
+class PerfilUpdateSchema(BaseSchema):
     salario             = fields.Float(allow_none=True,
                                         validate=validate.Range(min=0, max=SALARIO_MAX))
     objetivo            = fields.Str(validate=validate.OneOf(list(OBJETIVOS_VALIDOS)))

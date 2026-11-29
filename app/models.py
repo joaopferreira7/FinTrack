@@ -3,19 +3,15 @@ Modelos ORM — mapeamento objeto-relacional com SQLAlchemy.
 
 Decisões de design:
   - db.Numeric(12, 2) para valores monetários: evita imprecisão de Float
-    (10.10 + 20.20 em Float = 30.299999999...)
-  - Índices explícitos nas colunas mais filtradas (data, usuario_id)
-  - CheckConstraints no banco (defesa em profundidade além da validação na API)
+  - Índices explícitos nas colunas mais filtradas
+  - CheckConstraints no banco (defesa em profundidade)
   - Todos os dados pertencem a um Usuario — multi-tenancy desde o início
-  - Soft-delete via campo 'ativo' no Usuario (dados não são destruídos)
 """
-from datetime import datetime, date as date_type
-from decimal import Decimal
 from app.extensions import db
+from app.utils import utcnow
 
 
 class Usuario(db.Model):
-    """Conta de usuário. Todas as demais entidades referenciam esta."""
     __tablename__ = "usuarios"
 
     id         = db.Column(db.Integer, primary_key=True)
@@ -23,21 +19,21 @@ class Usuario(db.Model):
     nome       = db.Column(db.String(100), nullable=False)
     senha_hash = db.Column(db.String(255), nullable=False)
     ativo      = db.Column(db.Boolean, default=True, nullable=False)
-    criado_em  = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    criado_em  = db.Column(db.DateTime, default=utcnow, nullable=False)
 
-    # Relacionamentos
-    categorias = db.relationship("Categoria", backref="usuario", lazy="dynamic",
-                                  cascade="all, delete-orphan")
-    gastos     = db.relationship("Gasto",     backref="usuario", lazy="dynamic",
-                                  cascade="all, delete-orphan")
-    alertas    = db.relationship("Alerta",    backref="usuario", lazy="dynamic",
-                                  cascade="all, delete-orphan")
-    perfil     = db.relationship("Perfil",    backref="usuario", uselist=False,
-                                  cascade="all, delete-orphan")
+    # Geração das credenciais deste usuário. Vai dentro do JWT (claim "tv") e é
+    # conferida a cada requisição: incrementar aqui invalida, na hora, todo
+    # token já emitido. Sem isso, um refresh_token roubado continuava válido
+    # por 30 dias mesmo depois de a vítima trocar a senha.
+    token_version = db.Column(db.Integer, default=1, nullable=False, server_default="1")
 
-    __table_args__ = (
-        db.Index("idx_usuario_email", "email"),
-    )
+    categorias     = db.relationship("Categoria",          backref="usuario", lazy="dynamic", cascade="all, delete-orphan")
+    gastos         = db.relationship("Gasto",              backref="usuario", lazy="dynamic", cascade="all, delete-orphan")
+    alertas        = db.relationship("Alerta",             backref="usuario", lazy="dynamic", cascade="all, delete-orphan")
+    perfil         = db.relationship("Perfil",             backref="usuario", uselist=False,  cascade="all, delete-orphan")
+    reset_tokens   = db.relationship("PasswordResetToken", backref="usuario", lazy="dynamic", cascade="all, delete-orphan")
+
+    __table_args__ = (db.Index("idx_usuario_email", "email"),)
 
     def to_dict(self) -> dict:
         return {
@@ -51,21 +47,51 @@ class Usuario(db.Model):
         return f"<Usuario {self.email}>"
 
 
+class PasswordResetToken(db.Model):
+    """
+    Token de recuperação de senha.
+
+    Decisões de segurança:
+      - token_hash: SHA-256 do token bruto — nunca salva o token puro no banco
+        (SHA-256 é determinístico, permite buscar por hash sem bcrypt)
+      - expira_em: validade de 1h — tokens velhos são inúteis mesmo se vazarem
+      - usado: marcado True imediatamente após uso (evita replay attack)
+      - Ao solicitar novo reset, todos os tokens anteriores são invalidados
+    """
+    __tablename__ = "password_reset_tokens"
+
+    id          = db.Column(db.Integer, primary_key=True)
+    usuario_id  = db.Column(db.Integer, db.ForeignKey("usuarios.id", ondelete="CASCADE"), nullable=False)
+    token_hash  = db.Column(db.String(64), nullable=False, unique=True)  # SHA-256 = 64 hex chars
+    expira_em   = db.Column(db.DateTime, nullable=False)
+    usado       = db.Column(db.Boolean, default=False, nullable=False)
+    criado_em   = db.Column(db.DateTime, default=utcnow, nullable=False)
+
+    __table_args__ = (
+        db.Index("idx_prt_token_hash", "token_hash"),
+        db.Index("idx_prt_usuario_id", "usuario_id"),
+    )
+
+    @property
+    def expirado(self) -> bool:
+        return utcnow() > self.expira_em
+
+    def __repr__(self) -> str:
+        return f"<PasswordResetToken usuario_id={self.usuario_id} usado={self.usado}>"
+
+
 class Categoria(db.Model):
-    """Categoria de gasto de um usuário."""
     __tablename__ = "categorias"
 
     id            = db.Column(db.Integer, primary_key=True)
-    usuario_id    = db.Column(db.Integer, db.ForeignKey("usuarios.id", ondelete="CASCADE"),
-                               nullable=False)
+    usuario_id    = db.Column(db.Integer, db.ForeignKey("usuarios.id", ondelete="CASCADE"), nullable=False)
     nome          = db.Column(db.String(50), nullable=False)
     icone         = db.Column(db.String(10), default="📦")
     cor           = db.Column(db.String(7), default="#6b7280")
     limite_mensal = db.Column(db.Numeric(12, 2), default=0)
-    criado_em     = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    criado_em     = db.Column(db.DateTime, default=utcnow, nullable=False)
 
-    gastos = db.relationship("Gasto", backref="categoria", lazy="dynamic",
-                              cascade="all, delete-orphan")
+    gastos = db.relationship("Gasto", backref="categoria", lazy="dynamic", cascade="all, delete-orphan")
 
     __table_args__ = (
         db.Index("idx_categoria_usuario", "usuario_id"),
@@ -87,27 +113,21 @@ class Categoria(db.Model):
 
 
 class Gasto(db.Model):
-    """Registro de um gasto do usuário."""
     __tablename__ = "gastos"
 
     id           = db.Column(db.Integer, primary_key=True)
-    usuario_id   = db.Column(db.Integer, db.ForeignKey("usuarios.id", ondelete="CASCADE"),
-                              nullable=False)
+    usuario_id   = db.Column(db.Integer, db.ForeignKey("usuarios.id", ondelete="CASCADE"), nullable=False)
     descricao    = db.Column(db.String(200), nullable=False)
-    # Numeric(12, 2): até R$ 9.999.999.999,99 sem imprecisão de ponto flutuante
     valor        = db.Column(db.Numeric(12, 2), nullable=False)
-    data         = db.Column(db.Date, nullable=False, default=datetime.utcnow().date)
-    categoria_id = db.Column(db.Integer, db.ForeignKey("categorias.id", ondelete="SET NULL"),
-                              nullable=True)
-    criado_em    = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    data         = db.Column(db.Date, nullable=False, default=lambda: utcnow().date())
+    categoria_id = db.Column(db.Integer, db.ForeignKey("categorias.id", ondelete="SET NULL"), nullable=True)
+    criado_em    = db.Column(db.DateTime, default=utcnow, nullable=False)
 
     __table_args__ = (
-        # Índices nas colunas mais filtradas
-        db.Index("idx_gasto_usuario_data",  "usuario_id", "data"),
-        db.Index("idx_gasto_usuario_cat",   "usuario_id", "categoria_id"),
-        db.Index("idx_gasto_data",          "data"),
-        # Constraints de integridade no banco (defesa em profundidade)
-        db.CheckConstraint("valor > 0", name="ck_gasto_valor_positivo"),
+        db.Index("idx_gasto_usuario_data", "usuario_id", "data"),
+        db.Index("idx_gasto_usuario_cat",  "usuario_id", "categoria_id"),
+        db.Index("idx_gasto_data",         "data"),
+        db.CheckConstraint("valor > 0",    name="ck_gasto_valor_positivo"),
     )
 
     def to_dict(self) -> dict:
@@ -126,20 +146,18 @@ class Gasto(db.Model):
 
 
 class Alerta(db.Model):
-    """Alerta financeiro gerado automaticamente para o usuário."""
     __tablename__ = "alertas"
 
     id         = db.Column(db.Integer, primary_key=True)
-    usuario_id = db.Column(db.Integer, db.ForeignKey("usuarios.id", ondelete="CASCADE"),
-                            nullable=False)
+    usuario_id = db.Column(db.Integer, db.ForeignKey("usuarios.id", ondelete="CASCADE"), nullable=False)
     mensagem   = db.Column(db.String(300), nullable=False)
-    tipo       = db.Column(db.String(20), default="aviso")  # aviso | critico | info
+    tipo       = db.Column(db.String(20), default="aviso")
     lido       = db.Column(db.Boolean, default=False, nullable=False)
-    criado_em  = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    criado_em  = db.Column(db.DateTime, default=utcnow, nullable=False)
 
     __table_args__ = (
-        db.Index("idx_alerta_usuario_lido",    "usuario_id", "lido"),
-        db.Index("idx_alerta_criado",          "criado_em"),
+        db.Index("idx_alerta_usuario_lido", "usuario_id", "lido"),
+        db.Index("idx_alerta_criado",       "criado_em"),
     )
 
     def to_dict(self) -> dict:
@@ -156,18 +174,15 @@ class Alerta(db.Model):
 
 
 class Perfil(db.Model):
-    """Perfil financeiro do usuário — usado para personalizar a IA."""
     __tablename__ = "perfis"
 
     id                  = db.Column(db.Integer, primary_key=True)
-    usuario_id          = db.Column(db.Integer, db.ForeignKey("usuarios.id", ondelete="CASCADE"),
-                                     unique=True, nullable=False)
+    usuario_id          = db.Column(db.Integer, db.ForeignKey("usuarios.id", ondelete="CASCADE"), unique=True, nullable=False)
     salario             = db.Column(db.Numeric(12, 2), nullable=True)
     objetivo            = db.Column(db.String(30), default="controlar")
     situacao            = db.Column(db.String(20), default="individual")
     onboarding_completo = db.Column(db.Boolean, default=False)
-    atualizado_em       = db.Column(db.DateTime, default=datetime.utcnow,
-                                     onupdate=datetime.utcnow)
+    atualizado_em       = db.Column(db.DateTime, default=utcnow, onupdate=utcnow)
 
     def to_dict(self) -> dict:
         return {

@@ -6,19 +6,25 @@ Prompts carregados de arquivos .txt (editáveis sem alterar código Python).
 Erros da API traduzidos para mensagens amigáveis — nunca expõe detalhes internos.
 """
 from __future__ import annotations
+
 import json
 import os
+
 import requests
 from flask import current_app
-from app.repositories.gasto import GastoRepository
-from app.models import Perfil, Categoria
+
 from app.constants import (
-    IA_TOKENS_ANALISE, IA_TOKENS_DICA,
-    IA_TOKENS_CHAT, IA_TOKENS_LIMITES,
-    IA_MSG_MAX_LEN, IA_HIST_MAX,
-    OBJETIVOS_VALIDOS, SITUACOES_VALIDAS,
+    IA_HIST_MAX,
+    IA_MSG_MAX_LEN,
+    IA_TOKENS_ANALISE,
+    IA_TOKENS_CHAT,
+    IA_TOKENS_DICA,
+    IA_TOKENS_LIMITES,
 )
 from app.exceptions import ValidationError
+from app.extensions import db
+from app.models import Categoria, Perfil
+from app.repositories.gasto import GastoRepository
 
 _PROMPTS_DIR = os.path.join(os.path.dirname(__file__), "..", "prompts")
 
@@ -235,7 +241,6 @@ class IAService:
         perfil = Perfil.query.filter_by(usuario_id=usuario_id).first()
         if not perfil:
             perfil = Perfil(usuario_id=usuario_id)
-            from app.extensions import db
             db.session.add(perfil)
 
         for campo in ("salario", "objetivo", "situacao"):
@@ -243,6 +248,5 @@ class IAService:
                 setattr(perfil, campo, perfil_dados[campo])
         perfil.onboarding_completo = True
 
-        from app.extensions import db
         db.session.commit()
         return {"atualizadas": atualizadas}

@@ -1,5 +1,6 @@
 """Repository de Categorias."""
 from __future__ import annotations
+
 from app.models import Categoria
 from app.repositories.base import BaseRepository
 

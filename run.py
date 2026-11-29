@@ -5,6 +5,7 @@ Desenvolvimento : python run.py
 Produção        : gunicorn -w 4 -b 0.0.0.0:8000 "run:app"
 """
 import os
+
 from app import create_app
 
 app = create_app()

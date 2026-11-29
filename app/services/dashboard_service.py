@@ -2,87 +2,46 @@
 Serviço de Dashboard — agrega e calcula indicadores financeiros.
 
 Toda a lógica de cálculo vive aqui, não nas rotas.
-Consultas pesadas são delegadas ao GastoRepository (que usa GROUP BY no SQL).
+Consultas pesadas são delegadas aos repositories (que usam GROUP BY no SQL).
 """
 from __future__ import annotations
-from datetime import datetime
-from sqlalchemy import func
-from app.extensions import db
-from app.models import Gasto, Alerta
+
+from app.exceptions import NotFoundError
+from app.repositories.alerta import AlertaRepository
 from app.repositories.gasto import GastoRepository
 
 
 class DashboardService:
 
     def __init__(self):
-        self._gastos = GastoRepository()
+        self._gastos  = GastoRepository()
+        self._alertas = AlertaRepository()
 
     def resumo_mensal(self, usuario_id: int, mes: int, ano: int) -> dict:
         """Calcula todos os indicadores do dashboard em queries eficientes."""
-
-        # Total e quantidade — uma query só
-        agg = (
-            db.session.query(
-                func.sum(Gasto.valor).label("total"),
-                func.count(Gasto.id).label("qtd"),
-            )
-            .filter(
-                Gasto.usuario_id == usuario_id,
-                db.extract("month", Gasto.data) == mes,
-                db.extract("year",  Gasto.data) == ano,
-            )
-            .first()
-        )
-        total_mes = float(agg.total or 0)
-        qtd       = agg.qtd or 0
-
-        # Resumo por categoria (GROUP BY no banco)
-        por_categoria = self._gastos.resumo_por_categoria(usuario_id, mes, ano)
-
-        # Evolução diária para o gráfico de linha
-        por_dia = self._gastos.evolucao_diaria(usuario_id, mes, ano)
-
-        # Alertas não lidos
-        alertas_pendentes = (
-            Alerta.query
-            .filter_by(usuario_id=usuario_id, lido=False)
-            .count()
-        )
+        total_mes, qtd = self._gastos.total_e_quantidade(usuario_id, mes, ano)
 
         return {
             "mes":               mes,
             "ano":               ano,
             "total_mes":         total_mes,
             "quantidade_gastos": qtd,
-            "por_categoria":     por_categoria,
-            "por_dia":           por_dia,
-            "alertas_pendentes": alertas_pendentes,
+            # GROUP BY no banco — nunca carrega os gastos em memória
+            "por_categoria":     self._gastos.resumo_por_categoria(usuario_id, mes, ano),
+            "por_dia":           self._gastos.evolucao_diaria(usuario_id, mes, ano),
+            "alertas_pendentes": self._alertas.contar_nao_lidos(usuario_id),
         }
 
     def listar_alertas(self, usuario_id: int) -> list[dict]:
-        alertas = (
-            Alerta.query
-            .filter_by(usuario_id=usuario_id)
-            .order_by(Alerta.criado_em.desc())
-            .limit(50)
-            .all()
-        )
-        return [a.to_dict() for a in alertas]
+        return [a.to_dict() for a in self._alertas.listar_recentes(usuario_id)]
 
     def marcar_lido(self, alerta_id: int, usuario_id: int) -> None:
-        from app.exceptions import NotFoundError
-        alerta = Alerta.query.filter_by(id=alerta_id, usuario_id=usuario_id).first()
+        alerta = self._alertas.get_by_id(alerta_id, usuario_id)
         if not alerta:
             raise NotFoundError("Alerta não encontrado.")
         alerta.lido = True
-        db.session.commit()
+        self._alertas.commit()
 
     def limpar_lidos(self, usuario_id: int) -> int:
         """Remove alertas lidos. Retorna quantos foram removidos."""
-        deletados = (
-            Alerta.query
-            .filter_by(usuario_id=usuario_id, lido=True)
-            .delete()
-        )
-        db.session.commit()
-        return deletados
+        return self._alertas.remover_lidos(usuario_id)
