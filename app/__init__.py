@@ -78,6 +78,7 @@ def _avisar_configuracao_incompleta(app: Flask) -> None:
 def _register_blueprints(app: Flask) -> None:
     from app.api.v1.auth import auth_bp
     from app.api.v1.categorias import categorias_bp
+    from app.api.v1.conta import conta_bp
     from app.api.v1.dashboard import dashboard_bp
     from app.api.v1.gastos import gastos_bp
     from app.api.v1.health import health_bp
@@ -97,6 +98,7 @@ def _register_blueprints(app: Flask) -> None:
     app.register_blueprint(dashboard_bp,  url_prefix=f"{prefix}/dashboard")
     app.register_blueprint(ia_bp,         url_prefix=f"{prefix}/ia")
     app.register_blueprint(perfil_bp,     url_prefix=f"{prefix}/perfil")
+    app.register_blueprint(conta_bp,      url_prefix=f"{prefix}/conta")
     app.register_blueprint(receitas_bp,   url_prefix=f"{prefix}/receitas")
     app.register_blueprint(recorrencias_bp, url_prefix=f"{prefix}/recorrencias")
     app.register_blueprint(health_bp,     url_prefix=f"{prefix}/health")

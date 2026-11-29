@@ -9,6 +9,14 @@ from app.schemas.base import BaseSchema
 _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
+def validar_forca_senha(value: str) -> None:
+    """Regra única de senha (registro, reset e troca): ao menos uma letra e um número."""
+    if not any(c.isdigit() for c in value):
+        raise ValidationError("Senha deve conter pelo menos um número.")
+    if not any(c.isalpha() for c in value):
+        raise ValidationError("Senha deve conter pelo menos uma letra.")
+
+
 class RegistroSchema(BaseSchema):
     nome  = fields.Str(required=True, validate=validate.Length(min=2, max=USER_NOME_MAX))
     email = fields.Email(required=True, validate=validate.Length(max=USER_EMAIL_MAX))
@@ -21,10 +29,7 @@ class RegistroSchema(BaseSchema):
 
     @validates("senha")
     def validate_senha_strength(self, value: str):
-        if not any(c.isdigit() for c in value):
-            raise ValidationError("Senha deve conter pelo menos um número.")
-        if not any(c.isalpha() for c in value):
-            raise ValidationError("Senha deve conter pelo menos uma letra.")
+        validar_forca_senha(value)
 
 
 class LoginSchema(BaseSchema):
@@ -61,7 +66,4 @@ class RedefinirSenhaSchema(BaseSchema):
 
     @validates("nova_senha")
     def validate_forca(self, value: str):
-        if not any(c.isdigit() for c in value):
-            raise ValidationError("Senha deve conter pelo menos um número.")
-        if not any(c.isalpha() for c in value):
-            raise ValidationError("Senha deve conter pelo menos uma letra.")
+        validar_forca_senha(value)
