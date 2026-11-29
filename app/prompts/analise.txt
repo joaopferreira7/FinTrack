@@ -16,4 +16,4 @@ Forneça:
 3. 2 dicas práticas alinhadas ao objetivo do usuário
 4. Mensagem motivacional curta
 
-Responda em texto simples, sem markdown excessivo.
+Responda em texto simples, sem Markdown (nada de **, # ou tabelas): use quebras de linha e emojis.

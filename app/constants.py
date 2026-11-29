@@ -27,10 +27,13 @@ USER_SENHA_MAX: int = 128
 # ── IA / Chat ─────────────────────────────────────────────
 IA_MSG_MAX_LEN: int   = 1000   # caracteres por mensagem do usuário
 IA_HIST_MAX: int      = 10     # turnos de histórico enviados ao modelo
-IA_TOKENS_ANALISE: int = 1000
-IA_TOKENS_DICA: int   = 300
-IA_TOKENS_CHAT: int   = 600
-IA_TOKENS_LIMITES: int = 800
+# Tetos de max_tokens. Os modelos atuais do Groq "raciocinam" antes de
+# responder, e o raciocínio conta no teto: com 800 o JSON dos limites às vezes
+# vinha vazio (finish_reason=length). É só um teto — paga-se o que é gerado.
+IA_TOKENS_ANALISE: int = 3000
+IA_TOKENS_DICA: int   = 1000
+IA_TOKENS_CHAT: int   = 2000
+IA_TOKENS_LIMITES: int = 3000
 
 # ── Perfil ────────────────────────────────────────────────
 SALARIO_MAX: float = 500_000.0

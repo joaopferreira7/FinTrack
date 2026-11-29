@@ -10,7 +10,7 @@
 
 ## 📋 Sobre o Projeto
 
-O FinTrack é uma aplicação web de controle financeiro pessoal que permite registrar gastos por categoria, acompanhar limites mensais, receber alertas automáticos e obter análises e recomendações geradas por Inteligência Artificial (Groq / LLaMA 3.3).
+O FinTrack é uma aplicação web de controle financeiro pessoal que permite registrar gastos por categoria, acompanhar limites mensais, receber alertas automáticos e obter análises e recomendações geradas por Inteligência Artificial (Groq).
 
 ### ✨ Funcionalidades
 
@@ -28,6 +28,26 @@ O FinTrack é uma aplicação web de controle financeiro pessoal que permite reg
 - **Análise mensal por IA** com avaliação, pontos críticos e sugestões de economia
 - **Rate limiting** nos endpoints de IA para controle de custos
 - **API versionada** (`/api/v1/`) com respostas padronizadas
+
+### 📸 Telas
+
+<sub>Dados fictícios de uma conta de demonstração.</sub>
+
+**Dashboard** — receitas, gastos e saldo do mês, variação contra o mês anterior, gráficos e uso dos limites por categoria.
+
+![Dashboard do FinTrack](docs/img/dashboard.png)
+
+**Análise com IA** — avaliação do mês considerando renda, receitas, saldo e limites estourados.
+
+![Análise do mês gerada pela IA](docs/img/ia.png)
+
+| Meus Gastos | Lançamentos recorrentes |
+|:---:|:---:|
+| ![Lista de gastos com busca e exportação CSV](docs/img/gastos.png) | ![Cadastro e lista de recorrências](docs/img/recorrentes.png) |
+
+| Celular | Menu "Mais" |
+|:---:|:---:|
+| <img src="docs/img/mobile-dashboard.png" alt="Dashboard no celular" width="300"> | <img src="docs/img/mobile-menu.png" alt="Menu Mais no celular" width="300"> |
 
 ---
 
@@ -166,6 +186,7 @@ python3 -c "import secrets; print(secrets.token_hex(32))"   # rode duas vezes: S
 | `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_DEFAULT_SENDER` | recomendadas | SMTP da recuperação de senha. Sem elas, nenhum e-mail sai (a app avisa no log ao subir) |
 | `FRONTEND_URL`, `CORS_ORIGINS` | só sem HTTPS | URL pública usada nos links do e-mail. Com o overlay HTTPS viram `https://$DOMAIN` sozinhas |
 | `GROQ_API_KEY` | opcional | Liga a análise, o chat e as sugestões da IA |
+| `GROQ_MODEL` | opcional | Modelo do Groq. Se a IA passar a responder "modelo indisponível", o Groq descontinuou o modelo: troque aqui |
 | `SENTRY_DSN` | opcional | Envia exceções para o Sentry (sem dados pessoais) |
 | `GUNICORN_WORKERS`, `GUNICORN_THREADS`, `GUNICORN_TIMEOUT` | opcional | Capacidade: requisições simultâneas = workers × threads |
 | `BACKUP_KEEP_DAYS`, `BACKUP_INTERVAL_SECONDS` | opcional | Quantos dias de backup manter e o intervalo entre eles |
@@ -465,7 +486,7 @@ curl -X POST http://localhost:5000/api/v1/gastos/ \
 | Banco (dev) | SQLite |
 | Banco (prod) | PostgreSQL 16 |
 | Cache / Rate Limit | Redis + Flask-Limiter |
-| IA | Groq API (LLaMA 3.3 70B) |
+| IA | Groq API (modelo em `GROQ_MODEL`, padrão `openai/gpt-oss-120b`) |
 | Servidor | Gunicorn |
 | Frontend | Vanilla JS (SPA) + Chart.js (servido local) |
 | CI/CD | GitHub Actions |

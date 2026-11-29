@@ -57,7 +57,7 @@ Cada item abaixo tem um critério de pronto verificável. A ordem das fases é a
 
 - [x] **5.1 Tabela da API no README.** Hoje só aparecem auth, health e gastos. Faltam categorias (CRUD), dashboard (`/`, `/alertas`, `/alertas/<id>/lido`, `/alertas/limpar`), IA (`/analisar`, `/dica`, `/chat`, `/sugerir-limites`, `/aplicar-limites`) e perfil (GET e PUT). Incluir os códigos de erro (`codigo`) que o frontend trata.
 - [x] **5.2 README de produção.** Documentar as variáveis obrigatórias, o `.env` de produção, o HTTPS e o backup, usando o que for decidido na Fase 4.
-- [ ] **5.3 Screenshots ou GIF** do app no README. É um projeto acadêmico de portfólio, então isso pesa.
+- [x] **5.3 Screenshots ou GIF** do app no README. É um projeto acadêmico de portfólio, então isso pesa.
 
 ## Fase 6 — Produto completo
 

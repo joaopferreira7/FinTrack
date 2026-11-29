@@ -48,6 +48,7 @@ services:
       SECRET_KEY:    ${SECRET_KEY:?SECRET_KEY não definido no .env}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:?JWT_SECRET_KEY não definido no .env}
       GROQ_API_KEY:  ${GROQ_API_KEY:-}
+      GROQ_MODEL:    ${GROQ_MODEL:-openai/gpt-oss-120b}
       REDIS_URL:     redis://redis:6379/0
       CORS_ORIGINS:  ${CORS_ORIGINS:-http://localhost}
       # 1 proxy (o nginx abaixo) entre o cliente e a app: sem isto o

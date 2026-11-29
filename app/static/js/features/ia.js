@@ -1,7 +1,7 @@
 /** Análise com IA e chat do FinBot. */
 
 import { API, apiJson } from "../core/api.js";
-import { $, comBotaoOcupado, el, render } from "../core/dom.js";
+import { $, comBotaoOcupado, el, render, textoFormatado } from "../core/dom.js";
 import { getAno, getMes } from "../core/periodo.js";
 import { falhaAoCarregar, toast } from "../core/ui.js";
 
@@ -31,7 +31,7 @@ export async function analisarMes(btn) {
         method: "POST",
         body:   JSON.stringify({ mes: getMes(), ano: getAno() }),
       });
-      caixa.textContent = dados.analise || "Sem resposta.";
+      render(caixa, textoFormatado(dados.analise || "Sem resposta."));
     } catch (e) {
       falhaAoCarregar(e, "a análise");
       caixa.classList.add("u-hidden");
@@ -46,7 +46,7 @@ export async function pedirDica(btn) {
   await comBotaoOcupado(btn, "⏳ Buscando...", async () => {
     try {
       const dados = await apiJson(`${API}/ia/dica`);
-      caixa.textContent = `💡 ${dados.dica || "Sem resposta."}`;
+      render(caixa, textoFormatado(`💡 ${dados.dica || "Sem resposta."}`));
     } catch (e) {
       falhaAoCarregar(e, "a dica");
       caixa.classList.add("u-hidden");
@@ -58,7 +58,9 @@ export async function pedirDica(btn) {
 
 function adicionarMensagem(papel, texto) {
   const caixa = $("chat-msgs");
-  caixa.append(el("div", { class: `chat-msg chat-${papel}`, text: texto }));
+  // Só a resposta da IA ganha formatação; o que o usuário digitou vai como texto puro.
+  const conteudo = papel === "assistant" ? textoFormatado(texto) : texto;
+  caixa.append(el("div", { class: `chat-msg chat-${papel}` }, conteudo));
   caixa.scrollTop = caixa.scrollHeight;
   return caixa;
 }

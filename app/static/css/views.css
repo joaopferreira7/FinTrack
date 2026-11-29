@@ -374,3 +374,7 @@
   .menu-mais .nav-item { justify-content: flex-start; padding: 11px var(--sp-4); }
   .menu-mais .nav-item span:not(.nav-icon) { display: inline; }
 }
+
+/* Negrito vindo da IA (core/dom.js → textoFormatado). */
+.ia-response strong,
+.chat-assistant strong { color: var(--green-hi); font-weight: 700; }

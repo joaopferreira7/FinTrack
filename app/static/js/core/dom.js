@@ -79,3 +79,27 @@ export async function comBotaoOcupado(btn, rotuloOcupado, fn) {
     btn.textContent = original;
   }
 }
+
+/**
+ * Texto da IA com o mínimo de formatação, sem innerHTML.
+ *
+ * Os modelos respondem em Markdown mesmo quando o prompt pede texto puro, e
+ * exibido como texto o "**Avaliação**" aparecia com os asteriscos. Aqui só
+ * `**negrito**` vira <strong> (montado nó a nó, então nada do texto é
+ * interpretado como HTML) e marcadores de título (`### `) somem.
+ */
+export function textoFormatado(texto) {
+  const frag = document.createDocumentFragment();
+  const linhas = String(texto ?? "").split("\n");
+
+  linhas.forEach((linha, i) => {
+    if (i > 0) frag.append("\n");
+    const semTitulo = linha.replace(/^\s{0,3}#{1,6}\s+/, "");
+    semTitulo.split(/\*\*(.+?)\*\*/g).forEach((parte, j) => {
+      if (!parte) return;
+      // Índices ímpares são o que estava entre os **.
+      frag.append(j % 2 ? el("strong", { text: parte }) : parte);
+    });
+  });
+  return frag;
+}

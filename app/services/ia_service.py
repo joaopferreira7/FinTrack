@@ -66,7 +66,14 @@ class IAService:
                 timeout=current_app.config["GROQ_TIMEOUT"],
             )
             resp.raise_for_status()
-            return resp.json()["choices"][0]["message"]["content"]
+            escolha = resp.json()["choices"][0]
+            conteudo = escolha["message"].get("content") or ""
+            if escolha.get("finish_reason") == "length":
+                current_app.logger.warning(
+                    "Groq cortou a resposta no max_tokens=%s (conteúdo: %d caracteres)",
+                    max_tokens, len(conteudo),
+                )
+            return conteudo
 
         except requests.HTTPError as e:
             status = getattr(e.response, "status_code", "?")
@@ -74,6 +81,13 @@ class IAService:
                 return "❌ Chave de API inválida. Verifique GROQ_API_KEY no .env."
             if status == 429:
                 return "⏳ Limite de requisições atingido. Tente novamente em instantes."
+            if status == 404:
+                # Quase sempre é modelo descontinuado pelo Groq.
+                current_app.logger.error(
+                    "Groq 404: o modelo %r não existe mais? Ajuste GROQ_MODEL.",
+                    current_app.config["GROQ_MODEL"],
+                )
+                return "❌ O modelo de IA configurado não está disponível. Avise o administrador."
             # Não expõe e.response.text — pode conter dados sensíveis
             current_app.logger.error("Groq HTTPError %s", status)
             return f"❌ Erro na IA (código {status}). Tente novamente."

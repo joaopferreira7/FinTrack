@@ -89,6 +89,34 @@ class TestChamarGroq:
 
         assert "Limite de requisições" in texto
 
+    def test_resposta_cortada_no_max_tokens_gera_aviso_no_log(self, db, com_api_key, caplog):
+        """Modelos que raciocinam podem gastar o teto antes de responder."""
+        resp = _resposta_groq("parcial")
+        resp.json.return_value["choices"][0]["finish_reason"] = "length"
+
+        with patch("app.services.ia_service.requests.post", return_value=resp):
+            texto = IAService()._chamar_groq([], 100)
+
+        assert texto == "parcial"
+        assert "max_tokens=100" in caplog.text
+
+    def test_conteudo_nulo_vira_texto_vazio(self, db, com_api_key):
+        resp = _resposta_groq(None)
+        with patch("app.services.ia_service.requests.post", return_value=resp):
+            assert IAService()._chamar_groq([], 100) == ""
+
+    def test_http_404_aponta_modelo_indisponivel(self, db, app, com_api_key, caplog):
+        """404 do Groq = modelo descontinuado: o log diz qual variável ajustar."""
+        erro = requests.HTTPError()
+        erro.response = MagicMock(status_code=404)
+
+        with patch("app.services.ia_service.requests.post", side_effect=erro):
+            texto = IAService()._chamar_groq([], 100)
+
+        assert "modelo de IA" in texto
+        assert "GROQ_MODEL" in caplog.text
+        assert app.config["GROQ_MODEL"] in caplog.text
+
     def test_http_500_nao_vaza_corpo_da_resposta(self, db, com_api_key):
         """O texto do erro pode conter dado sensível — não pode ir pro usuário."""
         erro = requests.HTTPError()

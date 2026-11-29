@@ -109,7 +109,10 @@ class Config:
 
     # IA
     GROQ_API_KEY: str = _env("GROQ_API_KEY", "")
-    GROQ_MODEL: str   = "llama-3.3-70b-versatile"
+    # O Groq descontinua modelos de tempos em tempos (o llama-3.3-70b-versatile
+    # sumiu e toda chamada passou a dar 404): por isso vem do ambiente.
+    # Modelos disponíveis: GET https://api.groq.com/openai/v1/models
+    GROQ_MODEL: str   = _env("GROQ_MODEL", "openai/gpt-oss-120b")
     GROQ_TIMEOUT: int = 30
 
     # E-mail (Flask-Mail)

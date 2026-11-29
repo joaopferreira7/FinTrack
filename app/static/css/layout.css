@@ -125,7 +125,8 @@
 /* ── GRADES ── */
 .cards-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  /* min(100%, …): seis cartões ficam 3+3 no desktop, em vez de 4+2 com buraco. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
   gap: var(--sp-4);
   margin-bottom: var(--sp-7);
 }
@@ -135,6 +136,10 @@
   gap: var(--sp-5);
   margin-bottom: var(--sp-7);
 }
+/* Item de grid tem min-width: auto: o canvas do Chart.js, desenhado numa
+   largura maior, impedia o card de encolher ao girar o celular ou estreitar
+   a janela, e o gráfico vazava para fora da tela. */
+.charts-row > * { min-width: 0; }
 
 /* ── BARRA INFERIOR (só no celular) ── */
 .bottombar { display: none; }
