@@ -4,6 +4,7 @@ Fixtures compartilhadas por todos os testes.
 conftest.py é carregado automaticamente pelo pytest.
 Centraliza: app de teste, client, criação de usuário, tokens JWT, dados base.
 """
+import os
 from datetime import date
 
 import bcrypt
@@ -12,6 +13,7 @@ import pytest
 from app import create_app
 from app.extensions import db as _db
 from app.models import Categoria, Gasto, Perfil, Usuario
+from config import normalizar_db_url
 
 # ── App e Client ─────────────────────────────────────────
 
@@ -23,7 +25,12 @@ def app():
     """
     app = create_app({
         "TESTING":                True,
-        "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
+        # A CI roda a suíte duas vezes: SQLite em memória (rápido) e contra
+        # um PostgreSQL de verdade, via TEST_DATABASE_URL — o mesmo banco de
+        # produção, para pegar diferenças de dialeto antes do deploy.
+        "SQLALCHEMY_DATABASE_URI": normalizar_db_url(
+            os.environ.get("TEST_DATABASE_URL") or "sqlite:///:memory:"
+        ),
         "JWT_SECRET_KEY":          "test-jwt-secret-chave-com-mais-de-32-bytes",
         "SECRET_KEY":              "test-secret-chave-com-mais-de-32-bytes",
         "RATELIMIT_ENABLED":       False,

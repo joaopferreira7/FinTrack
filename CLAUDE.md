@@ -11,19 +11,21 @@ pip install -r requirements-dev.txt   # app + pytest + ruff (prod usa só requir
 flask db upgrade                  # cria/atualiza o schema (não existe create_all() na app)
 python run.py                     # dev em http://localhost:5000
 
-pytest                            # suíte inteira (~80s, 283 testes)
+pytest                            # suíte inteira (~90s); cobertura precisa ficar em 100%
 pytest tests/unit/test_categoria_service.py::TestListar::test_lista_categorias_padrao_do_usuario   # um teste
 pytest -k "reset and not email"   # por nome
 pytest --cov=app --cov-report=term-missing
+TEST_DATABASE_URL=postgresql://user:senha@localhost:5432/fintrack_test pytest   # mesma suíte no Postgres
 
-ruff check .                      # lint (config em pyproject.toml; CI falha se não passar)
+ruff check .                      # lint Python (config em pyproject.toml)
+npm ci && npm run lint            # ESLint do frontend (eslint.config.js proíbe innerHTML/insertAdjacentHTML)
 
 flask db migrate -m "descricao"   # depois de alterar app/models.py
 docker-compose -f docker-compose.dev.yml up   # dev com hot-reload
 docker-compose up -d              # prod: Postgres + Redis + nginx + Gunicorn
 ```
 
-O CI (`.github/workflows/ci.yml`) roda `ruff check .` e depois `pytest --cov` em Python 3.12.
+A CI (`.github/workflows/ci.yml`) roda: ruff; pytest no SQLite com `--cov-fail-under=100`; pytest no PostgreSQL 16 mais `flask db upgrade/check/downgrade base` (falha se um model mudou sem migration); ESLint; e um smoke test que sobe o `docker compose` de produção e testa a API pelo nginx.
 
 ## Arquitetura
 

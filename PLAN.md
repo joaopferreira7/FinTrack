@@ -40,11 +40,11 @@ Cada item abaixo tem um critério de pronto verificável. A ordem das fases é a
 
 ## Fase 3 — CI e qualidade
 
-- [ ] **3.1 CI contra PostgreSQL.** Hoje os testes só rodam em SQLite, e diferenças como `Decimal`, `extract(month)`, case de `LIKE` e constraints só apareceriam em produção. Correção: adicionar um job com `services: postgres:16` e `DATABASE_URL` apontando para ele. Pode ser preciso deixar o `conftest` aceitar a URL por variável de ambiente.
-- [ ] **3.2 Verificar migrations na CI.** Adicionar um passo `flask db upgrade && flask db check`, que falha se alguém alterar um model sem gerar a migration. Os testes usam `create_all()` e não pegam esse caso.
-- [ ] **3.3 Cobertura de 100%.** Faltam 24 linhas, principalmente em `models.py` (`__repr__`/`to_dict`), `health.py:23-24` (banco fora do ar), `repositories/gasto.py:66-71` (filtros da listagem) e `gasto_service.py:68-69,95`. Depois, adicionar `--cov-fail-under=100` na CI.
-- [ ] **3.4 Lint do frontend.** Não há checagem nenhuma do JS. Adicionar um ESLint mínimo, com a regra `no-restricted-properties` contra `innerHTML` para garantir pelo lint a regra de segurança do projeto.
-- [ ] **3.5 Smoke test do Docker na CI (opcional).** Fazer `docker compose build` e `up`, chamar `curl /api/v1/health/` e depois `down`. Isso teria pegado o item 1.1.
+- [x] **3.1 CI contra PostgreSQL.** Hoje os testes só rodam em SQLite, e diferenças como `Decimal`, `extract(month)`, case de `LIKE` e constraints só apareceriam em produção. Correção: adicionar um job com `services: postgres:16` e `DATABASE_URL` apontando para ele. Pode ser preciso deixar o `conftest` aceitar a URL por variável de ambiente.
+- [x] **3.2 Verificar migrations na CI.** Adicionar um passo `flask db upgrade && flask db check`, que falha se alguém alterar um model sem gerar a migration. Os testes usam `create_all()` e não pegam esse caso.
+- [x] **3.3 Cobertura de 100%.** Faltam 24 linhas, principalmente em `models.py` (`__repr__`/`to_dict`), `health.py:23-24` (banco fora do ar), `repositories/gasto.py:66-71` (filtros da listagem) e `gasto_service.py:68-69,95`. Depois, adicionar `--cov-fail-under=100` na CI.
+- [x] **3.4 Lint do frontend.** Não há checagem nenhuma do JS. Adicionar um ESLint mínimo, com a regra `no-restricted-properties` contra `innerHTML` para garantir pelo lint a regra de segurança do projeto.
+- [x] **3.5 Smoke test do Docker na CI (opcional).** Fazer `docker compose build` e `up`, chamar `curl /api/v1/health/` e depois `down`. Isso teria pegado o item 1.1.
 
 ## Fase 4 — Deploy e operação
 

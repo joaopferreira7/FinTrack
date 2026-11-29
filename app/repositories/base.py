@@ -26,9 +26,6 @@ class BaseRepository[T: db.Model]:
             raise NotFoundError(f"{self._model.__name__} {id} não encontrado.")
         return obj
 
-    def list_all(self, usuario_id: int) -> list[T]:
-        return self._model.query.filter_by(usuario_id=usuario_id).all()
-
     def save(self, obj: T) -> T:
         db.session.add(obj)
         db.session.commit()

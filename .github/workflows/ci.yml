@@ -38,10 +38,108 @@ jobs:
         run: pip install -r requirements-dev.txt
 
       - name: Run tests with coverage
-        run: pytest --cov=app --cov-report=term-missing --cov-report=xml
+        run: pytest --cov=app --cov-report=term-missing --cov-report=xml --cov-fail-under=100
 
       - name: Upload coverage report
         uses: actions/upload-artifact@v4
         with:
           name: coverage-report
           path: coverage.xml
+
+  # Mesma suíte contra PostgreSQL 16 — o banco de produção. Pega diferenças
+  # de dialeto (tipos, funções de data, constraints) que o SQLite esconde.
+  # Também confere que as migrations sobem do zero e batem com os models:
+  # os testes usam create_all() e não perceberiam uma migration esquecida.
+  test-postgres:
+    runs-on: ubuntu-latest
+    needs: lint
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: fintrack
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      FLASK_APP: run.py
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/fintrack
+      TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/fintrack_test
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Migrations sobem do zero e batem com os models
+        run: |
+          flask db upgrade
+          flask db check
+
+      - name: Migrations descem e sobem de novo
+        run: |
+          flask db downgrade base
+          flask db upgrade
+
+      - name: Criar banco de testes
+        run: PGPASSWORD=postgres psql -h localhost -U postgres -c "CREATE DATABASE fintrack_test"
+
+      - name: Run tests on PostgreSQL
+        run: pytest -q
+
+  lint-js:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+
+  # Sobe a stack de produção inteira (Postgres + Redis + app + nginx) e bate
+  # no health check pelo nginx. Pega o que teste nenhum pega: imagem sem
+  # driver do banco, migration que não roda no Postgres, compose quebrado.
+  docker-smoke:
+    runs-on: ubuntu-latest
+    needs: [test, test-postgres]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: .env de CI
+        run: |
+          {
+            echo "DB_PASSWORD=$(openssl rand -hex 16)"
+            echo "SECRET_KEY=$(openssl rand -hex 32)"
+            echo "JWT_SECRET_KEY=$(openssl rand -hex 32)"
+          } > .env
+
+      - name: Subir stack
+        run: docker compose up -d --build --wait --wait-timeout 180
+
+      - name: Health check pelo nginx
+        run: curl --fail --silent --show-error http://localhost/api/v1/health/
+
+      - name: Fluxo mínimo (registro + listagem)
+        run: |
+          TOKEN=$(curl -sf -X POST http://localhost/api/v1/auth/registro             -H 'Content-Type: application/json'             -d '{"nome":"CI","email":"ci@exemplo.com","senha":"Senha123"}' | jq -r .access_token)
+          curl -sf http://localhost/api/v1/categorias/ -H "Authorization: Bearer $TOKEN" | jq length
+
+      - name: Logs em caso de falha
+        if: failure()
+        run: docker compose logs
+
+      - name: Derrubar
+        if: always()
+        run: docker compose down -v
+
