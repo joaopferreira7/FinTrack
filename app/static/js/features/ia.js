@@ -2,7 +2,7 @@
 
 import { API, apiJson } from "../core/api.js";
 import { $, comBotaoOcupado, el, render, textoFormatado } from "../core/dom.js";
-import { getAno, getMes } from "../core/periodo.js";
+import { getAno, getMes, queryPeriodo } from "../core/periodo.js";
 import { falhaAoCarregar, toast } from "../core/ui.js";
 
 const MSG_MAX_LEN   = 1000;   // espelha IA_MSG_MAX_LEN no backend
@@ -21,8 +21,14 @@ function mostrarCarregando(caixa, mensagem) {
   render(caixa, el("span", { class: "spinner" }), document.createTextNode(mensagem));
 }
 
+/** A análise na tela é de um mês específico: ao trocar o período, ela sai. */
+export function limparAnalise() {
+  $("ia-response").classList.add("u-hidden");
+}
+
 export async function analisarMes(btn) {
-  const caixa = $("ia-response");
+  const caixa   = $("ia-response");
+  const periodo = queryPeriodo();
   mostrarCarregando(caixa, "Analisando seus gastos com IA...");
 
   await comBotaoOcupado(btn, "⏳ Analisando...", async () => {
@@ -31,6 +37,7 @@ export async function analisarMes(btn) {
         method: "POST",
         body:   JSON.stringify({ mes: getMes(), ano: getAno() }),
       });
+      if (periodo !== queryPeriodo()) return;   // trocou de mês enquanto a IA respondia
       render(caixa, textoFormatado(dados.analise || "Sem resposta."));
     } catch (e) {
       falhaAoCarregar(e, "a análise");

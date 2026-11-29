@@ -125,8 +125,10 @@
 /* ── GRADES ── */
 .cards-row {
   display: grid;
-  /* min(100%, …): seis cartões ficam 3+3 no desktop, em vez de 4+2 com buraco. */
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  /* No máximo três por linha (a coluna nunca é menor que um terço da grade):
+     seis cartões ficam 3+3 em qualquer desktop, sem sobrar um sozinho. Sem
+     espaço para três colunas de 290px, passam a ser duas ou uma. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(290px, (100% - 2 * var(--sp-4)) / 3)), 1fr));
   gap: var(--sp-4);
   margin-bottom: var(--sp-7);
 }

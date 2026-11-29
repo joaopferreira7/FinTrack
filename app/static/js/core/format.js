@@ -21,6 +21,11 @@ const DATA_HORA = new Intl.DateTimeFormat("pt-BR", {
   hour: "2-digit", minute: "2-digit",
 });
 
+const MES_E_ANO = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" });
+
+/** (10, 2026) → "outubro de 2026" */
+export const fmtMesAno = (mes, ano) => MES_E_ANO.format(new Date(ano, mes - 1, 1));
+
 /** 1234.5 → "1.234,50" */
 export const fmtNum = (n) => NUMERO.format(Number(n) || 0);
 

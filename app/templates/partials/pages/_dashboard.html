@@ -1,28 +1,10 @@
+{% from "partials/_periodo.html" import seletor_de_periodo %}
 <section class="page active" id="page-dashboard" aria-labelledby="titulo-dashboard">
 
   <div class="topbar">
     <h1 class="page-title" id="titulo-dashboard">Dashboard</h1>
 
-    <div class="month-picker">
-      <span aria-hidden="true">📅</span>
-      <label class="u-sr-only" for="sel-mes">Mês</label>
-      <select id="sel-mes">
-        <option value="1">Janeiro</option>
-        <option value="2">Fevereiro</option>
-        <option value="3">Março</option>
-        <option value="4">Abril</option>
-        <option value="5">Maio</option>
-        <option value="6">Junho</option>
-        <option value="7">Julho</option>
-        <option value="8">Agosto</option>
-        <option value="9">Setembro</option>
-        <option value="10">Outubro</option>
-        <option value="11">Novembro</option>
-        <option value="12">Dezembro</option>
-      </select>
-      <label class="u-sr-only" for="sel-ano">Ano</label>
-      <select id="sel-ano"></select>
-    </div>
+    {{ seletor_de_periodo("dashboard") }}
   </div>
 
   <div class="cards-row">

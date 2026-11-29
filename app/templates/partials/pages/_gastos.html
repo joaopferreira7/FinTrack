@@ -1,8 +1,10 @@
+{% from "partials/_periodo.html" import seletor_de_periodo %}
 <section class="page" id="page-gastos" aria-labelledby="titulo-gastos">
   <div class="topbar">
     <h1 class="page-title" id="titulo-gastos">Meus Gastos</h1>
 
     <div class="topbar-acoes">
+      {{ seletor_de_periodo("gastos") }}
       <div class="month-picker">
         <span aria-hidden="true">🏷️</span>
         <label class="u-sr-only" for="filtro-cat">Filtrar por categoria</label>

@@ -128,6 +128,7 @@ aoMudarPeriodo(() => {
   dashboard.carregarDashboard();
   gastos.carregarGastos();
   receitas.carregarReceitas();
+  ia.limparAnalise();
 });
 
 onboarding.aoConcluirOnboarding(() => dashboard.carregarDashboard());

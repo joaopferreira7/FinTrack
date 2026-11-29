@@ -1,6 +1,8 @@
+{% from "partials/_periodo.html" import seletor_de_periodo %}
 <section class="page" id="page-ia" aria-labelledby="titulo-ia">
   <div class="topbar">
     <h1 class="page-title" id="titulo-ia">Análise com IA</h1>
+    {{ seletor_de_periodo("ia") }}
   </div>
 
   <div class="ia-box">
@@ -26,10 +28,8 @@
       </div>
 
       <div class="chat-msgs" id="chat-msgs" role="log" aria-live="polite">
-        <div class="chat-msg chat-assistant">
-          👋 Olá! Sou o FinBot, seu assistente financeiro. Posso analisar seus gastos,
-          responder dúvidas e dar dicas personalizadas. Como posso ajudar?
-        </div>
+        {# Numa linha só: .chat-msg usa pre-wrap e mostraria a indentação. #}
+        <div class="chat-msg chat-assistant">👋 Olá! Sou o FinBot, seu assistente financeiro. Posso analisar seus gastos, responder dúvidas e dar dicas personalizadas. Como posso ajudar?</div>
       </div>
 
       <div class="chat-input-row">

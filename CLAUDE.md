@@ -37,6 +37,7 @@ Fluxo de uma requisição: **rota (`app/api/v1/`) → service (`app/services/`) 
 - **Schemas** herdam de `app/schemas/base.BaseSchema` (`unknown = EXCLUDE`). Isso impede mass assignment e tolera query params extras. Para mês/ano use `PeriodoSchema` (`app/schemas/common.py`), que preenche o período atual por padrão.
 - **Magic numbers** (percentuais de alerta, limites de tokens da IA, anos mínimos) ficam em `app/constants.py`.
 - **Revogação de sessão:** os tokens JWT carregam o claim `tv` = `usuarios.token_version`. O `user_lookup_loader` em `create_app` compara esse claim com o banco a cada requisição. Incrementar `token_version` (reset de senha, desativação) derruba na hora todos os tokens, inclusive o refresh.
+- **Datas e horas:** instantes (`criado_em`, expirações) são guardados em UTC naive (`utcnow`) e saem da API com offset (`iso_utc`). Datas de calendário ("hoje", mês atual, recorrências) usam `hoje_local()`, no fuso `FUSO_DO_NEGOCIO`. Nunca use `date.today()` nem `utcnow().date()`, inclusive nos testes; para fixar o relógio, faça monkeypatch de `app.utils._relogio`.
 - **Alertas** são gerados em `GastoService._verificar_limite` depois do commit do gasto (80% → `aviso`, 100% → `critico`).
 - **IA:** `IAService` chama a API do Groq direto com `requests.post` (não há SDK). Os prompts ficam em `app/prompts/*.txt`, carregados por `_load_prompt`. Sem `GROQ_API_KEY`, `_chamar_groq` não chama a API e devolve um texto de aviso (status 200), em vez de dar erro. Os endpoints de IA têm `@limiter.limit` próprio, mais apertado.
 - **E-mail de reset:** com `MAIL_USERNAME` vazio, o link de reset é impresso no console em vez de ser enviado.
@@ -45,6 +46,7 @@ Fluxo de uma requisição: **rota (`app/api/v1/`) → service (`app/services/`) 
 ### Frontend (`app/static/`, `app/templates/`)
 
 - Módulos ES nativos, sem build nem bundler. `static/js/app.js` só faz a ligação: registra ações e conecta os módulos. `core/` tem infraestrutura (`api.js` = cliente HTTP + tokens no localStorage + refresh, com `ApiError`/`RedeError`; `ui.js`, `dom.js`, `periodo.js`). `features/` tem uma tela por arquivo.
+- **Mês/ano:** tela que depende do período inclui `seletor_de_periodo("<pagina>")` (`partials/_periodo.html`); `core/periodo.js` mantém todos os seletores iguais e avisa quem se inscreveu em `aoMudarPeriodo`.
 - **CSP `script-src 'self'`:** proibido `onclick`, `<script>` inline e scripts de CDN. Botões usam `data-action="nome"` (e `data-action-enter`), e o nome precisa ser registrado em `registrarAcoes({...})` no `app.js` (roteador por delegação em `core/actions.js`). Bibliotecas de terceiros vão para `static/js/vendor/`.
 - **Fim de sessão recarrega a página** (`voltarAoLogin` em `core/ui.js`): é o que zera chat, modais, filtros e campos de senha. Não troque por só esconder a tela.
 - **Nunca use `innerHTML`** com dados. Monte os nós com `textContent` (helpers em `core/dom.js`).

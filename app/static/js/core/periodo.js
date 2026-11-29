@@ -1,18 +1,23 @@
 /**
- * Mês/ano de referência — o seletor no topo do dashboard.
+ * Mês/ano de referência.
  *
- * Dashboard, gastos e IA leem o mesmo período daqui, então trocar o mês
- * atualiza as três telas sem que uma precise conhecer a outra: quem se
- * interessa se inscreve em `aoMudarPeriodo`.
+ * Dashboard, gastos, receitas e IA têm cada um o seu seletor no topo, todos
+ * mostrando o mesmo período: trocar em um troca em todos e recarrega o que
+ * depende dele. Quem se interessa se inscreve em `aoMudarPeriodo`.
  */
 
-import { $, el } from "./dom.js";
+import { el } from "./dom.js";
 
 const ANOS_PARA_TRAS = 3;
 const inscritos = [];
 
-export function getMes() { return Number($("sel-mes")?.value) || new Date().getMonth() + 1; }
-export function getAno() { return Number($("sel-ano")?.value) || new Date().getFullYear(); }
+let mes = new Date().getMonth() + 1;
+let ano = new Date().getFullYear();
+
+const seletores = (campo) => document.querySelectorAll(`select[data-periodo="${campo}"]`);
+
+export function getMes() { return mes; }
+export function getAno() { return ano; }
 
 /** Query string `mes=8&ano=2026`, usada por várias chamadas. */
 export function queryPeriodo() {
@@ -23,20 +28,28 @@ export function aoMudarPeriodo(fn) {
   inscritos.push(fn);
 }
 
+function espelhar() {
+  seletores("mes").forEach((s) => { s.value = mes; });
+  seletores("ano").forEach((s) => { s.value = ano; });
+}
+
+function aoTrocar(ev) {
+  const valor = Number(ev.target.value);
+  if (ev.target.dataset.periodo === "mes") mes = valor;
+  else ano = valor;
+  espelhar();
+  inscritos.forEach((fn) => fn());
+}
+
 export function iniciarSeletorDePeriodo() {
-  const selMes = $("sel-mes");
-  const selAno = $("sel-ano");
-  if (!selMes || !selAno) return;
+  const anoAtual = new Date().getFullYear();
+  seletores("ano").forEach((seletor) => {
+    for (let a = anoAtual; a >= anoAtual - ANOS_PARA_TRAS; a--) {
+      seletor.append(el("option", { value: a, text: String(a) }));
+    }
+  });
+  espelhar();
 
-  const agora = new Date();
-  selMes.value = agora.getMonth() + 1;
-
-  const anoAtual = agora.getFullYear();
-  for (let ano = anoAtual; ano >= anoAtual - ANOS_PARA_TRAS; ano--) {
-    selAno.append(el("option", { value: ano, text: String(ano) }));
-  }
-
-  const notificar = () => inscritos.forEach((fn) => fn());
-  selMes.addEventListener("change", notificar);
-  selAno.addEventListener("change", notificar);
+  seletores("mes").forEach((s) => s.addEventListener("change", aoTrocar));
+  seletores("ano").forEach((s) => s.addEventListener("change", aoTrocar));
 }

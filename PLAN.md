@@ -45,6 +45,15 @@ Cada item abaixo tem um critério de pronto verificável. A ordem das fases é a
 - [x] **2.8 Mensagens de validação em inglês** ("Length must be between 8 and 128."). Traduzidas em `app/schemas/mensagens.py`.
 - [x] **2.9 Alertas com valor fora do padrão brasileiro** (`R$400.00`, agora `R$ 400,00`). Alertas já gravados mantêm o texto antigo.
 
+Itens 2.10 a 2.15 encontrados ao percorrer o app no Chrome em 29/11/2026.
+
+- [x] **2.10 Fuso horário.** A API devolvia instantes em UTC sem o offset, e o navegador mostrava 3h a mais. Pior: o "hoje" do servidor era o dia em UTC, então depois das 21h um lançamento sem data caía no dia seguinte, recorrências saíam um dia antes e, na última noite do mês, o mês padrão já era o próximo. Os instantes continuam guardados em UTC e saem com offset; as datas de calendário usam `America/Sao_Paulo` (`app.utils.hoje_local`).
+- [x] **2.11 O mês escolhido ficava escondido.** O seletor só existia no dashboard, mas gastos, receitas e IA dependiam dele. Agora cada uma dessas telas tem o seu, sincronizados.
+- [x] **2.12 Alertas sem mês.** O alerta de outubro parecia ser de novembro. A tela mostra "referente a outubro de 2026" (alertas antigos, sem o dado gravado, ficam como estavam).
+- [x] **2.13 IA com base errada e conselho fora de lugar.** O percentual comprometido usava o salário do perfil enquanto o saldo usava as receitas do mês. Agora a base é a das receitas (o salário só entra sem receitas), também no chat. O prompt avisa que o usuário já usa o FinTrack, para a IA não sugerir outro app.
+- [x] **2.14 Cartão sozinho na segunda linha** do dashboard em telas de 1920px (5+1). No máximo três por linha.
+- [x] **2.15 Saudação do FinBot com recuo**, por causa da indentação do template num elemento com `pre-wrap`.
+
 ## Fase 3 — CI e qualidade
 
 - [x] **3.1 CI contra PostgreSQL.** Hoje os testes só rodam em SQLite, e diferenças como `Decimal`, `extract(month)`, case de `LIKE` e constraints só apareceriam em produção. Correção: adicionar um job com `services: postgres:16` e `DATABASE_URL` apontando para ele. Pode ser preciso deixar o `conftest` aceitar a URL por variável de ambiente.

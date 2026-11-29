@@ -1,0 +1,15 @@
+{# Mês/ano de referência. Cada tela que depende dele tem o seu; core/periodo.js os mantém iguais. #}
+{% macro seletor_de_periodo(pagina) -%}
+<div class="month-picker">
+      <span aria-hidden="true">📅</span>
+      <label class="u-sr-only" for="sel-mes-{{ pagina }}">Mês</label>
+      <select id="sel-mes-{{ pagina }}" data-periodo="mes">
+        {%- for nome in ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+                         "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"] %}
+        <option value="{{ loop.index }}">{{ nome }}</option>
+        {%- endfor %}
+      </select>
+      <label class="u-sr-only" for="sel-ano-{{ pagina }}">Ano</label>
+      <select id="sel-ano-{{ pagina }}" data-periodo="ano"></select>
+    </div>
+{%- endmacro %}

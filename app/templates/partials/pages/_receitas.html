@@ -1,8 +1,12 @@
+{% from "partials/_periodo.html" import seletor_de_periodo %}
 <section class="page" id="page-receitas" aria-labelledby="titulo-receitas">
   <div class="topbar">
     <h1 class="page-title" id="titulo-receitas">Receitas</h1>
-    <button type="button" class="btn btn-ghost btn-sm" data-action="exportar-receitas"
-            title="Baixar as receitas do mês em CSV (abre no Excel)">⬇ CSV</button>
+    <div class="topbar-acoes">
+      {{ seletor_de_periodo("receitas") }}
+      <button type="button" class="btn btn-ghost btn-sm" data-action="exportar-receitas"
+              title="Baixar as receitas do mês em CSV (abre no Excel)">⬇ CSV</button>
+    </div>
   </div>
 
   <div class="form-card form-card--linha">

@@ -2,7 +2,7 @@
 
 import { API, apiFetch, apiJson, mensagemErro } from "../core/api.js";
 import { $, el, emptyState, render, skeleton } from "../core/dom.js";
-import { fmtDatetime } from "../core/format.js";
+import { fmtDatetime, fmtMesAno } from "../core/format.js";
 import { falhaAoCarregar, toast } from "../core/ui.js";
 import { atualizarBadgeAlertas } from "./dashboard.js";
 
@@ -31,6 +31,12 @@ export async function carregarAlertas() {
   render(lista, alertas.map(linhaAlerta));
 }
 
+/** Quando o alerta saiu e de qual mês ele fala (alertas antigos não guardam o mês). */
+function legenda(alerta) {
+  const quando = fmtDatetime(alerta.criado_em);
+  return alerta.mes ? `${quando} · referente a ${fmtMesAno(alerta.mes, alerta.ano)}` : quando;
+}
+
 function linhaAlerta(alerta) {
   // O tipo vem do banco; validar contra a lista conhecida impede que um
   // valor inesperado vire uma classe CSS arbitrária.
@@ -39,7 +45,7 @@ function linhaAlerta(alerta) {
   const item = el("div", { class: `alerta-item ${tipo}${alerta.lido ? " lido" : ""}` },
     el("div", { class: "alerta-body" },
       el("div", { class: "alerta-msg", text: alerta.mensagem }),
-      el("div", { class: "alerta-time", text: fmtDatetime(alerta.criado_em) }),
+      el("div", { class: "alerta-time", text: legenda(alerta) }),
     ),
   );
 
