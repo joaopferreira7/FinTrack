@@ -21,8 +21,8 @@ ruff check .                      # lint Python (config em pyproject.toml)
 npm ci && npm run lint            # ESLint do frontend (eslint.config.js proíbe innerHTML/insertAdjacentHTML)
 
 flask db migrate -m "descricao"   # depois de alterar app/models.py
-docker-compose -f docker-compose.dev.yml up   # dev com hot-reload
-docker-compose up -d              # prod: Postgres + Redis + nginx + Gunicorn
+docker compose -f docker-compose.dev.yml up   # dev com hot-reload
+docker compose up -d              # prod: Postgres + Redis + nginx + Gunicorn (ver README, "Deploy em produção")
 ```
 
 A CI (`.github/workflows/ci.yml`) roda: ruff; pytest no SQLite com `--cov-fail-under=100`; pytest no PostgreSQL 16 mais `flask db upgrade/check/downgrade base` (falha se um model mudou sem migration); ESLint; e um smoke test que sobe o `docker compose` de produção e testa a API pelo nginx.

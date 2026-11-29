@@ -126,16 +126,125 @@ python run.py
 
 Acesse `http://localhost:5000` — crie uma conta e comece a usar.
 
-### Com Docker (recomendado)
+### Com Docker
 
 ```bash
-# Desenvolvimento com hot-reload
-docker-compose -f docker-compose.dev.yml up
-
-# Produção completa (PostgreSQL + Redis + Nginx)
-cp .env.example .env   # preencha DB_PASSWORD, SECRET_KEY, JWT_SECRET_KEY
-docker-compose up -d
+# Desenvolvimento com hot-reload (SQLite)
+docker compose -f docker-compose.dev.yml up
 ```
+
+Para produção (PostgreSQL + Redis + Nginx + HTTPS), veja [Deploy em produção](#-deploy-em-produção).
+
+---
+
+## 🌐 Deploy em produção
+
+A stack do `docker-compose.yml` sobe cinco serviços: **PostgreSQL 16**, **Redis**
+(rate limit), a **app** (Gunicorn), o **nginx** (proxy reverso) e um serviço de
+**backup** diário. O overlay `docker-compose.https.yml` acrescenta o **certbot**
+(Let's Encrypt) e liga a porta 443.
+
+### Requisitos
+
+- Um servidor Linux com Docker e Docker Compose v2 (`docker compose version`)
+- Para HTTPS: um domínio com registro DNS `A` apontando para o servidor, e as
+  portas 80 e 443 liberadas no firewall
+
+### 1. `.env` de produção
+
+```bash
+git clone https://github.com/joaopferreira7/FinTrack.git && cd FinTrack
+cp .env.example .env
+python3 -c "import secrets; print(secrets.token_hex(32))"   # rode duas vezes: SECRET_KEY e JWT_SECRET_KEY
+```
+
+| Variável | | Para quê |
+|----------|---|----------|
+| `DB_PASSWORD` | **obrigatória** | Senha do PostgreSQL (o compose monta a `DATABASE_URL` com ela) |
+| `SECRET_KEY`, `JWT_SECRET_KEY` | **obrigatórias** | Chaves aleatórias e diferentes entre si. A app não sobe sem elas |
+| `DOMAIN`, `LETSENCRYPT_EMAIL` | obrigatórias com HTTPS | Domínio público e e-mail de avisos do Let's Encrypt |
+| `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_DEFAULT_SENDER` | recomendadas | SMTP da recuperação de senha. Sem elas, nenhum e-mail sai (a app avisa no log ao subir) |
+| `FRONTEND_URL`, `CORS_ORIGINS` | só sem HTTPS | URL pública usada nos links do e-mail. Com o overlay HTTPS viram `https://$DOMAIN` sozinhas |
+| `GROQ_API_KEY` | opcional | Liga a análise, o chat e as sugestões da IA |
+| `SENTRY_DSN` | opcional | Envia exceções para o Sentry (sem dados pessoais) |
+| `GUNICORN_WORKERS`, `GUNICORN_THREADS`, `GUNICORN_TIMEOUT` | opcional | Capacidade: requisições simultâneas = workers × threads |
+| `BACKUP_KEEP_DAYS`, `BACKUP_INTERVAL_SECONDS` | opcional | Quantos dias de backup manter e o intervalo entre eles |
+
+O compose força `FLASK_ENV=production`, `REDIS_URL` e `TRUSTED_PROXY_COUNT=1`
+(o nginx), então os valores desses campos no `.env` são ignorados em produção.
+
+### 2. Primeiro deploy (HTTP)
+
+```bash
+docker compose up -d --build
+docker compose ps                          # todos "healthy"/"running"
+curl http://localhost/api/v1/health/       # {"banco": "ok", "status": "ok"}
+```
+
+As migrations rodam sozinhas a cada início do container da app
+(`flask db upgrade` no `CMD` do Dockerfile), então não há passo manual de schema.
+
+### 3. HTTPS com Let's Encrypt
+
+Com `DOMAIN` e `LETSENCRYPT_EMAIL` no `.env` e o DNS já apontando para o servidor:
+
+```bash
+./scripts/https-init.sh            # emite o certificado e sobe a stack com HTTPS
+```
+
+- `--staging` usa a CA de teste do Let's Encrypt (sem limite de emissões): bom para o primeiro ensaio.
+- `--self-signed` para no certificado provisório: serve para testar o HTTPS localmente.
+
+Depois disso, suba sempre com os dois arquivos:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.https.yml up -d
+```
+
+A porta 80 passa a redirecionar para 443, o HSTS e o `SESSION_COOKIE_SECURE`
+entram em vigor, e o certbot tenta renovar o certificado a cada 12h (o nginx
+recarrega a cada 6h para pegar o novo).
+
+### 4. Atualizar para uma versão nova
+
+```bash
+git pull
+docker compose -f docker-compose.yml -f docker-compose.https.yml up -d --build
+```
+
+Antes de uma atualização que traga migration nova, faça um backup manual (próximo passo).
+
+### 5. Backup e restauração
+
+O serviço `backup` grava um `pg_dump` por dia em `./backups/` e apaga os mais
+antigos que `BACKUP_KEEP_DAYS`. A pasta fica fora do volume do banco de propósito,
+mas **continua no mesmo disco**: copie-a para fora do servidor (outro host,
+bucket, `rsync` agendado).
+
+```bash
+ls backups/                                       # fintrack_20261129T030000Z.dump ...
+
+# Backup manual agora (prefixo manual_: a limpeza automática não apaga)
+docker compose exec backup sh -c 'pg_dump --format=custom --no-owner --file=/backups/manual_$(date -u +%Y%m%dT%H%M%SZ).dump'
+
+./scripts/restore.sh backups/<arquivo>.dump       # pede confirmação (digite SIM), para a app e restaura
+```
+
+O primeiro dump de uma instalação nova sai vazio: o serviço de backup começa
+assim que o banco fica pronto, antes de a app rodar as migrations. Os seguintes
+já têm o schema e os dados.
+
+### 6. Logs e monitoramento
+
+```bash
+docker compose logs -f app        # Gunicorn + app (inclui avisos de configuração ao subir)
+docker compose logs -f nginx      # acessos (cada requisição que passou pelo proxy)
+docker compose logs backup        # resultado de cada backup
+```
+
+`GET /api/v1/health/` responde 200 com o banco no ar e 503 se não, e é o que o
+`HEALTHCHECK` do container consulta. Com `SENTRY_DSN`, as exceções não tratadas
+vão para o Sentry.
 
 ---
 
@@ -166,11 +275,17 @@ config de teste para que a chave do `.env` local não vaze para os testes.
 ## 🧹 Qualidade de código
 
 ```bash
-ruff check .          # lint (ruff vem no requirements-dev.txt)
+ruff check .               # lint Python (ruff vem no requirements-dev.txt)
+npm ci && npm run lint     # ESLint do frontend (proíbe innerHTML/insertAdjacentHTML)
 ```
 
-Configuração em `pyproject.toml`. O CI (`.github/workflows/ci.yml`) roda `ruff check`
-e a suíte de testes em todo push/PR.
+A CI (`.github/workflows/ci.yml`) roda em todo push/PR:
+
+- `ruff check` e ESLint;
+- a suíte no SQLite com `--cov-fail-under=100`;
+- a suíte no **PostgreSQL 16**, mais `flask db upgrade`, `flask db check` (falha se
+  um model mudou sem migration) e `flask db downgrade base`;
+- um smoke test que sobe o `docker compose` de produção e testa a API pelo nginx.
 
 ---
 
