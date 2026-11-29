@@ -118,11 +118,11 @@ class IAService:
             "qtd":           sum(c["qtd"] for c in por_cat),
         }
 
-    def _texto_perfil(self, perfil: Perfil | None) -> str:
+    def _texto_perfil(self, perfil: Perfil | None, com_salario: bool = True) -> str:
         if not perfil:
             return ""
         partes = []
-        if perfil.salario:
+        if com_salario and perfil.salario:
             partes.append(f"renda líquida mensal de R${float(perfil.salario):.2f}")
         objetivo_label = {
             "economizar": "economizar dinheiro",
@@ -139,6 +139,29 @@ class IAService:
         partes.append(f"situação: {situacao_label}")
         return "Perfil: " + ", ".join(partes) + "."
 
+    def _perfil_e_renda(self, usuario_id: int, mes: int, ano: int,
+                        total: float, perfil: Perfil | None) -> tuple[str, list[str]]:
+        """
+        Texto do perfil e linhas de "quanto da renda o mês consumiu".
+
+        As receitas lançadas no mês valem mais que o salário do perfil: é a
+        mesma base do saldo no dashboard. O salário só entra no prompt quando
+        não há receita nenhuma — com os dois, a IA misturava as bases.
+        """
+        receitas = ReceitaRepository().total_no_periodo(usuario_id, mes, ano)
+        if receitas:
+            saldo = receitas - total
+            situacao = "sobrou" if saldo >= 0 else "faltou"
+            return self._texto_perfil(perfil, com_salario=False), [
+                f"Percentual das receitas do mês comprometido: {total / receitas * 100:.1f}%",
+                f"Receitas registradas no mês: R${receitas:.2f}",
+                f"Saldo do mês: R${saldo:.2f} ({situacao} dinheiro)",
+            ]
+        linhas = []
+        if perfil and perfil.salario and total > 0:
+            linhas.append(f"Percentual da renda comprometido: {total / float(perfil.salario) * 100:.1f}%")
+        return self._texto_perfil(perfil), linhas
+
     # ── Endpoints de IA ───────────────────────────────────
 
     def analisar(self, usuario_id: int, mes: int, ano: int) -> dict:
@@ -148,33 +171,24 @@ class IAService:
         if ctx["total"] == 0:
             return {"analise": "Nenhum gasto registrado neste mês para analisar."}
 
-        renda_ctx = ""
-        if perfil and perfil.salario:
-            pct = ctx["total"] / float(perfil.salario) * 100
-            renda_ctx = f"\nPercentual da renda comprometido: {pct:.1f}%"
-
-        receitas = ReceitaRepository().total_no_periodo(usuario_id, mes, ano)
-        if receitas:
-            saldo = receitas - ctx["total"]
-            situacao = "sobrou" if saldo >= 0 else "faltou"
-            renda_ctx += (
-                f"\nReceitas registradas no mês: R${receitas:.2f}"
-                f"\nSaldo do mês: R${saldo:.2f} ({situacao} dinheiro)"
-            )
+        texto_perfil, renda = self._perfil_e_renda(usuario_id, mes, ano, ctx["total"], perfil)
 
         template = _load_prompt("analise.txt")
         user_msg = template.format(
             mes=mes, ano=ano,
-            perfil=self._texto_perfil(perfil),
+            perfil=texto_perfil,
             total=ctx["total"],
-            renda_ctx=renda_ctx,
+            renda_ctx="".join(f"\n{linha}" for linha in renda),
             qtd=ctx["qtd"],
             por_cat=ctx["por_cat_texto"],
             alertas=(", ".join(ctx["alertas"]) if ctx["alertas"] else "Nenhum limite ultrapassado."),
         )
 
         analise = self._chamar_groq([
-            {"role": "system", "content": "Você é um consultor financeiro pessoal amigável. Responda em português brasileiro."},
+            {"role": "system", "content": (
+                "Você é um consultor financeiro pessoal amigável. Responda em português brasileiro. "
+                + _load_prompt("contexto_app.txt")
+            )},
             {"role": "user",   "content": user_msg},
         ], IA_TOKENS_ANALISE)
 
@@ -185,7 +199,10 @@ class IAService:
         ctx_str = self._texto_perfil(perfil) if perfil else ""
         dica    = self._chamar_groq([{
             "role":    "user",
-            "content": f"{ctx_str}\nDê uma dica financeira prática em 2-3 frases, em português informal.",
+            "content": (
+                f"{ctx_str}\n{_load_prompt('contexto_app.txt')}"
+                "Dê uma dica financeira prática em 2-3 frases, em português informal."
+            ),
         }], IA_TOKENS_DICA)
         return {"dica": dica}
 
@@ -196,20 +213,18 @@ class IAService:
         ctx    = self._montar_contexto(usuario_id, mes, ano)
         perfil = Perfil.query.filter_by(usuario_id=usuario_id).first()
 
-        renda_linha = ""
-        if perfil and perfil.salario and ctx["total"] > 0:
-            renda_linha = f"\n- Percentual da renda usado: {ctx['total']/float(perfil.salario)*100:.1f}%"
+        texto_perfil, renda = self._perfil_e_renda(usuario_id, mes, ano, ctx["total"], perfil)
 
         system_template = _load_prompt("chat_system.txt")
         system_msg = system_template.format(
-            perfil=self._texto_perfil(perfil),
+            perfil=texto_perfil,
             mes=mes, ano=ano,
             total=ctx["total"],
             qtd=ctx["qtd"],
-            renda_linha=renda_linha,
+            renda_linha="".join(f"\n- {linha}" for linha in renda),
             por_cat=ctx["por_cat_texto"],
             alertas=("; ".join(ctx["alertas"]) if ctx["alertas"] else "Nenhum."),
-        )
+        ) + "\n" + _load_prompt("contexto_app.txt")
 
         messages = [{"role": "system", "content": system_msg}]
         for h in historico[-IA_HIST_MAX:]:

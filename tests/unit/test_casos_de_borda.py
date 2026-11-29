@@ -21,6 +21,7 @@ from app.schemas.categoria import CategoriaCreateSchema
 from app.services.auth_service import AuthService
 from app.services.gasto_service import GastoService
 from app.services.ia_service import IAService
+from app.utils import hoje_local
 
 _BASE = {
     "TESTING":                 True,
@@ -80,7 +81,7 @@ class TestAppFactory:
 class TestModels:
 
     def test_reprs_identificam_o_registro(self, db, usuario, categoria_alimentacao):
-        gasto = Gasto(usuario_id=usuario.id, descricao="Pão", valor=5, data=date.today(),
+        gasto = Gasto(usuario_id=usuario.id, descricao="Pão", valor=5, data=hoje_local(),
                       categoria_id=categoria_alimentacao.id)
         alerta = Alerta(usuario_id=usuario.id, mensagem="m" * 60, tipo="aviso")
         token = PasswordResetToken(usuario_id=usuario.id, token_hash="h", usado=False)
@@ -189,7 +190,7 @@ class TestIAComRenda:
             IAService().chat(usuario.id, gastos_do_mes["mes"], gastos_do_mes["ano"], "oi", [])
 
         sistema = chamar.call_args.args[0][0]["content"]
-        assert "Percentual da renda usado: 21.8%" in sistema
+        assert "Percentual da renda comprometido: 21.8%" in sistema
 
 
 def test_usuario_fixture_tem_senha_bcrypt(usuario):

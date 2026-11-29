@@ -12,6 +12,7 @@ from marshmallow import ValidationError, fields, post_load, pre_load, validate, 
 
 from app.constants import GASTO_ANO_MIN, GASTO_DESC_MAX, GASTO_DESC_MIN, GASTO_VALOR_MAX
 from app.schemas.base import BaseSchema
+from app.utils import hoje_local
 
 
 def campo_descricao(**kw):
@@ -28,7 +29,7 @@ def validar_data_lancamento(value: date | None) -> None:
         return
     if value.year < GASTO_ANO_MIN:
         raise ValidationError(f"Data não pode ser anterior a {GASTO_ANO_MIN}.")
-    if value.year > date.today().year + 1:
+    if value.year > hoje_local().year + 1:
         raise ValidationError("Data não pode ser no futuro distante.")
 
 

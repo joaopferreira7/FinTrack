@@ -4,6 +4,7 @@ from datetime import date
 import pytest
 
 from app.models import Gasto, Receita, Recorrencia
+from app.utils import hoje_local
 
 URL = "/api/v1/recorrencias/"
 
@@ -22,10 +23,10 @@ class TestCriar:
         corpo = resp.get_json()
         assert (corpo["tipo"], corpo["dia"], corpo["ativo"]) == ("gasto", 1, True)
         assert corpo["categoria"]["nome"] == "Alimentação"
-        assert corpo["inicio"] == date.today().isoformat()
+        assert corpo["inicio"] == hoje_local().isoformat()
 
     def test_inicio_no_passado_lanca_os_meses_atrasados(self, client, auth_headers, usuario):
-        hoje = date.today()
+        hoje = hoje_local()
         inicio = date(hoje.year - 1, hoje.month, 1)
         resp = _criar(client, auth_headers, tipo="receita", descricao="Salário", valor=5000,
                       dia=1, inicio=inicio.isoformat())
@@ -82,7 +83,7 @@ class TestListarAtualizarRemover:
         assert resp.get_json()["categoria"]["nome"] == "Lazer"
 
     def test_remover_mantem_lancamentos_ja_feitos(self, client, auth_headers, usuario, categoria_alimentacao):
-        hoje = date.today()
+        hoje = hoje_local()
         rec = _criar(client, auth_headers, categoria_id=categoria_alimentacao.id, dia=1,
                      inicio=date(hoje.year, hoje.month, 1).isoformat()).get_json()
         assert Gasto.query.filter_by(recorrencia_id=rec["id"]).count() == 1

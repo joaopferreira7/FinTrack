@@ -7,7 +7,7 @@ from app.extensions import db
 from app.models import Receita
 from app.repositories.receita import ReceitaRepository
 from app.services.paginacao import pagina
-from app.utils import utcnow
+from app.utils import hoje_local
 
 
 class ReceitaService:
@@ -28,7 +28,7 @@ class ReceitaService:
             usuario_id = usuario_id,
             descricao  = dados["descricao"].strip(),
             valor      = Decimal(str(dados["valor"])),
-            data       = dados.get("data") or utcnow().date(),
+            data       = dados.get("data") or hoje_local(),
         )
         return self._receitas.save(receita).to_dict()
 

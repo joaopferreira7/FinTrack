@@ -3,7 +3,7 @@ from marshmallow import fields, post_load, validate
 
 from app.constants import GASTO_ANO_MIN
 from app.schemas.base import BaseSchema
-from app.utils import utcnow
+from app.utils import hoje_local
 
 
 class PeriodoSchema(BaseSchema):
@@ -21,9 +21,9 @@ class PeriodoSchema(BaseSchema):
 
     @post_load
     def _usar_periodo_atual(self, data: dict, **_) -> dict:
-        agora = utcnow()
+        hoje = hoje_local()
         if data.get("mes") is None:
-            data["mes"] = agora.month
+            data["mes"] = hoje.month
         if data.get("ano") is None:
-            data["ano"] = agora.year
+            data["ano"] = hoje.year
         return data

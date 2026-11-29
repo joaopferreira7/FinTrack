@@ -12,6 +12,7 @@ from app.exceptions import NotFoundError
 from app.extensions import db as _db
 from app.models import Alerta, Categoria, Gasto, Receita, Recorrencia
 from app.services.dashboard_service import DashboardService
+from app.utils import hoje_local
 
 
 class TestResumoMensal:
@@ -82,7 +83,7 @@ class TestResumoMensal:
         _db.session.flush()
         _db.session.add(Gasto(
             usuario_id=usuario.id, descricao="Avulso", valor=10,
-            data=date.today().replace(day=5),
+            data=hoje_local().replace(day=5),
             categoria_id=cat.id,
         ))
         _db.session.commit()
@@ -242,7 +243,7 @@ class TestSaldoEMesAnterior:
         assert resumo["variacao_pct"] == {"gastos": None, "receitas": None}
 
     def test_lanca_recorrencias_pendentes(self, db, usuario):
-        hoje = date.today()
+        hoje = hoje_local()
         _db.session.add(Recorrencia(usuario_id=usuario.id, tipo="receita", descricao="Salário",
                                     valor=4000, dia=1, inicio=hoje.replace(day=1)))
         _db.session.commit()

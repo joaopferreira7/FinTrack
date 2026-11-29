@@ -5,13 +5,14 @@ import pytest
 
 from app.extensions import db as _db
 from app.models import Receita
+from app.utils import hoje_local
 
 URL = "/api/v1/receitas/"
 
 
 @pytest.fixture
 def receita(usuario):
-    r = Receita(usuario_id=usuario.id, descricao="Salário", valor=5000, data=date.today())
+    r = Receita(usuario_id=usuario.id, descricao="Salário", valor=5000, data=hoje_local())
     _db.session.add(r)
     _db.session.commit()
     return r
@@ -30,7 +31,7 @@ class TestCriar:
 
     def test_data_padrao_e_hoje(self, client, auth_headers):
         resp = client.post(URL, json={"descricao": "Venda", "valor": 50}, headers=auth_headers)
-        assert resp.get_json()["data"] == date.today().isoformat()
+        assert resp.get_json()["data"] == hoje_local().isoformat()
 
     @pytest.mark.parametrize("payload", [
         {"descricao": "", "valor": 10},
@@ -54,7 +55,7 @@ class TestListar:
     def test_lista_do_periodo(self, client, auth_headers, usuario, receita):
         _db.session.add(Receita(usuario_id=usuario.id, descricao="Antiga", valor=1, data=date(2024, 1, 5)))
         _db.session.commit()
-        hoje = date.today()
+        hoje = hoje_local()
 
         resp = client.get(URL, query_string={"mes": hoje.month, "ano": hoje.year}, headers=auth_headers)
         dados = resp.get_json()

@@ -1,5 +1,5 @@
 """Testes de integração — CRUD de Gastos."""
-from datetime import date
+from app.utils import hoje_local
 
 
 class TestListarGastos:
@@ -22,8 +22,8 @@ class TestListarGastos:
         assert resp.get_json()["meta"]["total"] == 0  # Maria não tem gastos
 
     def test_filtro_por_mes(self, client, auth_headers, gasto_fixture):
-        mes_atual = date.today().month
-        ano_atual = date.today().year
+        mes_atual = hoje_local().month
+        ano_atual = hoje_local().year
 
         resp = client.get(
             f"/api/v1/gastos/?mes={mes_atual}&ano={ano_atual}",
@@ -42,7 +42,7 @@ class TestListarGastos:
                     usuario_id=usuario.id,
                     descricao=f"Gasto {i}",
                     valor=10.0 + i,
-                    data=date.today(),
+                    data=hoje_local(),
                     categoria_id=categoria_alimentacao.id,
                 ))
             db.session.commit()
@@ -61,7 +61,7 @@ class TestCriarGasto:
         resp = client.post("/api/v1/gastos/", headers=auth_headers, json={
             "descricao":    "Supermercado",
             "valor":        150.75,
-            "data":         str(date.today()),
+            "data":         str(hoje_local()),
             "categoria_id": categoria_alimentacao.id,
         })
         assert resp.status_code == 201
@@ -74,7 +74,7 @@ class TestCriarGasto:
         resp = client.post("/api/v1/gastos/", headers=auth_headers, json={
             "descricao":    "Teste",
             "valor":        -50.0,
-            "data":         str(date.today()),
+            "data":         str(hoje_local()),
             "categoria_id": categoria_alimentacao.id,
         })
         assert resp.status_code == 400
@@ -83,7 +83,7 @@ class TestCriarGasto:
         resp = client.post("/api/v1/gastos/", headers=auth_headers, json={
             "descricao":    "Teste",
             "valor":        0,
-            "data":         str(date.today()),
+            "data":         str(hoje_local()),
             "categoria_id": categoria_alimentacao.id,
         })
         assert resp.status_code == 400
@@ -92,7 +92,7 @@ class TestCriarGasto:
         resp = client.post("/api/v1/gastos/", headers=auth_headers, json={
             "descricao":    "",
             "valor":        10.0,
-            "data":         str(date.today()),
+            "data":         str(hoje_local()),
             "categoria_id": categoria_alimentacao.id,
         })
         assert resp.status_code == 400
@@ -101,7 +101,7 @@ class TestCriarGasto:
         resp = client.post("/api/v1/gastos/", headers=auth_headers, json={
             "descricao":    "x" * 201,  # limite é 200
             "valor":        10.0,
-            "data":         str(date.today()),
+            "data":         str(hoje_local()),
             "categoria_id": categoria_alimentacao.id,
         })
         assert resp.status_code == 400
@@ -116,7 +116,7 @@ class TestCriarGasto:
             resp  = client.post("/api/v1/gastos/", headers=auth_headers, json={
                 "descricao":    "Tentativa",
                 "valor":        10.0,
-                "data":         str(date.today()),
+                "data":         str(hoje_local()),
                 "categoria_id": cat_b.id,
             })
         assert resp.status_code == 404  # categoria não encontrada para este usuário

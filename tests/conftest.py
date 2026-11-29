@@ -5,7 +5,6 @@ conftest.py é carregado automaticamente pelo pytest.
 Centraliza: app de teste, client, criação de usuário, tokens JWT, dados base.
 """
 import os
-from datetime import date
 
 import bcrypt
 import pytest
@@ -13,6 +12,7 @@ import pytest
 from app import create_app
 from app.extensions import db as _db
 from app.models import Categoria, Gasto, Perfil, Usuario
+from app.utils import hoje_local
 from config import normalizar_db_url
 
 # ── App e Client ─────────────────────────────────────────
@@ -141,7 +141,7 @@ def gasto_fixture(usuario, categoria_alimentacao, app):
         usuario_id=usuario.id,
         descricao="Almoço restaurante",
         valor=35.90,
-        data=date.today(),
+        data=hoje_local(),
         categoria_id=categoria_alimentacao.id,
     )
     _db.session.add(g)
@@ -160,7 +160,7 @@ def gastos_do_mes(usuario, app):
     Limites das categorias vêm da fixture `usuario`:
       Alimentação 800 · Transporte 400 · Lazer 300
     """
-    hoje = date.today()
+    hoje = hoje_local()
     cats = {
         c.nome: c
         for c in Categoria.query.filter_by(usuario_id=usuario.id).all()

@@ -4,10 +4,36 @@ from datetime import UTC, date, datetime
 
 from sqlalchemy import func
 
+from app.constants import FUSO_DO_NEGOCIO
+
+
+def _relogio() -> datetime:
+    """O instante atual. Único ponto que lê o relógio: os testes fixam o tempo aqui."""
+    return datetime.now(UTC)
+
 
 def utcnow() -> datetime:
     """Agora em UTC, naive (sem tzinfo) — mesma convenção usada em todas as colunas DateTime."""
-    return datetime.now(UTC).replace(tzinfo=None)
+    return _relogio().replace(tzinfo=None)
+
+
+def hoje_local() -> date:
+    """
+    O dia de hoje para o usuário (FUSO_DO_NEGOCIO).
+
+    Datas de lançamento, recorrências e o "mês atual" são datas de calendário:
+    usar o dia em UTC adiantava tudo em um dia depois das 21h no Brasil.
+    """
+    return _relogio().astimezone(FUSO_DO_NEGOCIO).date()
+
+
+def iso_utc(momento: datetime) -> str:
+    """
+    Coluna DateTime (UTC naive) → ISO 8601 com o offset.
+
+    Sem o offset o navegador lê o horário como local e mostra 3h a mais.
+    """
+    return momento.replace(tzinfo=UTC).isoformat()
 
 
 def formatar_moeda(valor) -> str:

@@ -10,7 +10,6 @@ de contexto financeiro, parsing da resposta e tradução de erros — que é
 onde os bugs de verdade moram.
 """
 import json
-from datetime import date
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -20,6 +19,7 @@ from app.exceptions import ValidationError
 from app.extensions import db as _db
 from app.models import Perfil, Receita
 from app.services.ia_service import IAService
+from app.utils import hoje_local
 
 
 @pytest.fixture
@@ -251,7 +251,7 @@ class TestAnalisar:
 
     def test_prompt_inclui_receitas_e_saldo(self, db, usuario, gastos_do_mes):
         _db.session.add(Receita(usuario_id=usuario.id, descricao="Salário", valor=1000,
-                                data=date.today().replace(day=1)))
+                                data=hoje_local().replace(day=1)))
         _db.session.commit()
 
         with patch.object(IAService, "_chamar_groq", return_value="ok") as mock_groq:
@@ -265,6 +265,80 @@ class TestAnalisar:
         with patch.object(IAService, "_chamar_groq", return_value="ok") as mock_groq:
             IAService().analisar(usuario.id, gastos_do_mes["mes"], gastos_do_mes["ano"])
         assert "Saldo do mês" not in mock_groq.call_args[0][0][1]["content"]
+
+
+class TestBaseDoPercentual:
+    """O % comprometido usa a mesma base do saldo: as receitas lançadas no mês."""
+
+    @staticmethod
+    def _salario_e_receita(usuario):
+        Perfil.query.filter_by(usuario_id=usuario.id).first().salario = 2000
+        _db.session.add(Receita(usuario_id=usuario.id, descricao="Salário", valor=5000,
+                                data=hoje_local().replace(day=1)))
+        _db.session.commit()
+
+    def test_analise_usa_as_receitas_e_nao_o_salario(self, db, usuario, gastos_do_mes):
+        self._salario_e_receita(usuario)
+        with patch.object(IAService, "_chamar_groq", return_value="ok") as mock_groq:
+            IAService().analisar(usuario.id, gastos_do_mes["mes"], gastos_do_mes["ano"])
+
+        prompt = mock_groq.call_args[0][0][1]["content"]
+        assert "Percentual das receitas do mês comprometido: 21.8%" in prompt   # 1090 / 5000
+        assert "54.5%" not in prompt
+
+    def test_chat_usa_a_mesma_base_e_informa_o_saldo(self, db, usuario, gastos_do_mes):
+        self._salario_e_receita(usuario)
+        with patch.object(IAService, "_chamar_groq", return_value="ok") as mock_groq:
+            IAService().chat(usuario.id, gastos_do_mes["mes"], gastos_do_mes["ano"], "oi", [])
+
+        sistema = mock_groq.call_args[0][0][0]["content"]
+        assert "Percentual das receitas do mês comprometido: 21.8%" in sistema
+        assert "Saldo do mês: R$3910.00 (sobrou dinheiro)" in sistema
+        assert "54.5%" not in sistema
+
+
+class TestSalarioNaoConcorreComAsReceitas:
+    """Com os dois valores no prompt, a IA citava o salário ao lado do % das receitas."""
+
+    @pytest.mark.parametrize("chamar", [
+        lambda uid, p: IAService().analisar(uid, p["mes"], p["ano"]),
+        lambda uid, p: IAService().chat(uid, p["mes"], p["ano"], "oi", []),
+    ], ids=["analise", "chat"])
+    def test_com_receitas_o_salario_do_perfil_fica_de_fora(self, db, usuario, gastos_do_mes, chamar):
+        TestBaseDoPercentual._salario_e_receita(usuario)
+        with patch.object(IAService, "_chamar_groq", return_value="ok") as mock_groq:
+            chamar(usuario.id, gastos_do_mes)
+
+        enviado = " ".join(m["content"] for m in mock_groq.call_args[0][0])
+        assert "renda líquida" not in enviado
+        assert "objetivo:" in enviado
+
+    def test_sem_receitas_o_salario_continua(self, db, usuario, gastos_do_mes):
+        Perfil.query.filter_by(usuario_id=usuario.id).first().salario = 2000
+        _db.session.commit()
+        with patch.object(IAService, "_chamar_groq", return_value="ok") as mock_groq:
+            IAService().analisar(usuario.id, gastos_do_mes["mes"], gastos_do_mes["ano"])
+
+        assert "renda líquida mensal de R$2000.00" in mock_groq.call_args[0][0][1]["content"]
+
+
+class TestNaoRecomendaOutroApp:
+    """A IA sugeria "use um app de controle de despesas" a quem já está num."""
+
+    AVISO = "não sugira outro aplicativo"
+
+    @pytest.mark.parametrize("chamar", [
+        lambda uid, p: IAService().analisar(uid, p["mes"], p["ano"]),
+        lambda uid, p: IAService().chat(uid, p["mes"], p["ano"], "oi", []),
+        lambda uid, p: IAService().dica_do_dia(uid),
+    ], ids=["analise", "chat", "dica"])
+    def test_prompt_avisa_que_o_usuario_ja_usa_o_fintrack(self, db, usuario, gastos_do_mes, chamar):
+        with patch.object(IAService, "_chamar_groq", return_value="ok") as mock_groq:
+            chamar(usuario.id, gastos_do_mes)
+
+        enviado = " ".join(m["content"] for m in mock_groq.call_args[0][0])
+        assert "FinTrack" in enviado
+        assert self.AVISO in enviado
 
 
 class TestDicaDoDia:

@@ -1,7 +1,8 @@
 """Testes unitários dos serviços de negócio."""
-from datetime import date
 
 import pytest
+
+from app.utils import hoje_local
 
 
 class TestAuthService:
@@ -71,7 +72,7 @@ class TestGastoService:
             gasto = service.criar(usuario.id, {
                 "descricao":    "Almoço",
                 "valor":        25.50,
-                "data":         date.today(),
+                "data":         hoje_local(),
                 "categoria_id": categoria_alimentacao.id,
             })
             assert gasto["descricao"] == "Almoço"
@@ -92,7 +93,7 @@ class TestGastoService:
                 service.criar(usuario.id, {
                     "descricao":    "Tentativa",
                     "valor":        10.0,
-                    "data":         date.today(),
+                    "data":         hoje_local(),
                     "categoria_id": cat_outro.id,
                 })
 

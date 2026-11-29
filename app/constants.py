@@ -4,6 +4,12 @@ Constantes da aplicação.
 Centraliza todos os "magic numbers" e strings repetidas.
 Mudanças de limite, tamanho ou regra de negócio acontecem em um único lugar.
 """
+from zoneinfo import ZoneInfo
+
+# ── Fuso horário ──────────────────────────────────────────
+# Define o que é "hoje" (data de lançamento, recorrências, mês atual). O app é
+# em reais e pt-BR; os instantes continuam guardados em UTC.
+FUSO_DO_NEGOCIO: ZoneInfo = ZoneInfo("America/Sao_Paulo")
 
 # ── Gasto ─────────────────────────────────────────────────
 GASTO_DESC_MIN: int     = 1

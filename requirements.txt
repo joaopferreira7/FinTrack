@@ -18,6 +18,10 @@ sqlalchemy==2.0.31
 # psycopg 3 — URLs postgresql:// são convertidas em config.normalizar_db_url
 psycopg[binary]==3.3.9
 
+# ── Fuso horário ───────────────────────────────────────────
+# O Windows e algumas imagens enxutas não trazem a base de fusos do sistema.
+tzdata==2026.5
+
 # ── Cache / Rate Limiting ──────────────────────────────────
 redis==5.0.7
 

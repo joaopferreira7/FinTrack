@@ -1,15 +1,15 @@
 """Busca por texto e paginação na listagem de gastos."""
-from datetime import date
 
 import pytest
 
 from app.extensions import db as _db
 from app.models import Gasto
+from app.utils import hoje_local
 
 
 @pytest.fixture
 def varios_gastos(usuario, categoria_alimentacao):
-    hoje = date.today()
+    hoje = hoje_local()
     for desc in ["Almoço no restaurante", "ALMOÇO executivo", "Uber para casa", "Mercado"]:
         _db.session.add(Gasto(usuario_id=usuario.id, descricao=desc, valor=10,
                               data=hoje, categoria_id=categoria_alimentacao.id))
@@ -68,9 +68,9 @@ class TestPaginacao:
 
 def test_busca_por_texto_com_curinga_literal(client, auth_headers, usuario, categoria_alimentacao):
     _db.session.add(Gasto(usuario_id=usuario.id, descricao="desconto 50% loja_x", valor=1,
-                          data=date.today(), categoria_id=categoria_alimentacao.id))
+                          data=hoje_local(), categoria_id=categoria_alimentacao.id))
     _db.session.add(Gasto(usuario_id=usuario.id, descricao="desconto 500 lojaYx", valor=1,
-                          data=date.today(), categoria_id=categoria_alimentacao.id))
+                          data=hoje_local(), categoria_id=categoria_alimentacao.id))
     _db.session.commit()
     assert [g["descricao"] for g in _listar(client, auth_headers, q="50%")["data"]] == ["desconto 50% loja_x"]
     assert [g["descricao"] for g in _listar(client, auth_headers, q="a_x")["data"]] == ["desconto 50% loja_x"]

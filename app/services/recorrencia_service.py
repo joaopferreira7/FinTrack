@@ -24,7 +24,7 @@ from sqlalchemy.exc import IntegrityError
 from app.exceptions import NotFoundError
 from app.extensions import db
 from app.models import Categoria, Gasto, Receita, Recorrencia
-from app.utils import utcnow
+from app.utils import hoje_local
 
 
 def _proximo_mes(d: date) -> date:
@@ -59,7 +59,7 @@ class RecorrenciaService:
 
     def materializar(self, usuario_id: int, hoje: date | None = None) -> int:
         """Lança tudo o que estiver pendente até `hoje`. Devolve quantos foram criados."""
-        hoje = hoje or utcnow().date()
+        hoje = hoje or hoje_local()
         criados = 0
         ids = [
             r.id for r in
@@ -123,7 +123,7 @@ class RecorrenciaService:
         return [r.to_dict() for r in recs]
 
     def criar(self, usuario_id: int, dados: dict, hoje: date | None = None) -> dict:
-        hoje = hoje or utcnow().date()
+        hoje = hoje or hoje_local()
         if dados["tipo"] == "gasto":
             self._validar_categoria(dados["categoria_id"], usuario_id)
 
@@ -144,7 +144,7 @@ class RecorrenciaService:
         return db.session.get(Recorrencia, rec.id).to_dict()
 
     def atualizar(self, id: int, usuario_id: int, dados: dict, hoje: date | None = None) -> dict:
-        hoje = hoje or utcnow().date()
+        hoje = hoje or hoje_local()
         rec  = self._obter(id, usuario_id)
 
         if "categoria_id" in dados and rec.tipo == "gasto":

@@ -16,7 +16,7 @@ from app.repositories.alerta import AlertaRepository
 from app.repositories.categoria import CategoriaRepository
 from app.repositories.gasto import GastoRepository
 from app.services.paginacao import pagina
-from app.utils import formatar_moeda, utcnow
+from app.utils import formatar_moeda, hoje_local
 
 # Um alerta já emitido "cobre" o próprio nível e os mais brandos: depois do
 # crítico, voltar para a faixa de aviso (ex: um gasto apagado) não gera aviso.
@@ -50,7 +50,7 @@ class GastoService:
             usuario_id   = usuario_id,
             descricao    = dados["descricao"].strip(),
             valor        = Decimal(str(dados["valor"])),
-            data         = dados.get("data") or utcnow().date(),
+            data         = dados.get("data") or hoje_local(),
             categoria_id = dados["categoria_id"],
         )
         db.session.add(gasto)

@@ -19,7 +19,7 @@ from datetime import date
 from flask import Response
 
 from app.models import Gasto, Receita
-from app.utils import contem_texto, intervalo_mes, utcnow
+from app.utils import contem_texto, hoje_local, intervalo_mes
 
 _INICIO_PERIGOSO = ("=", "+", "-", "@", "\t", "\r")
 
@@ -49,7 +49,7 @@ def _nome_arquivo(prefixo: str, mes, ano) -> str:
         return f"fintrack_{prefixo}_{ano}-{mes:02d}.csv"
     if ano:
         return f"fintrack_{prefixo}_{ano}.csv"
-    return f"fintrack_{prefixo}_{utcnow():%Y-%m-%d}.csv"
+    return f"fintrack_{prefixo}_{hoje_local():%Y-%m-%d}.csv"
 
 
 def _resposta_csv(cabecalho: list[str], linhas: list[list], arquivo: str) -> Response:

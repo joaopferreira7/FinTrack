@@ -12,6 +12,7 @@ from datetime import date
 
 from app.models import Alerta
 from app.services.gasto_service import GastoService
+from app.utils import hoje_local
 
 
 def _lancar(usuario, categoria, valor, data=None):
@@ -19,7 +20,7 @@ def _lancar(usuario, categoria, valor, data=None):
         "descricao":    "teste",
         "valor":        valor,
         "categoria_id": categoria.id,
-        "data":         data or date.today(),
+        "data":         data or hoje_local(),
     })
 
 
@@ -100,6 +101,16 @@ class TestEdicaoReavaliaLimite:
         GastoService().atualizar(gasto["id"], usuario.id, {"descricao": "outra"})
 
         assert len(_alertas(usuario)) == 1
+
+
+class TestPeriodoNaResposta:
+    """A tela precisa dizer de qual mês é o alerta: outubro e novembro são iguais no texto."""
+
+    def test_to_dict_informa_o_mes_do_alerta(self, db, usuario, categoria_alimentacao):
+        _lancar(usuario, categoria_alimentacao, 700, date(2026, 3, 2))
+
+        dados = _alertas(usuario)[0].to_dict()
+        assert (dados["mes"], dados["ano"]) == (3, 2026)
 
 
 class TestMensagem:

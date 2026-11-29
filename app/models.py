@@ -8,7 +8,7 @@ Decisões de design:
   - Todos os dados pertencem a um Usuario — multi-tenancy desde o início
 """
 from app.extensions import db
-from app.utils import utcnow
+from app.utils import hoje_local, iso_utc, utcnow
 
 
 class Usuario(db.Model):
@@ -42,7 +42,7 @@ class Usuario(db.Model):
             "id":        self.id,
             "email":     self.email,
             "nome":      self.nome,
-            "criado_em": self.criado_em.isoformat(),
+            "criado_em": iso_utc(self.criado_em),
         }
 
     def __repr__(self) -> str:
@@ -121,7 +121,7 @@ class Gasto(db.Model):
     usuario_id   = db.Column(db.Integer, db.ForeignKey("usuarios.id", ondelete="CASCADE"), nullable=False)
     descricao    = db.Column(db.String(200), nullable=False)
     valor        = db.Column(db.Numeric(12, 2), nullable=False)
-    data         = db.Column(db.Date, nullable=False, default=lambda: utcnow().date())
+    data         = db.Column(db.Date, nullable=False, default=hoje_local)
     categoria_id = db.Column(db.Integer, db.ForeignKey("categorias.id", ondelete="SET NULL"), nullable=True)
     # Preenchido quando o gasto foi gerado por uma recorrência. Junto com a
     # data é único: o mesmo mês nunca é lançado duas vezes, nem com duas
@@ -146,7 +146,7 @@ class Gasto(db.Model):
             "categoria_id": self.categoria_id,
             "categoria":    self.categoria.to_dict() if self.categoria else None,
             "recorrencia_id": self.recorrencia_id,
-            "criado_em":    self.criado_em.isoformat(),
+            "criado_em":    iso_utc(self.criado_em),
         }
 
     def __repr__(self) -> str:
@@ -162,7 +162,7 @@ class Receita(db.Model):
     usuario_id     = db.Column(db.Integer, db.ForeignKey("usuarios.id", ondelete="CASCADE"), nullable=False)
     descricao      = db.Column(db.String(200), nullable=False)
     valor          = db.Column(db.Numeric(12, 2), nullable=False)
-    data           = db.Column(db.Date, nullable=False, default=lambda: utcnow().date())
+    data           = db.Column(db.Date, nullable=False, default=hoje_local)
     recorrencia_id = db.Column(db.Integer, db.ForeignKey("recorrencias.id", ondelete="SET NULL"), nullable=True)
     criado_em      = db.Column(db.DateTime, default=utcnow, nullable=False)
 
@@ -179,7 +179,7 @@ class Receita(db.Model):
             "valor":          float(self.valor),
             "data":           self.data.isoformat(),
             "recorrencia_id": self.recorrencia_id,
-            "criado_em":      self.criado_em.isoformat(),
+            "criado_em":      iso_utc(self.criado_em),
         }
 
     def __repr__(self) -> str:
@@ -264,7 +264,9 @@ class Alerta(db.Model):
             "mensagem":  self.mensagem,
             "tipo":      self.tipo,
             "lido":      self.lido,
-            "criado_em": self.criado_em.isoformat(),
+            "mes":       self.mes,
+            "ano":       self.ano,
+            "criado_em": iso_utc(self.criado_em),
         }
 
     def __repr__(self) -> str:

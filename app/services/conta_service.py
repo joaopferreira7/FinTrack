@@ -15,7 +15,7 @@ from app.exceptions import NotFoundError, ValidationError
 from app.extensions import db
 from app.models import Alerta, Categoria, Gasto, Perfil, Receita, Recorrencia, Usuario
 from app.services.auth_service import AuthService
-from app.utils import utcnow
+from app.utils import iso_utc, utcnow
 
 
 class ContaService:
@@ -63,7 +63,7 @@ class ContaService:
             return [obj.to_dict() for obj in query]
 
         dados = {
-            "exportado_em": utcnow().isoformat(),
+            "exportado_em": iso_utc(utcnow()),
             "usuario":      usuario.to_dict(),
             "perfil":       perfil.to_dict() if perfil else None,
             "categorias":   todos(Categoria, Categoria.id),
