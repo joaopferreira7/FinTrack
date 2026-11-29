@@ -97,3 +97,26 @@ class TestObterAtualizarRemover:
         kwargs = {"json": {"valor": 1}} if metodo == "put" else {}
         resp = getattr(client, metodo)(f"{URL}{receita.id}", headers=auth_headers_outro, **kwargs)
         assert resp.status_code == 404
+
+
+class TestFiltrosParciais:
+
+    def test_so_ano_filtra_o_ano_inteiro(self, client, auth_headers, usuario):
+        _db.session.add_all([
+            Receita(usuario_id=usuario.id, descricao="Jan", valor=10, data=date(2025, 1, 5)),
+            Receita(usuario_id=usuario.id, descricao="Dez", valor=20, data=date(2025, 12, 5)),
+            Receita(usuario_id=usuario.id, descricao="Outro ano", valor=30, data=date(2024, 6, 5)),
+        ])
+        _db.session.commit()
+        resp = client.get(f"{URL}?ano=2025", headers=auth_headers)
+        assert {r["descricao"] for r in resp.get_json()["data"]} == {"Jan", "Dez"}
+
+    def test_so_mes_filtra_o_mes_em_qualquer_ano(self, client, auth_headers, usuario):
+        _db.session.add_all([
+            Receita(usuario_id=usuario.id, descricao="Mar 24", valor=10, data=date(2024, 3, 5)),
+            Receita(usuario_id=usuario.id, descricao="Mar 25", valor=20, data=date(2025, 3, 5)),
+            Receita(usuario_id=usuario.id, descricao="Abr 25", valor=30, data=date(2025, 4, 5)),
+        ])
+        _db.session.commit()
+        resp = client.get(f"{URL}?mes=3", headers=auth_headers)
+        assert {r["descricao"] for r in resp.get_json()["data"]} == {"Mar 24", "Mar 25"}

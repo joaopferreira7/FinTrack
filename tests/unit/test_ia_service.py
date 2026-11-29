@@ -10,6 +10,7 @@ de contexto financeiro, parsing da resposta e tradução de erros — que é
 onde os bugs de verdade moram.
 """
 import json
+from datetime import date
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -17,7 +18,7 @@ import requests
 
 from app.exceptions import ValidationError
 from app.extensions import db as _db
-from app.models import Perfil
+from app.models import Perfil, Receita
 from app.services.ia_service import IAService
 
 
@@ -219,6 +220,23 @@ class TestAnalisar:
 
         prompt = mock_groq.call_args[0][0][1]["content"]
         assert "54.5%" in prompt   # 1090 / 2000
+
+    def test_prompt_inclui_receitas_e_saldo(self, db, usuario, gastos_do_mes):
+        _db.session.add(Receita(usuario_id=usuario.id, descricao="Salário", valor=1000,
+                                data=date.today().replace(day=1)))
+        _db.session.commit()
+
+        with patch.object(IAService, "_chamar_groq", return_value="ok") as mock_groq:
+            IAService().analisar(usuario.id, gastos_do_mes["mes"], gastos_do_mes["ano"])
+
+        prompt = mock_groq.call_args[0][0][1]["content"]
+        assert "Receitas registradas no mês: R$1000.00" in prompt
+        assert "Saldo do mês: R$-90.00 (faltou dinheiro)" in prompt
+
+    def test_prompt_sem_receitas_omite_saldo(self, db, usuario, gastos_do_mes):
+        with patch.object(IAService, "_chamar_groq", return_value="ok") as mock_groq:
+            IAService().analisar(usuario.id, gastos_do_mes["mes"], gastos_do_mes["ano"])
+        assert "Saldo do mês" not in mock_groq.call_args[0][0][1]["content"]
 
 
 class TestDicaDoDia:

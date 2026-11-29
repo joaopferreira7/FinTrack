@@ -48,7 +48,7 @@ class TestGastosCsv:
 
     def test_filtro_por_ano_e_busca(self, client, auth_headers, lancamentos):
         linhas = _ler_csv(client.get("/api/v1/gastos/exportar?ano=2025&q=passado", headers=auth_headers))
-        assert [l[1] for l in linhas[1:]] == ["Ano passado"]
+        assert [linha[1] for linha in linhas[1:]] == ["Ano passado"]
 
     def test_filtro_por_categoria(self, client, auth_headers, lancamentos, categoria_alimentacao):
         url = f"/api/v1/gastos/exportar?categoria_id={categoria_alimentacao.id}"

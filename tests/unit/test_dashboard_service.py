@@ -10,7 +10,7 @@ import pytest
 
 from app.exceptions import NotFoundError
 from app.extensions import db as _db
-from app.models import Alerta
+from app.models import Alerta, Categoria, Gasto, Receita, Recorrencia
 from app.services.dashboard_service import DashboardService
 
 
@@ -185,3 +185,66 @@ class TestAlertas:
 
         assert DashboardService().limpar_lidos(usuario.id) == 0
         assert len(DashboardService().listar_alertas(outro_usuario.id)) == 1
+
+
+class TestSaldoEMesAnterior:
+
+    @staticmethod
+    def _gasto(usuario, valor, data):
+        cat = Categoria.query.filter_by(usuario_id=usuario.id).first()
+        _db.session.add(Gasto(usuario_id=usuario.id, descricao="g", valor=valor,
+                              data=data, categoria_id=cat.id))
+
+    @staticmethod
+    def _receita(usuario, valor, data):
+        _db.session.add(Receita(usuario_id=usuario.id, descricao="r", valor=valor, data=data))
+
+    def test_saldo_e_receitas_menos_gastos(self, db, usuario):
+        self._receita(usuario, 3000, date(2026, 6, 5))
+        self._gasto(usuario, 1250.5, date(2026, 6, 10))
+        _db.session.commit()
+
+        resumo = DashboardService().resumo_mensal(usuario.id, 6, 2026)
+        assert resumo["receitas_mes"] == 3000
+        assert resumo["saldo"] == 1749.5
+
+    def test_saldo_negativo(self, db, usuario):
+        self._receita(usuario, 100, date(2026, 6, 5))
+        self._gasto(usuario, 300, date(2026, 6, 6))
+        _db.session.commit()
+        assert DashboardService().resumo_mensal(usuario.id, 6, 2026)["saldo"] == -200
+
+    def test_compara_com_mes_anterior(self, db, usuario):
+        self._gasto(usuario, 400, date(2026, 5, 20))
+        self._receita(usuario, 2000, date(2026, 5, 5))
+        self._gasto(usuario, 500, date(2026, 6, 20))
+        self._receita(usuario, 1500, date(2026, 6, 5))
+        _db.session.commit()
+
+        resumo = DashboardService().resumo_mensal(usuario.id, 6, 2026)
+        anterior = resumo["mes_anterior"]
+        assert (anterior["mes"], anterior["ano"]) == (5, 2026)
+        assert anterior["total_mes"] == 400
+        assert anterior["receitas_mes"] == 2000
+        assert anterior["saldo"] == 1600
+        assert resumo["variacao_pct"] == {"gastos": 25.0, "receitas": -25.0}
+
+    def test_janeiro_compara_com_dezembro_do_ano_anterior(self, db, usuario):
+        self._gasto(usuario, 100, date(2025, 12, 31))
+        _db.session.commit()
+        anterior = DashboardService().resumo_mensal(usuario.id, 1, 2026)["mes_anterior"]
+        assert (anterior["mes"], anterior["ano"], anterior["total_mes"]) == (12, 2025, 100)
+
+    def test_sem_mes_anterior_a_variacao_e_nula(self, db, usuario):
+        self._gasto(usuario, 100, date(2026, 6, 1))
+        _db.session.commit()
+        resumo = DashboardService().resumo_mensal(usuario.id, 6, 2026)
+        assert resumo["variacao_pct"] == {"gastos": None, "receitas": None}
+
+    def test_lanca_recorrencias_pendentes(self, db, usuario):
+        hoje = date.today()
+        _db.session.add(Recorrencia(usuario_id=usuario.id, tipo="receita", descricao="Salário",
+                                    valor=4000, dia=1, inicio=hoje.replace(day=1)))
+        _db.session.commit()
+        resumo = DashboardService().resumo_mensal(usuario.id, hoje.month, hoje.year)
+        assert resumo["receitas_mes"] == 4000

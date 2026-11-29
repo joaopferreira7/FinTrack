@@ -155,3 +155,22 @@ class TestAlertaGeradoPorGasto:
         assert client.get(
             "/api/v1/dashboard/alertas", headers=auth_headers
         ).get_json() == []
+
+
+class TestSaldoNoResumo:
+
+    def test_resumo_traz_saldo_e_comparacao(self, client, auth_headers):
+        client.post("/api/v1/receitas/", json={"descricao": "Salário", "valor": 2000,
+                                               "data": "2026-06-05"}, headers=auth_headers)
+        data = client.get("/api/v1/dashboard/?mes=6&ano=2026", headers=auth_headers).get_json()
+        assert data["receitas_mes"] == 2000
+        assert data["saldo"] == 2000
+        assert data["mes_anterior"] == {"mes": 5, "ano": 2026, "total_mes": 0,
+                                        "receitas_mes": 0, "saldo": 0}
+        assert data["variacao_pct"] == {"gastos": None, "receitas": None}
+
+    def test_saldo_isolado_por_usuario(self, client, auth_headers, auth_headers_outro):
+        client.post("/api/v1/receitas/", json={"descricao": "Salário", "valor": 2000,
+                                               "data": "2026-06-05"}, headers=auth_headers)
+        data = client.get("/api/v1/dashboard/?mes=6&ano=2026", headers=auth_headers_outro).get_json()
+        assert data["receitas_mes"] == 0

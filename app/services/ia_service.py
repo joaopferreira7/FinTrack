@@ -25,6 +25,7 @@ from app.exceptions import ValidationError
 from app.extensions import db
 from app.models import Categoria, Perfil
 from app.repositories.gasto import GastoRepository
+from app.repositories.receita import ReceitaRepository
 
 _PROMPTS_DIR = os.path.join(os.path.dirname(__file__), "..", "prompts")
 
@@ -137,6 +138,15 @@ class IAService:
         if perfil and perfil.salario:
             pct = ctx["total"] / float(perfil.salario) * 100
             renda_ctx = f"\nPercentual da renda comprometido: {pct:.1f}%"
+
+        receitas = ReceitaRepository().total_no_periodo(usuario_id, mes, ano)
+        if receitas:
+            saldo = receitas - ctx["total"]
+            situacao = "sobrou" if saldo >= 0 else "faltou"
+            renda_ctx += (
+                f"\nReceitas registradas no mês: R${receitas:.2f}"
+                f"\nSaldo do mês: R${saldo:.2f} ({situacao} dinheiro)"
+            )
 
         template = _load_prompt("analise.txt")
         user_msg = template.format(

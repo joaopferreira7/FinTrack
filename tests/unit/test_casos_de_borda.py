@@ -15,7 +15,7 @@ from marshmallow import ValidationError as SchemaValidationError
 from app import create_app
 from app.exceptions import NotFoundError, ValidationError
 from app.extensions import db as _db
-from app.models import Alerta, Categoria, Gasto, PasswordResetToken, Perfil
+from app.models import Alerta, Categoria, Gasto, PasswordResetToken, Perfil, Receita, Recorrencia
 from app.schemas.auth import RegistroSchema
 from app.schemas.categoria import CategoriaCreateSchema
 from app.services.auth_service import AuthService
@@ -92,6 +92,10 @@ class TestModels:
         assert repr(alerta) == f"<Alerta aviso: {'m' * 40}>"
         assert "usado=False" in repr(token)
         assert repr(perfil) == f"<Perfil usuario_id={usuario.id}>"
+        receita = Receita(usuario_id=usuario.id, descricao="Salário", valor=3000)
+        rec = Recorrencia(usuario_id=usuario.id, tipo="gasto", descricao="Aluguel", valor=1500, dia=5)
+        assert repr(receita) == "<Receita Salário R$3000>"
+        assert repr(rec) == "<Recorrencia gasto Aluguel dia 5>"
 
     def test_perfil_serializa_salario_como_float(self, db, usuario):
         perfil = Perfil.query.filter_by(usuario_id=usuario.id).first()
@@ -208,3 +212,15 @@ class TestSentry:
         assert kwargs["dsn"] == "https://chave@sentry.exemplo/1"
         # Dados financeiros e e-mails não podem ir para um serviço terceiro.
         assert kwargs["send_default_pii"] is False
+
+
+class TestAjusteSqlite:
+
+    def test_conexao_que_nao_e_sqlite_fica_intocada(self):
+        from unittest.mock import MagicMock
+
+        from app.extensions import _sqlite_como_postgres
+        conexao = MagicMock()
+        _sqlite_como_postgres(conexao, None)
+        conexao.execute.assert_not_called()
+        conexao.create_function.assert_not_called()

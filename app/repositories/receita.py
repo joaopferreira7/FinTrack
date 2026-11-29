@@ -32,10 +32,6 @@ class ReceitaRepository(BaseRepository[Receita]):
             page=page, per_page=per_page, error_out=False
         )
 
-    def todas_filtradas(self, usuario_id: int, mes=None, ano=None, q=None) -> list[Receita]:
-        """Sem paginação — para exportação."""
-        return self._query_filtrada(usuario_id, mes, ano, q).all()
-
     def total_no_periodo(self, usuario_id: int, mes: int, ano: int) -> float:
         inicio, fim = intervalo_mes(mes, ano)
         total = (
