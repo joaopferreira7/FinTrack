@@ -37,6 +37,7 @@ htmlcov/
 # IDE
 .vscode/
 .idea/
+.vs/
 *.swp
 *.swo
 
@@ -45,7 +46,9 @@ htmlcov/
 Thumbs.db
 
 # Docker
-*.dockerignore
+# (o .dockerignore PRECISA ser versionado — é ele que mantém .env, banco
+#  local e .git fora da imagem. A regra antiga "*.dockerignore" casava com
+#  o próprio arquivo e o deixava de fora do repositório.)
 
 # Logs
 *.log
