@@ -128,6 +128,11 @@ class Config:
         or "noreply@fintrack.app"
     )
 
+    # Monitoramento de erros (opcional). Vazio = desligado.
+    SENTRY_DSN: str                  = _env("SENTRY_DSN")
+    SENTRY_ENVIRONMENT: str          = _env("SENTRY_ENVIRONMENT", "production")
+    SENTRY_TRACES_SAMPLE_RATE: float = float(_env("SENTRY_TRACES_SAMPLE_RATE", "0"))
+
     # URL base do frontend (usada nos links de email)
     FRONTEND_URL: str = _env("FRONTEND_URL", "http://localhost:5000")
 

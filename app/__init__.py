@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import logging
 
+import sentry_sdk
 from flask import Flask, jsonify, request
 from marshmallow import ValidationError as SchemaValidationError
 from werkzeug.exceptions import HTTPException
@@ -35,6 +36,7 @@ def create_app(config_override: dict | None = None) -> Flask:
         app.config.update(config_override)
 
     _configure_logging(app)
+    _configure_sentry(app)
     _configure_proxy(app)
 
     db.init_app(app)
@@ -241,6 +243,25 @@ def _configure_proxy(app: Flask) -> None:
     saltos = app.config.get("TRUSTED_PROXY_COUNT", 0)
     if saltos > 0:
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=saltos, x_proto=saltos, x_host=saltos)
+
+
+def _configure_sentry(app: Flask) -> None:
+    """
+    Envia exceções não tratadas ao Sentry, se SENTRY_DSN estiver definido.
+
+    send_default_pii=False: corpo de requisição, cookies e IP do usuário
+    não saem do servidor — são dados financeiros e e-mails, e o Sentry é
+    um serviço de terceiros. O traceback basta para depurar.
+    """
+    dsn = app.config.get("SENTRY_DSN")
+    if not dsn:
+        return
+    sentry_sdk.init(
+        dsn=dsn,
+        environment=app.config.get("SENTRY_ENVIRONMENT", "production"),
+        traces_sample_rate=app.config.get("SENTRY_TRACES_SAMPLE_RATE", 0.0),
+        send_default_pii=False,
+    )
 
 
 def _configure_logging(app: Flask) -> None:

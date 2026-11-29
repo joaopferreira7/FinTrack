@@ -33,16 +33,9 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=10s --start-period=15s --retries=3 \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health/')"
 
-# Gunicorn em produção — NÃO o servidor de desenvolvimento Flask
+# Gunicorn em produção — NÃO o servidor de desenvolvimento Flask.
+# Workers, threads e timeout: gunicorn.conf.py (ajustáveis por env).
 # "flask db upgrade" roda antes de subir o servidor: o schema é criado/atualizado
 # exclusivamente via migrations, nunca via db.create_all().
 ENV FLASK_APP=run.py
-CMD ["sh", "-c", "flask db upgrade && exec gunicorn \
-     --workers 4 \
-     --bind 0.0.0.0:8000 \
-     --worker-class sync \
-     --timeout 120 \
-     --access-logfile - \
-     --error-logfile - \
-     --log-level info \
-     run:app"]
+CMD ["sh", "-c", "flask db upgrade && exec gunicorn -c gunicorn.conf.py run:app"]

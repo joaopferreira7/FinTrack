@@ -2,7 +2,7 @@
 Ponto de entrada da aplicação.
 
 Desenvolvimento : python run.py
-Produção        : gunicorn -w 4 -b 0.0.0.0:8000 "run:app"
+Produção        : gunicorn -c gunicorn.conf.py run:app
 """
 import os
 

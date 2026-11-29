@@ -48,10 +48,10 @@ Cada item abaixo tem um critério de pronto verificável. A ordem das fases é a
 
 ## Fase 4 — Deploy e operação
 
-- [ ] **4.1 HTTPS.** O próprio compose já avisa que o nginx só escuta na porta 80. Definir onde a aplicação vai rodar (VPS com certbot ou uma plataforma que já termine o TLS) e configurar a porta 443 com redirect. Só com HTTPS o `SESSION_COOKIE_SECURE` e o HSTS passam a fazer efeito.
-- [ ] **4.2 Backup do Postgres.** Fazer um `pg_dump` agendado do volume `postgres_data` e testar a restauração uma vez.
-- [ ] **4.3 Logs e erros.** Os logs hoje vão só para o stdout. Avaliar Sentry (o plano gratuito basta) ou pelo menos rotação de logs, e fazer o health check aparecer nos logs do nginx.
-- [ ] **4.4 Workers do Gunicorn.** O `--workers 4` está fixo e o `--timeout 120` existe por causa das chamadas à IA. Parametrizar por variável de ambiente e avaliar `gthread`, já que a chamada ao Groq bloqueia o worker por até 30s.
+- [x] **4.1 HTTPS.** O próprio compose já avisa que o nginx só escuta na porta 80. Definir onde a aplicação vai rodar (VPS com certbot ou uma plataforma que já termine o TLS) e configurar a porta 443 com redirect. Só com HTTPS o `SESSION_COOKIE_SECURE` e o HSTS passam a fazer efeito.
+- [x] **4.2 Backup do Postgres.** Fazer um `pg_dump` agendado do volume `postgres_data` e testar a restauração uma vez.
+- [x] **4.3 Logs e erros.** Os logs hoje vão só para o stdout. Avaliar Sentry (o plano gratuito basta) ou pelo menos rotação de logs, e fazer o health check aparecer nos logs do nginx.
+- [x] **4.4 Workers do Gunicorn.** O `--workers 4` está fixo e o `--timeout 120` existe por causa das chamadas à IA. Parametrizar por variável de ambiente e avaliar `gthread`, já que a chamada ao Groq bloqueia o worker por até 30s.
 
 ## Fase 5 — Documentação
 

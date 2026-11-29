@@ -25,5 +25,8 @@ redis==5.0.7
 requests==2.32.3
 python-dotenv==1.0.1
 
+# ── Monitoramento (opcional: só ativa com SENTRY_DSN) ─────
+sentry-sdk[flask]==3.0.1
+
 # ── Servidor de produção ───────────────────────────────────
 gunicorn==22.0.0

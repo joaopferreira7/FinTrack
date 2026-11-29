@@ -191,3 +191,20 @@ class TestIAComRenda:
 def test_usuario_fixture_tem_senha_bcrypt(usuario):
     """Sanidade da fixture usada por quase todos os testes."""
     assert bcrypt.checkpw(b"Senha123", usuario.senha_hash.encode())
+
+
+class TestSentry:
+    """Monitoramento de erros é opcional: só liga com SENTRY_DSN."""
+
+    def test_sem_dsn_nao_inicializa(self):
+        with patch("app.sentry_sdk.init") as init:
+            create_app({**_BASE, "SENTRY_DSN": ""})
+        init.assert_not_called()
+
+    def test_com_dsn_inicializa_sem_dados_pessoais(self):
+        with patch("app.sentry_sdk.init") as init:
+            create_app({**_BASE, "SENTRY_DSN": "https://chave@sentry.exemplo/1"})
+        kwargs = init.call_args.kwargs
+        assert kwargs["dsn"] == "https://chave@sentry.exemplo/1"
+        # Dados financeiros e e-mails não podem ir para um serviço terceiro.
+        assert kwargs["send_default_pii"] is False

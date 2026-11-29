@@ -39,6 +39,9 @@ def app():
         # vaze para os testes e cause chamada de verdade à API do Groq.
         # Testes que exercitam o cliente HTTP injetam uma chave falsa + mock.
         "GROQ_API_KEY":            "",
+        # Idem para o Sentry: erro provocado de propósito em teste não pode
+        # ir parar no painel de produção de ninguém.
+        "SENTRY_DSN":              "",
     })
     return app
 

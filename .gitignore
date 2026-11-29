@@ -54,3 +54,6 @@ Thumbs.db
 *.log
 logs/
 node_modules/
+
+# Backups do PostgreSQL (docker-compose service "backup")
+backups/

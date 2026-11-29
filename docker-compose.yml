@@ -64,8 +64,35 @@ services:
       MAIL_USERNAME: ${MAIL_USERNAME:-}
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}
       MAIL_DEFAULT_SENDER: ${MAIL_DEFAULT_SENDER:-}
+      # Monitoramento de erros (opcional)
+      SENTRY_DSN:    ${SENTRY_DSN:-}
+      # Gunicorn (gunicorn.conf.py): 2 workers × 4 threads por padrão
+      GUNICORN_WORKERS: ${GUNICORN_WORKERS:-2}
+      GUNICORN_THREADS: ${GUNICORN_THREADS:-4}
     expose:
       - "8000"
+
+  # ── Backup diário do PostgreSQL ──────────────────────────
+  # pg_dump por dia em ./backups (fora do volume do banco, de propósito:
+  # apagar o volume não leva os backups junto). Copie essa pasta para fora
+  # do servidor — backup no mesmo disco não protege contra perda do disco.
+  # Restaurar: ./scripts/restore.sh backups/<arquivo>.dump
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: fintrack
+      PGPASSWORD: ${DB_PASSWORD}
+      PGDATABASE: fintrack
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-7}
+    volumes:
+      - ./backups:/backups
+      - ./scripts/backup.sh:/backup.sh:ro
+    entrypoint: ["sh", "/backup.sh"]
 
   # ── Nginx (proxy reverso) ─────────────────────────────────
   # HTTPS (443) ainda não está configurado aqui — exige domínio real +
