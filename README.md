@@ -2,8 +2,7 @@
 
 > Controle financeiro pessoal com análise por IA — construído com Flask, SQLAlchemy e JWT.
 
-[![CI](https://github.com/seu-usuario/fintrack/actions/workflows/ci.yml/badge.svg)](https://github.com/seu-usuario/fintrack/actions)
-[![Coverage](https://codecov.io/gh/seu-usuario/fintrack/branch/main/graph/badge.svg)](https://codecov.io/gh/seu-usuario/fintrack)
+[![CI](https://github.com/joaopferreira7/FinTrack/actions/workflows/ci.yml/badge.svg)](https://github.com/joaopferreira7/FinTrack/actions)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
@@ -41,13 +40,19 @@ fintrack/
 │   ├── repositories/        # Abstração de acesso ao banco (Repository Pattern)
 │   ├── services/            # Lógica de negócio isolada (Service Layer)
 │   ├── api/v1/              # Rotas HTTP finas — deserializar → service → serializar
-│   └── prompts/             # Prompts de IA em arquivos .txt separados do código
+│   ├── utils.py              # Utilitários pequenos e compartilhados
+│   ├── prompts/             # Prompts de IA em arquivos .txt separados do código
+│   └── static/js/vendor/    # Chart.js servido local — nenhum script de CDN
+├── migrations/               # Flask-Migrate / Alembic — schema versionado
+├── nginx/nginx.conf          # Proxy reverso usado no docker-compose.yml
 ├── tests/
 │   ├── conftest.py          # Fixtures compartilhadas
 │   ├── unit/                # Testes de serviços sem HTTP
 │   └── integration/         # Testes de endpoints completos
+├── .github/workflows/ci.yml # Lint + testes em todo push/PR
 ├── config.py                # Dev / Testing / Production configs
 ├── run.py                   # Entry point
+├── pyproject.toml           # Configuração do ruff (lint)
 ├── Dockerfile               # Multi-stage build com Gunicorn
 ├── docker-compose.yml       # Produção: PostgreSQL + Redis + Nginx
 └── docker-compose.dev.yml   # Desenvolvimento: SQLite + hot-reload
@@ -75,8 +80,8 @@ fintrack/
 ### 1. Clone e configure
 
 ```bash
-git clone https://github.com/seu-usuario/fintrack.git
-cd fintrack
+git clone https://github.com/joaopferreira7/FinTrack.git
+cd FinTrack
 
 # Copie e preencha as variáveis de ambiente
 cp .env.example .env
@@ -94,7 +99,21 @@ source .venv/bin/activate   # Linux/Mac
 pip install -r requirements.txt
 ```
 
-### 3. Inicie o servidor
+### 3. Aplique as migrations
+
+O schema do banco é criado exclusivamente via Flask-Migrate — não existe
+`create_all()` automático.
+
+```bash
+flask db upgrade
+```
+
+> Já tinha o banco de uma versão anterior? Rode `flask db upgrade` de novo: a
+> migration `e02acec04f16` acrescenta `usuarios.token_version`. Os tokens em
+> circulação não têm o claim correspondente e serão recusados — todo mundo
+> logado precisa entrar uma vez a mais, e só.
+
+### 4. Inicie o servidor
 
 ```bash
 python run.py
@@ -131,7 +150,23 @@ pytest tests/unit/ -v
 pytest tests/integration/ -v
 ```
 
-**Cobertura atual:** ~75% das linhas críticas
+**Cobertura atual:** 98% (283 testes passando).
+
+As chamadas à API do Groq são sempre mockadas — a suíte nunca faz requisição
+de rede nem envia e-mail de verdade, e `GROQ_API_KEY` é forçada a vazio na
+config de teste para que a chave do `.env` local não vaze para os testes.
+
+---
+
+## 🧹 Qualidade de código
+
+```bash
+pip install ruff
+ruff check .          # lint
+```
+
+Configuração em `pyproject.toml`. O CI (`.github/workflows/ci.yml`) roda `ruff check`
+e a suíte de testes em todo push/PR.
 
 ---
 
@@ -147,6 +182,14 @@ Base URL: `http://localhost:5000/api/v1`
 | `POST` | `/auth/login` | Login |
 | `POST` | `/auth/refresh` | Renovar token |
 | `GET`  | `/auth/me` | Dados do usuário |
+| `POST` | `/auth/esqueci-senha` | Solicitar link de recuperação |
+| `POST` | `/auth/redefinir-senha` | Redefinir senha com o token do e-mail |
+
+### Operação
+
+| Método | Endpoint | Descrição |
+|--------|----------|-----------|
+| `GET`  | `/health/` | Estado da app e do banco — pública e isenta de rate limit |
 
 Todas as rotas abaixo exigem header: `Authorization: Bearer <token>`
 
@@ -180,8 +223,25 @@ curl -X POST http://localhost:5000/api/v1/gastos/ \
 
 - Senhas armazenadas com `bcrypt` (salt individual por senha)
 - JWT com access token (30 min) + refresh token (30 dias)
-- Rate limiting nos endpoints sensíveis (IA: 5-20 req/min por IP)
-- Headers de segurança em todas as respostas (`X-Frame-Options`, `CSP`, etc.)
+- **Revogação de sessão** — cada token carrega a "geração" das credenciais do
+  usuário (`usuarios.token_version`), conferida no banco a cada requisição.
+  Desativar a conta ou redefinir a senha derruba **na hora** todos os tokens
+  já emitidos, inclusive o refresh de 30 dias
+- **Login em tempo constante** — o `bcrypt` roda mesmo para e-mail
+  inexistente, contra um hash descartável. Sem isso, a diferença de tempo de
+  resposta revelava quais contas existem, apesar da mensagem genérica
+- Recuperação de senha: token de 256 bits, gravado só como SHA-256, uso
+  único, validade de 1h, e resposta idêntica exista o e-mail ou não
+- Rate limiting nos endpoints sensíveis (IA: 5-20 req/min por IP; login: 10/min; reset de senha: 3/h)
+- Atrás de proxy, defina `TRUSTED_PROXY_COUNT` — sem isso o rate limiting
+  conta o IP do nginx e vira um limite único para todos os usuários
+- `MAX_CONTENT_LENGTH` de 1 MB — corpo maior vira 413 antes de ser lido na
+  memória, mesmo sem o nginx na frente
+- CSP com `script-src 'self'` (sem CDN e sem inline): o Chart.js é servido
+  pelo próprio app, em `static/js/vendor/`, e o frontend não tem nenhum
+  `onclick` nem `<script>` embutido. HSTS só sobre HTTPS
+- Nenhum `innerHTML` no frontend — listas são montadas por nó, com
+  `textContent`, então dado do usuário nunca vira markup
 - Isolamento multi-tenant — queries sempre filtradas por `usuario_id`
 - `debug=False` em produção — controlado via `FLASK_ENV`
 - Sem secrets hardcoded — app não sobe sem variáveis obrigatórias em produção
@@ -201,7 +261,7 @@ curl -X POST http://localhost:5000/api/v1/gastos/ \
 | Cache / Rate Limit | Redis + Flask-Limiter |
 | IA | Groq API (LLaMA 3.3 70B) |
 | Servidor | Gunicorn |
-| Frontend | Vanilla JS (SPA) + Chart.js |
+| Frontend | Vanilla JS (SPA) + Chart.js (servido local) |
 | CI/CD | GitHub Actions |
 | Container | Docker + Docker Compose |
 

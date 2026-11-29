@@ -1,0 +1,74 @@
+# PLAN.md — FinTrack até o "100%"
+
+Levantamento feito em 29/11/2026 sobre o estado atual (refactor de agosto, ainda sem commit).
+
+**Ponto de partida:** 283 testes passando, cobertura de 98%, `ruff` limpo, models e migrations em sincronia (`flask db check` não detecta diferenças).
+
+**Definição de "100%":**
+1. Sobe em produção com `docker-compose up` sem ajuste manual.
+2. Todo fluxo de usuário funciona nesse ambiente, inclusive a recuperação de senha.
+3. O CI testa contra o mesmo banco usado em produção.
+4. A documentação corresponde ao código.
+5. Não há bug de produto conhecido.
+
+Cada item abaixo tem um critério de pronto verificável. A ordem das fases é a ordem sugerida.
+
+---
+
+## Fase 0 — Checkpoint (antes de tudo)
+
+- [ ] **0.1 Commitar o refactor de agosto.** São cerca de 36 arquivos modificados e 70 novos, sem commit desde 03/06. Criar uma branch e fazer commits por área: backend (camadas e deps), segurança (sessão/reset), frontend (core/features/partials/CSS), infra (Docker/nginx/CI/migrations) e testes. Inclui o `CLAUDE.md` e este `PLAN.md`.
+  *Pronto quando:* `git status` estiver limpo e a CI estiver verde no push.
+
+## Fase 1 — Bloqueadores de produção
+
+- [ ] **1.1 Driver do PostgreSQL ausente.** O `docker-compose.yml` usa `DATABASE_URL=postgresql://...`, mas o `psycopg2-binary` está comentado no `requirements.txt`. Em produção, a app quebra na inicialização com `ModuleNotFoundError: psycopg2`. Correção: habilitar o driver, de preferência `psycopg[binary]` 3 com URL `postgresql+psycopg://`.
+  *Pronto quando:* `docker-compose up -d` subir, `/api/v1/health/` responder 200 e o `flask db upgrade` rodar contra o Postgres.
+- [ ] **1.2 E-mail de reset não funciona em produção.** As variáveis `MAIL_*` e `FRONTEND_URL` não estão no `docker-compose.yml` nem no `.env.example`. Sem elas, o link de reset só vai para o log e aponta para `http://localhost:5000`. Correção: repassar as variáveis no compose, documentá-las no `.env.example` e registrar um aviso no log ao subir em produção sem `MAIL_USERNAME`.
+  *Pronto quando:* um reset em produção enviar um e-mail com link para o domínio real.
+- [ ] **1.3 Separar dependências de dev.** `pytest`, `pytest-flask`, `pytest-cov`, `factory-boy` e `faker` vão hoje para a imagem de produção. `factory-boy` e `faker` não são usados em nenhum teste. Correção: criar `requirements-dev.txt` com os pacotes de teste e o `ruff`, remover os que não são usados e ajustar a CI e o README.
+  *Pronto quando:* a imagem final não tiver `pytest` instalado e a CI continuar verde.
+
+## Fase 2 — Bugs de produto
+
+- [ ] **2.1 Alertas duplicados.** `GastoService._verificar_limite` cria um alerta novo a cada gasto lançado enquanto a categoria estiver acima de 80%. Dez lançamentos no mês geram dez alertas iguais. Correção: emitir no máximo um alerta por (categoria, mês, nível), ou seja, um `aviso` ao cruzar 80% e um `critico` ao cruzar 100%. Isso pode exigir colunas `categoria_id`/`periodo` em `Alerta` e uma migration.
+  *Pronto quando:* existir um teste que lança 5 gastos acima de 80% e espera exatamente 1 alerta.
+- [ ] **2.2 Editar ou excluir um gasto não reavalia os alertas.** `atualizar` não chama `_verificar_limite`. Aumentar o valor de um gasto pode estourar o limite sem gerar alerta. Decidir a regra e cobrir com teste.
+- [ ] **2.3 Fluxos no navegador.** Passar manualmente por registro, onboarding com IA, lançamento, edição e exclusão de gasto, alertas, troca de mês, chat, reset de senha e expiração do token com refresh. Anotar o que quebrar e virar item aqui. Não existe teste automatizado do frontend.
+
+## Fase 3 — CI e qualidade
+
+- [ ] **3.1 CI contra PostgreSQL.** Hoje os testes só rodam em SQLite, e diferenças como `Decimal`, `extract(month)`, case de `LIKE` e constraints só apareceriam em produção. Correção: adicionar um job com `services: postgres:16` e `DATABASE_URL` apontando para ele. Pode ser preciso deixar o `conftest` aceitar a URL por variável de ambiente.
+- [ ] **3.2 Verificar migrations na CI.** Adicionar um passo `flask db upgrade && flask db check`, que falha se alguém alterar um model sem gerar a migration. Os testes usam `create_all()` e não pegam esse caso.
+- [ ] **3.3 Cobertura de 100%.** Faltam 24 linhas, principalmente em `models.py` (`__repr__`/`to_dict`), `health.py:23-24` (banco fora do ar), `repositories/gasto.py:66-71` (filtros da listagem) e `gasto_service.py:68-69,95`. Depois, adicionar `--cov-fail-under=100` na CI.
+- [ ] **3.4 Lint do frontend.** Não há checagem nenhuma do JS. Adicionar um ESLint mínimo, com a regra `no-restricted-properties` contra `innerHTML` para garantir pelo lint a regra de segurança do projeto.
+- [ ] **3.5 Smoke test do Docker na CI (opcional).** Fazer `docker compose build` e `up`, chamar `curl /api/v1/health/` e depois `down`. Isso teria pegado o item 1.1.
+
+## Fase 4 — Deploy e operação
+
+- [ ] **4.1 HTTPS.** O próprio compose já avisa que o nginx só escuta na porta 80. Definir onde a aplicação vai rodar (VPS com certbot ou uma plataforma que já termine o TLS) e configurar a porta 443 com redirect. Só com HTTPS o `SESSION_COOKIE_SECURE` e o HSTS passam a fazer efeito.
+- [ ] **4.2 Backup do Postgres.** Fazer um `pg_dump` agendado do volume `postgres_data` e testar a restauração uma vez.
+- [ ] **4.3 Logs e erros.** Os logs hoje vão só para o stdout. Avaliar Sentry (o plano gratuito basta) ou pelo menos rotação de logs, e fazer o health check aparecer nos logs do nginx.
+- [ ] **4.4 Workers do Gunicorn.** O `--workers 4` está fixo e o `--timeout 120` existe por causa das chamadas à IA. Parametrizar por variável de ambiente e avaliar `gthread`, já que a chamada ao Groq bloqueia o worker por até 30s.
+
+## Fase 5 — Documentação
+
+- [ ] **5.1 Tabela da API no README.** Hoje só aparecem auth, health e gastos. Faltam categorias (CRUD), dashboard (`/`, `/alertas`, `/alertas/<id>/lido`, `/alertas/limpar`), IA (`/analisar`, `/dica`, `/chat`, `/sugerir-limites`, `/aplicar-limites`) e perfil (GET e PUT). Incluir os códigos de erro (`codigo`) que o frontend trata.
+- [ ] **5.2 README de produção.** Documentar as variáveis obrigatórias, o `.env` de produção, o HTTPS e o backup, usando o que for decidido na Fase 4.
+- [ ] **5.3 Screenshots ou GIF** do app no README. É um projeto acadêmico de portfólio, então isso pesa.
+
+## Fase 6 — Escopo de produto (decidir o que entra)
+
+Funcionalidades que um controle financeiro costuma ter e que o FinTrack ainda não tem. Nenhuma é obrigatória para o "100%" técnico. Escolher quais entram:
+
+- [ ] Receitas e saldo do mês: hoje só existem gastos, e o salário fica parado no perfil.
+- [ ] Gastos recorrentes (aluguel, assinaturas).
+- [ ] Exportar gastos em CSV.
+- [ ] Excluir a conta e exportar os dados (LGPD). Para dados financeiros, isso é praticamente esperado.
+- [ ] Busca e filtro por texto na lista de gastos.
+- [ ] Comparação com o mês anterior no dashboard.
+
+## Riscos aceitos (não mexer sem motivo)
+
+- **Tokens no `localStorage`.** Um XSS conseguiria lê-los, mas a CSP `script-src 'self'` e a ausência de `innerHTML` reduzem bastante esse risco. Migrar para cookie httpOnly exigiria CSRF e mudaria toda a autenticação. Só vale a pena se o app for para usuários reais.
+- **`style-src 'unsafe-inline'`.** Continua necessário por causa de alguns `style=` nos templates. Remover depois que esses estilos forem para o CSS.
