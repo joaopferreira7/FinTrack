@@ -44,3 +44,10 @@ Thumbs.db
 docker-compose*.yml
 Dockerfile
 nginx
+
+# Ferramentas de lint do frontend — não fazem parte da app
+node_modules/
+package.json
+package-lock.json
+eslint.config.js
+requirements-dev.txt
