@@ -107,3 +107,80 @@
     </div>
   </div>
 </div>
+
+<div class="modal-overlay" id="modal-edit-receita" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-edit-receita">
+  <div class="modal">
+    <h2 class="modal-title" id="titulo-modal-edit-receita">Editar Receita</h2>
+    <div class="form-grid">
+      <input type="hidden" id="edit-r-id">
+
+      <div class="form-group">
+        <label for="edit-r-desc">Descrição</label>
+        <input type="text" id="edit-r-desc" maxlength="200">
+      </div>
+
+      <div class="u-grid-2">
+        <div class="form-group">
+          <label for="edit-r-valor">Valor</label>
+          <input type="number" id="edit-r-valor" step="0.01" min="0" inputmode="decimal">
+        </div>
+        <div class="form-group">
+          <label for="edit-r-data">Data</label>
+          <input type="date" id="edit-r-data">
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" data-action="salvar-edicao-receita">Salvar</button>
+        <button type="button" class="btn btn-ghost" data-action="fechar-modal" data-modal="modal-edit-receita">Cancelar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay modal-delete" id="modal-excluir-conta" role="alertdialog" aria-modal="true" aria-labelledby="titulo-excluir-conta">
+  <div class="modal">
+    <div class="delete-icon" aria-hidden="true">⚠️</div>
+    <h2 class="delete-title" id="titulo-excluir-conta">Excluir sua conta?</h2>
+    <p class="delete-subtitle">
+      Todos os seus gastos, receitas, categorias e alertas serão apagados para sempre.
+      Se quiser guardar uma cópia, exporte seus dados antes.
+    </p>
+    <div class="form-group">
+      <label for="excluir-conta-senha">Digite sua senha para confirmar</label>
+      <input type="password" id="excluir-conta-senha" autocomplete="current-password"
+             data-action-enter="confirmar-excluir-conta">
+    </div>
+    <div class="delete-actions">
+      <button type="button" class="btn btn-ghost" data-action="fechar-modal" data-modal="modal-excluir-conta">Cancelar</button>
+      <button type="button" class="btn btn-danger" id="btn-excluir-conta" data-action="confirmar-excluir-conta">Excluir para sempre</button>
+    </div>
+  </div>
+</div>
+
+{# No celular a barra inferior só tem espaço para quatro telas; o resto fica aqui. #}
+<div class="modal-overlay" id="modal-mais" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-mais">
+  <div class="modal">
+    <h2 class="modal-title" id="titulo-modal-mais">Mais opções</h2>
+    <nav class="menu-mais" aria-label="Outras telas">
+      <button class="nav-item" type="button" data-action="mostrar-pagina" data-page="receitas">
+        <span class="nav-icon" aria-hidden="true">💰</span><span>Receitas</span>
+      </button>
+      <button class="nav-item" type="button" data-action="mostrar-pagina" data-page="recorrencias">
+        <span class="nav-icon" aria-hidden="true">🔁</span><span>Recorrentes</span>
+      </button>
+      <button class="nav-item" type="button" data-action="mostrar-pagina" data-page="alertas">
+        <span class="nav-icon" aria-hidden="true">🔔</span><span>Alertas</span>
+      </button>
+      <button class="nav-item" type="button" data-action="mostrar-pagina" data-page="categorias">
+        <span class="nav-icon" aria-hidden="true">🏷️</span><span>Categorias</span>
+      </button>
+      <button class="nav-item" type="button" data-action="mostrar-pagina" data-page="conta">
+        <span class="nav-icon" aria-hidden="true">👤</span><span>Minha Conta</span>
+      </button>
+      <button class="nav-item nav-item--exit" type="button" data-action="logout">
+        <span class="nav-icon" aria-hidden="true">🚪</span><span>Sair</span>
+      </button>
+    </nav>
+  </div>
+</div>

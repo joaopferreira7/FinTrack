@@ -55,7 +55,7 @@ Cada item abaixo tem um critério de pronto verificável. A ordem das fases é a
 
 ## Fase 5 — Documentação
 
-- [ ] **5.1 Tabela da API no README.** Hoje só aparecem auth, health e gastos. Faltam categorias (CRUD), dashboard (`/`, `/alertas`, `/alertas/<id>/lido`, `/alertas/limpar`), IA (`/analisar`, `/dica`, `/chat`, `/sugerir-limites`, `/aplicar-limites`) e perfil (GET e PUT). Incluir os códigos de erro (`codigo`) que o frontend trata.
+- [x] **5.1 Tabela da API no README.** Hoje só aparecem auth, health e gastos. Faltam categorias (CRUD), dashboard (`/`, `/alertas`, `/alertas/<id>/lido`, `/alertas/limpar`), IA (`/analisar`, `/dica`, `/chat`, `/sugerir-limites`, `/aplicar-limites`) e perfil (GET e PUT). Incluir os códigos de erro (`codigo`) que o frontend trata.
 - [ ] **5.2 README de produção.** Documentar as variáveis obrigatórias, o `.env` de produção, o HTTPS e o backup, usando o que for decidido na Fase 4.
 - [ ] **5.3 Screenshots ou GIF** do app no README. É um projeto acadêmico de portfólio, então isso pesa.
 
@@ -63,12 +63,14 @@ Cada item abaixo tem um critério de pronto verificável. A ordem das fases é a
 
 Decisão de 29/11/2026: o "100%" inclui todas as funcionalidades abaixo. Cada uma tem backend com testes, tela no frontend e entrada no README.
 
-- [ ] **6.1 Lista de gastos completa.** Hoje só a página 1 (50 itens) é carregada, e o resto do mês fica invisível. Adicionar um botão "Carregar mais" e busca por texto na descrição (`?q=`, sem diferenciar maiúsculas e minúsculas).
-- [ ] **6.2 Receitas e saldo.** Novo model `Receita` com CRUD em `/api/v1/receitas`. O dashboard passa a mostrar receitas do mês e saldo (receitas − gastos), e a análise da IA leva o saldo em conta.
-- [ ] **6.3 Comparação com o mês anterior.** O dashboard devolve os totais do mês anterior e a variação percentual, e os cartões mostram "▲/▼ x% vs mês anterior".
-- [ ] **6.4 Lançamentos recorrentes.** Novo model `Recorrencia` (gasto ou receita, dia do mês, ativo). Os lançamentos do mês são criados sob demanda ao abrir o app, sem depender de um agendador, e cada um é gerado uma única vez. O dia 31 vira o último dia do mês quando necessário. Gastos e receitas gerados guardam `recorrencia_id`.
-- [ ] **6.5 Exportar CSV.** `GET /gastos/exportar` e `GET /receitas/exportar` no formato do Excel brasileiro (`;`, vírgula decimal, BOM UTF-8). Células que começam com `= + - @` são neutralizadas contra CSV injection.
-- [ ] **6.6 Página "Minha conta".** Editar o nome, trocar a senha (exige a senha atual, derruba as outras sessões e devolve tokens novos), exportar todos os dados em JSON (portabilidade, LGPD art. 18) e excluir a conta com confirmação de senha (apaga tudo em cascata).
+- [x] **6.1 Lista de gastos completa.** Hoje só a página 1 (50 itens) é carregada, e o resto do mês fica invisível. Adicionar um botão "Carregar mais" e busca por texto na descrição (`?q=`, sem diferenciar maiúsculas e minúsculas).
+- [x] **6.2 Receitas e saldo.** Novo model `Receita` com CRUD em `/api/v1/receitas`. O dashboard passa a mostrar receitas do mês e saldo (receitas − gastos), e a análise da IA leva o saldo em conta.
+- [x] **6.3 Comparação com o mês anterior.** O dashboard devolve os totais do mês anterior e a variação percentual, e os cartões mostram "▲/▼ x% vs mês anterior".
+- [x] **6.4 Lançamentos recorrentes.** Novo model `Recorrencia` (gasto ou receita, dia do mês, ativo). Os lançamentos do mês são criados sob demanda ao abrir o app, sem depender de um agendador, e cada um é gerado uma única vez. O dia 31 vira o último dia do mês quando necessário. Gastos e receitas gerados guardam `recorrencia_id`.
+- [x] **6.5 Exportar CSV.** `GET /gastos/exportar` e `GET /receitas/exportar` no formato do Excel brasileiro (`;`, vírgula decimal, BOM UTF-8). Células que começam com `= + - @` são neutralizadas contra CSV injection.
+- [x] **6.6 Página "Minha conta".** Editar o nome, trocar a senha (exige a senha atual, derruba as outras sessões e devolve tokens novos), exportar todos os dados em JSON (portabilidade, LGPD art. 18) e excluir a conta com confirmação de senha (apaga tudo em cascata).
+
+Verificado em 29/11/2026 num Chromium headless (desktop 1440px e celular 390px): busca, "Carregar mais" (63 itens), exportação CSV, receitas (criar/editar), saldo e variação no dashboard, recorrências (criar receita no dia 31, pausar), conta (nome, senha errada sem deslogar, exclusão com senha) e menu "Mais" no celular.
 
 ## Riscos aceitos (não mexer sem motivo)
 

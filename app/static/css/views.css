@@ -293,3 +293,84 @@
   .chat-msgs { height: 60vh; }
   .chat-msg  { max-width: 92%; }
 }
+
+/* ═══ LISTAS: BUSCA, PAGINAÇÃO, RECEITAS E RECORRENTES ═══ */
+.topbar-acoes { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
+
+.busca { margin-bottom: var(--sp-4); }
+.busca input {
+  width: 100%;
+  max-width: 420px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: var(--fs-base);
+  padding: 10px var(--sp-4);
+  outline: none;
+  transition: border-color var(--t-fast);
+}
+.busca input:focus { border-color: var(--green); }
+
+.lista-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+}
+.lista-rodape:empty { display: none; }
+.lista-contagem { font-size: var(--fs-sm); color: var(--muted); font-family: var(--mono); }
+
+.tag-recorrente { margin-left: var(--sp-2); font-size: var(--fs-sm); cursor: help; }
+.gasto-valor.receita-valor { color: var(--green); }
+.item-pausado { opacity: .5; }
+
+/* Formulário em uma linha só (receitas): a página é sobre a lista. */
+.form-card--linha { max-width: none; padding: var(--sp-5) var(--sp-6); margin-bottom: var(--sp-6); }
+.form-linha {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr auto;
+  gap: var(--sp-3);
+  align-items: end;
+}
+.page > .form-card:not(.form-card--linha) { margin-bottom: var(--sp-6); }
+
+/* ═══ DASHBOARD: VARIAÇÃO VS MÊS ANTERIOR ═══ */
+.variacao { font-family: var(--mono); }
+.variacao--boa  { color: var(--green); }
+.variacao--ruim { color: var(--red); }
+
+/* ═══ MINHA CONTA ═══ */
+.conta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-5);
+  align-items: start;
+  max-width: 1100px;
+}
+.conta-grid .form-card { max-width: none; }
+.conta-grid input[readonly] { opacity: .6; cursor: not-allowed; }
+.zona-perigo { border-color: color-mix(in srgb, var(--red) 45%, var(--border)); }
+.zona-perigo .chart-title,
+.zona-perigo strong { color: var(--red); }
+#modal-excluir-conta .form-group { text-align: left; margin-bottom: var(--sp-5); }
+
+/* ═══ MENU "MAIS" (celular) ═══ */
+.menu-mais { display: flex; flex-direction: column; gap: var(--sp-1); }
+.menu-mais .nav-item { width: 100%; }
+
+@media (max-width: 620px) {
+  .form-linha { grid-template-columns: 1fr 1fr; }
+  .form-linha__desc, .form-linha .btn { grid-column: 1 / -1; }
+  .conta-grid { grid-template-columns: 1fr; }
+  .busca input { max-width: none; }
+}
+
+/* O trilho de ícones do tablet (layout.css) esconde o texto de todo
+   .nav-item; no menu "Mais" o texto é o que importa. */
+@media (max-width: 980px) {
+  .menu-mais .nav-item { justify-content: flex-start; padding: 11px var(--sp-4); }
+  .menu-mais .nav-item span:not(.nav-icon) { display: inline; }
+}

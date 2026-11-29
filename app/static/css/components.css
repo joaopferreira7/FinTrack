@@ -259,6 +259,17 @@
 
 @media (max-width: 620px) {
   #toast { bottom: calc(var(--bottombar-h) + var(--sp-3)); right: var(--sp-3); left: var(--sp-3); }
+
+  /* Dois cartões por linha: o valor em 28px quebrava no meio ("R$ 3.500 / ,00"). */
+  .card { padding: var(--sp-4); }
+  .card-value { font-size: var(--fs-lg); letter-spacing: -.5px; overflow-wrap: break-word; }
+
+  /* Item em duas linhas: descrição inteira em cima, valor e ações embaixo.
+     Numa linha só a descrição ficava espremida até quebrar sílaba a sílaba. */
+  .gasto-item { flex-wrap: wrap; row-gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); }
+  .gasto-info { flex: 1 1 calc(100% - 56px); }
+  .gasto-valor { margin-left: 52px; font-size: var(--fs-md); }
+  .gasto-actions { margin-left: auto; opacity: 1; }
 }
 
 /* ── MODAIS ── */

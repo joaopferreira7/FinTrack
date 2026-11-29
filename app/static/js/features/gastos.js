@@ -1,48 +1,62 @@
 /** Gastos: listagem, criação, edição e exclusão. */
 
-import { API, apiFetch, apiJson, mensagemErro } from "../core/api.js";
-import { $, comBotaoOcupado, el, emptyState, render, skeleton } from "../core/dom.js";
+import { API, apiFetch, mensagemErro } from "../core/api.js";
+import { $, comBotaoOcupado, el } from "../core/dom.js";
+import { baixarArquivo } from "../core/download.js";
 import { fmtDate, fmtMoeda, hojeISO } from "../core/format.js";
+import { criarListaPaginada } from "../core/lista.js";
 import { queryPeriodo } from "../core/periodo.js";
 import { abrirModal, falhaAoCarregar, fecharModal, toast } from "../core/ui.js";
-
-const POR_PAGINA = 50;
 
 /* Recarregar o dashboard e os alertas depois de mexer num gasto é
    responsabilidade de quem monta o app, não deste módulo — daí o hook. */
 let _aposMudanca = () => {};
 export function aoMudarGastos(fn) { _aposMudanca = fn; }
 
-export async function carregarGastos() {
-  const lista = $("gastos-list");
-  render(lista, skeleton(5));
+/** Filtros da tela (mês, categoria e busca), sem a paginação. */
+function filtros(q) {
+  const params = new URLSearchParams(queryPeriodo());
+  const categoria = $("filtro-cat")?.value;
+  if (categoria) params.set("categoria_id", categoria);
+  if (q) params.set("q", q);
+  return params;
+}
 
-  const filtroCat = $("filtro-cat")?.value;
-  let url = `${API}/gastos/?${queryPeriodo()}&page=1&per_page=${POR_PAGINA}`;
-  if (filtroCat) url += `&categoria_id=${filtroCat}`;
+const lista = criarListaPaginada({
+  lista:  "gastos-list",
+  rodape: "gastos-rodape",
+  busca:  "busca-gastos",
+  oQue:   "seus gastos",
+  vazio:  "Nenhum gasto registrado neste período",
+  linha:  linhaGasto,
+  url: (pagina, porPagina, q) => {
+    const params = filtros(q);
+    params.set("page", pagina);
+    params.set("per_page", porPagina);
+    return `${API}/gastos/?${params}`;
+  },
+});
 
-  let gastos;
-  try {
-    gastos = (await apiJson(url)).data || [];
-  } catch (e) {
-    falhaAoCarregar(e, "seus gastos");
-    render(lista, emptyState("⚠️", "Não foi possível carregar os gastos"));
-    return;
-  }
+export const carregarGastos = () => lista.recarregar();
+export const ligarBuscaGastos = () => lista.ligarBusca();
 
-  if (!gastos.length) {
-    render(lista, emptyState("📭", "Nenhum gasto registrado neste período"));
-    return;
-  }
-
-  render(lista, gastos.map(linhaGasto));
+export async function exportarGastos(btn) {
+  await comBotaoOcupado(btn, "⏳", async () => {
+    try {
+      await baixarArquivo(`${API}/gastos/exportar?${filtros(lista.termo())}`, "gastos.csv");
+    } catch (e) {
+      falhaAoCarregar(e, "a exportação");
+    }
+  });
 }
 
 function linhaGasto(gasto) {
   return el("div", { class: "gasto-item" },
     el("span", { class: "gasto-icone", text: gasto.categoria?.icone || "📦" }),
     el("div", { class: "gasto-info" },
-      el("div", { class: "gasto-desc", text: gasto.descricao }),
+      el("div", { class: "gasto-desc", text: gasto.descricao },
+        gasto.recorrencia_id ? el("span", { class: "tag-recorrente", title: "Lançamento recorrente", text: "🔁" }) : null,
+      ),
       el("div", { class: "gasto-meta", text: `${gasto.categoria?.nome || "—"} · ${fmtDate(gasto.data)}` }),
     ),
     el("div", { class: "gasto-valor", text: `− ${fmtMoeda(gasto.valor)}` }),

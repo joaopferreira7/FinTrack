@@ -1,5 +1,5 @@
 {# Barra de abas do celular: as quatro telas mais usadas, ao alcance do
-   polegar. Só aparece abaixo de 620px (ver layout.css). #}
+   polegar, e "Mais" para o resto (modal-mais em _modais.html). Só aparece abaixo de 620px (ver layout.css). #}
 <nav class="bottombar" aria-label="Navegação rápida">
   <button class="nav-item active" type="button" data-action="mostrar-pagina" data-page="dashboard">
     <span class="nav-icon" aria-hidden="true">📊</span><span>Início</span>
@@ -13,7 +13,8 @@
   <button class="nav-item" type="button" data-action="mostrar-pagina" data-page="ia">
     <span class="nav-icon" aria-hidden="true">🤖</span><span>IA</span>
   </button>
-  <button class="nav-item" type="button" data-action="mostrar-pagina" data-page="alertas">
-    <span class="nav-icon" aria-hidden="true">🔔</span><span>Alertas</span>
+  <button class="nav-item" type="button" data-action="abrir-mais" aria-haspopup="dialog">
+    <span class="nav-icon" aria-hidden="true">☰</span><span>Mais</span>
+    <span class="alert-badge u-hidden" id="badge-alertas-mais">0</span>
   </button>
 </nav>

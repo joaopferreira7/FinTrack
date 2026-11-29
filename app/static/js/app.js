@@ -14,7 +14,9 @@ import { iniciarRoteadorDeAcoes, registrarAcoes } from "./core/actions.js";
 import { $ } from "./core/dom.js";
 import { aoMudarPeriodo, iniciarSeletorDePeriodo } from "./core/periodo.js";
 import {
+  abrirModal,
   falhaAoCarregar,
+  fecharModal,
   iniciarComportamentoDeModais,
   mostrarPagina,
   mostrarTelaApp,
@@ -26,11 +28,14 @@ import {
 import * as alertas    from "./features/alertas.js";
 import * as auth       from "./features/auth.js";
 import * as categorias from "./features/categorias.js";
+import * as conta      from "./features/conta.js";
 import * as dashboard  from "./features/dashboard.js";
 import * as exclusao   from "./features/exclusao.js";
 import * as gastos     from "./features/gastos.js";
 import * as ia         from "./features/ia.js";
 import * as onboarding from "./features/onboarding.js";
+import * as receitas   from "./features/receitas.js";
+import * as recorrencias from "./features/recorrencias.js";
 
 /* ── Ações declaradas no HTML via data-action ──────────── */
 
@@ -46,12 +51,31 @@ registrarAcoes({
   "enviar-reset":       ()    => auth.enviarLinkReset($("btn-enviar-reset")),
 
   // Navegação
-  "mostrar-pagina":     (btn) => mostrarPagina(btn.dataset.page),
+  "mostrar-pagina":     (btn) => { fecharModal("modal-mais"); mostrarPagina(btn.dataset.page); },
+  "abrir-mais":         ()    => abrirModal("modal-mais"),
 
   // Gastos
   "salvar-gasto":       (btn) => gastos.registrarGasto(btn),
   "abrir-edicao":       (btn) => gastos.abrirEdicao(btn),
   "salvar-edicao":      (btn) => gastos.salvarEdicao(btn),
+  "exportar-gastos":    (btn) => gastos.exportarGastos(btn),
+
+  // Receitas
+  "salvar-receita":         ()    => receitas.registrarReceita($("btn-salvar-receita")),
+  "abrir-edicao-receita":   (btn) => receitas.abrirEdicao(btn),
+  "salvar-edicao-receita":  (btn) => receitas.salvarEdicao(btn),
+  "exportar-receitas":      (btn) => receitas.exportarReceitas(btn),
+
+  // Recorrências
+  "salvar-recorrencia":     (btn) => recorrencias.criarRecorrencia(btn),
+  "alternar-recorrencia":   (btn) => recorrencias.alternarRecorrencia(btn),
+
+  // Minha conta
+  "salvar-nome":             ()    => conta.salvarNome($("btn-salvar-nome")),
+  "trocar-senha":            ()    => conta.trocarSenha($("btn-trocar-senha")),
+  "exportar-dados":          (btn) => conta.exportarDados(btn),
+  "abrir-excluir-conta":     ()    => conta.abrirExclusaoConta(),
+  "confirmar-excluir-conta": ()    => conta.confirmarExclusaoConta($("btn-excluir-conta")),
 
   // Exclusão (gastos e categorias)
   "abrir-exclusao":     (btn) => exclusao.abrirConfirmacao(btn),
@@ -88,15 +112,20 @@ registrarAcoes({
 /* ── Ligações entre módulos ────────────────────────────── */
 
 // Um gasto alterado muda os totais e pode gerar alerta.
-gastos.aoMudarGastos(() => Promise.all([
+const recarregarResumo = () => Promise.all([
   dashboard.carregarDashboard(),
   alertas.carregarAlertas(),
-]));
+]);
+gastos.aoMudarGastos(recarregarResumo);
+receitas.aoMudarReceitas(() => dashboard.carregarDashboard());
+// Uma recorrência nova pode lançar o mês corrente na hora.
+recorrencias.aoMudarRecorrencias(recarregarResumo);
 
 // Trocar o mês recarrega o que depende dele.
 aoMudarPeriodo(() => {
   dashboard.carregarDashboard();
   gastos.carregarGastos();
+  receitas.carregarReceitas();
 });
 
 onboarding.aoConcluirOnboarding(() => dashboard.carregarDashboard());
@@ -111,12 +140,16 @@ registrarPagina("dashboard",  dashboard.carregarDashboard);
 registrarPagina("gastos",     gastos.carregarGastos);
 registrarPagina("alertas",    alertas.carregarAlertas);
 registrarPagina("categorias", categorias.carregarListaCategorias);
+registrarPagina("receitas",   receitas.carregarReceitas);
+registrarPagina("recorrencias", recorrencias.carregarRecorrencias);
+registrarPagina("conta",      conta.carregarConta);
 
 /* ── Inicialização ─────────────────────────────────────── */
 
 async function iniciarAplicacao() {
   iniciarSeletorDePeriodo();
   gastos.prepararFormulario();
+  receitas.prepararFormulario();
 
   // Categorias primeiro: os selects de gasto dependem delas. Se falhar, as
   // demais telas ainda carregam — cada uma avisa da própria falha.
@@ -142,6 +175,9 @@ document.addEventListener("DOMContentLoaded", () => {
   // Fora de iniciarAplicacao: sair e entrar de novo sem recarregar a página
   // chamaria a função outra vez, e o filtro passaria a listar duas vezes.
   $("filtro-cat")?.addEventListener("change", () => gastos.carregarGastos());
+  $("rec-tipo")?.addEventListener("change", () => recorrencias.aoTrocarTipo());
+  gastos.ligarBuscaGastos();
+  receitas.ligarBuscaReceitas();
 
   if (Auth.isLoggedIn()) {
     mostrarTelaApp();

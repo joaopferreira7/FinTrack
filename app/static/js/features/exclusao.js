@@ -11,6 +11,8 @@ import { $ } from "../core/dom.js";
 import { abrirModal, fecharModal } from "../core/ui.js";
 import { excluirGasto } from "./gastos.js";
 import { excluirCategoria } from "./categorias.js";
+import { excluirReceita } from "./receitas.js";
+import { excluirRecorrencia } from "./recorrencias.js";
 
 const TIPOS = {
   gasto: {
@@ -22,6 +24,16 @@ const TIPOS = {
     titulo:   "Remover categoria?",
     subtitulo: "Isso remove a categoria e todos os gastos vinculados a ela.",
     excluir:  excluirCategoria,
+  },
+  receita: {
+    titulo:   "Remover receita?",
+    subtitulo: "Essa ação não pode ser desfeita.",
+    excluir:  excluirReceita,
+  },
+  recorrencia: {
+    titulo:   "Remover recorrência?",
+    subtitulo: "Os lançamentos já feitos continuam; só param os próximos.",
+    excluir:  excluirRecorrencia,
   },
 };
 

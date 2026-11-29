@@ -34,6 +34,10 @@ export async function carregarDashboard() {
 
 function renderIndicadores(d) {
   $("d-total").textContent   = fmtMoeda(d.total_mes);
+  $("d-receitas").textContent = fmtMoeda(d.receitas_mes);
+  renderSaldo(d);
+  renderVariacao($("d-var-gastos"),   d.variacao_pct?.gastos,   { subirEhBom: false });
+  renderVariacao($("d-var-receitas"), d.variacao_pct?.receitas, { subirEhBom: true });
   $("d-qtd").textContent     = `${d.quantidade_gastos} ${d.quantidade_gastos === 1 ? "transação" : "transações"}`;
   $("d-alertas").textContent = d.alertas_pendentes;
 
@@ -52,6 +56,42 @@ function renderIndicadores(d) {
     d.por_categoria.filter((c) => c.uso_limite_pct >= LIMITE_CRITICO).length;
 }
 
+function renderSaldo(d) {
+  const negativo = d.saldo < 0;
+  const valor = $("d-saldo");
+  valor.textContent = fmtMoeda(d.saldo);
+  valor.classList.toggle("green", !negativo);
+  valor.classList.toggle("red", negativo);
+  $("d-saldo-card").classList.toggle("green", !negativo);
+  $("d-saldo-card").classList.toggle("red", negativo);
+
+  $("d-saldo-sub").textContent = !d.receitas_mes
+    ? "registre suas receitas para ver o saldo"
+    : negativo ? "gastou mais do que entrou" : "sobrou neste mês";
+}
+
+/**
+ * "▲ 12% vs mês anterior". Para gastos, subir é ruim (vermelho); para
+ * receitas, é bom (verde). Sem mês anterior a API manda null.
+ */
+function renderVariacao(alvo, pct, { subirEhBom }) {
+  if (!alvo) return;
+  alvo.classList.remove("variacao--boa", "variacao--ruim");
+  if (pct == null) {
+    alvo.textContent = "sem dados do mês anterior";
+    return;
+  }
+  if (pct === 0) {
+    alvo.textContent = "= igual ao mês anterior";
+    return;
+  }
+  const subiu = pct > 0;
+  alvo.textContent = `${subiu ? "▲" : "▼"} ${fmtPct(Math.abs(pct))} vs mês anterior`;
+  alvo.classList.add(subiu === subirEhBom ? "variacao--boa" : "variacao--ruim");
+}
+
+const fmtPct = (n) => `${n.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
+
 /**
  * O percentual do total gasto no mês. O código antigo lia `maior.percentual`,
  * campo que a API nunca devolveu — o cartão exibia "(0%)" para todo mundo.
@@ -62,10 +102,13 @@ function percentualDoTotal(valor, total) {
 }
 
 export function atualizarBadgeAlertas(quantidade) {
-  const badge = $("badge-alertas");
-  if (!badge) return;
-  badge.textContent = quantidade;
-  badge.classList.toggle("u-hidden", quantidade === 0);
+  // A sidebar e o botão "Mais" do celular mostram a mesma contagem.
+  for (const id of ["badge-alertas", "badge-alertas-mais"]) {
+    const badge = $(id);
+    if (!badge) continue;
+    badge.textContent = quantidade;
+    badge.classList.toggle("u-hidden", quantidade === 0);
+  }
 }
 
 /* ── GRÁFICOS ──────────────────────────────────────────── */

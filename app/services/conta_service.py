@@ -32,7 +32,7 @@ class ContaService:
         # 400, não 401: o token está válido, e um 401 faria o frontend
         # achar que a sessão caiu e deslogar o usuário.
         if not bcrypt.checkpw(senha.encode(), usuario.senha_hash.encode()):
-            raise ValidationError("Senha atual incorreta.", "SENHA_INCORRETA")
+            raise ValidationError("Senha incorreta.", "SENHA_INCORRETA")
 
     def atualizar_nome(self, usuario_id: int, nome: str) -> dict:
         usuario = self._usuario(usuario_id)

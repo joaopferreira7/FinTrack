@@ -16,7 +16,12 @@ O FinTrack é uma aplicação web de controle financeiro pessoal que permite reg
 
 - **Autenticação segura** com JWT (access token + refresh token)
 - **Multi-usuário** — cada usuário acessa apenas seus próprios dados
-- **Dashboard financeiro** com gráficos de evolução diária e distribuição por categoria
+- **Dashboard financeiro** com receitas, gastos e saldo do mês, comparação com o mês anterior (▲/▼ %) e gráficos de evolução diária e por categoria
+- **Receitas** (salário, freela, vendas) para saber quanto sobrou ou faltou no mês
+- **Lançamentos recorrentes** — aluguel, assinaturas e salário são lançados sozinhos todo mês (o dia 31 vira o último dia de meses mais curtos)
+- **Busca e paginação** nas listas de gastos e receitas
+- **Exportação em CSV** no formato do Excel brasileiro (`;`, vírgula decimal), protegida contra CSV injection
+- **Minha conta** — editar nome, trocar senha (derruba as outras sessões), exportar todos os dados em JSON e excluir a conta (LGPD, art. 18)
 - **Alertas automáticos** quando 80% ou 100% do limite mensal é atingido
 - **Onboarding inteligente** — IA sugere limites personalizados com base no salário e objetivo financeiro
 - **Chat com IA** (FinBot) para tirar dúvidas e receber dicas financeiras
@@ -33,7 +38,7 @@ fintrack/
 ├── app/
 │   ├── __init__.py          # Application Factory
 │   ├── extensions.py        # Instâncias Flask (db, jwt, limiter...)
-│   ├── models.py            # ORM: Usuario, Categoria, Gasto, Alerta, Perfil
+│   ├── models.py            # ORM: Usuario, Categoria, Gasto, Receita, Recorrencia, Alerta, Perfil
 │   ├── constants.py         # Magic numbers centralizados
 │   ├── exceptions.py        # Hierarquia de exceções de domínio
 │   ├── schemas/             # Validação de entrada + serialização (Marshmallow)
@@ -150,7 +155,7 @@ pytest tests/unit/ -v
 pytest tests/integration/ -v
 ```
 
-**Cobertura atual:** 98% (283 testes passando).
+**Cobertura atual:** 100% (449 testes passando) — a CI exige 100%.
 
 As chamadas à API do Groq são sempre mockadas — a suíte nunca faz requisição
 de rede nem envia e-mail de verdade, e `GROQ_API_KEY` é forçada a vazio na
@@ -192,14 +197,101 @@ Base URL: `http://localhost:5000/api/v1`
 
 Todas as rotas abaixo exigem header: `Authorization: Bearer <token>`
 
+Listagens paginadas devolvem `{ "data": [...], "meta": { "page", "per_page", "total", "pages" } }`.
+Filtros de período: `mes` e `ano` (padrão: mês atual onde indicado).
+
 ### Gastos
 
 | Método | Endpoint | Descrição |
 |--------|----------|-----------|
-| `GET`  | `/gastos/?mes=6&ano=2026&page=1` | Listar (paginado) |
-| `POST` | `/gastos/` | Criar gasto |
-| `PUT`  | `/gastos/{id}` | Atualizar |
+| `GET`  | `/gastos/?mes=&ano=&categoria_id=&q=&page=&per_page=` | Listar (paginado; `q` busca na descrição, sem diferenciar maiúsculas) |
+| `GET`  | `/gastos/exportar?mes=&ano=&categoria_id=&q=` | CSV com os mesmos filtros |
+| `GET`  | `/gastos/{id}` | Obter |
+| `POST` | `/gastos/` | Criar (`descricao`, `valor`, `data?`, `categoria_id`) |
+| `PUT`  | `/gastos/{id}` | Atualizar (parcial) |
 | `DELETE` | `/gastos/{id}` | Remover |
+
+### Receitas
+
+| Método | Endpoint | Descrição |
+|--------|----------|-----------|
+| `GET`  | `/receitas/?mes=&ano=&q=&page=&per_page=` | Listar (paginado) |
+| `GET`  | `/receitas/exportar?mes=&ano=&q=` | CSV com os mesmos filtros |
+| `GET`  | `/receitas/{id}` | Obter |
+| `POST` | `/receitas/` | Criar (`descricao`, `valor`, `data?`) |
+| `PUT`  | `/receitas/{id}` | Atualizar (parcial) |
+| `DELETE` | `/receitas/{id}` | Remover |
+
+### Recorrências
+
+| Método | Endpoint | Descrição |
+|--------|----------|-----------|
+| `GET`  | `/recorrencias/` | Listar |
+| `POST` | `/recorrencias/` | Criar (`tipo`: `gasto`\|`receita`, `descricao`, `valor`, `dia` 1–31, `categoria_id` se gasto, `inicio?`, `ativo?`) |
+| `PUT`  | `/recorrencias/{id}` | Atualizar (`ativo: false` pausa) |
+| `DELETE` | `/recorrencias/{id}` | Remover (os lançamentos já feitos continuam) |
+
+Não há agendador: os lançamentos pendentes são criados ao abrir o dashboard ou listar gastos/receitas, uma única vez por mês.
+
+### Categorias
+
+| Método | Endpoint | Descrição |
+|--------|----------|-----------|
+| `GET`  | `/categorias/` | Listar |
+| `GET`  | `/categorias/{id}` | Obter |
+| `POST` | `/categorias/` | Criar (`nome`, `icone?`, `cor?`, `limite_mensal?`) |
+| `PUT`  | `/categorias/{id}` | Atualizar |
+| `DELETE` | `/categorias/{id}` | Remover (apaga os gastos dela) |
+
+### Dashboard e alertas
+
+| Método | Endpoint | Descrição |
+|--------|----------|-----------|
+| `GET`  | `/dashboard/?mes=&ano=` | Totais, receitas, saldo, mês anterior, `variacao_pct`, por categoria e por dia |
+| `GET`  | `/dashboard/alertas` | Alertas recentes |
+| `PATCH` | `/dashboard/alertas/{id}/lido` | Marcar como lido |
+| `DELETE` | `/dashboard/alertas/limpar` | Remover os lidos |
+
+### IA (rate limit próprio)
+
+| Método | Endpoint | Descrição |
+|--------|----------|-----------|
+| `POST` | `/ia/analisar` | Análise do mês (`mes`, `ano`), considerando receitas e saldo |
+| `GET`  | `/ia/dica` | Dica do dia |
+| `POST` | `/ia/chat` | Chat com o FinBot (`mensagem`, `historico`, `mes`, `ano`) |
+| `POST` | `/ia/sugerir-limites` | Sugere limites por categoria (onboarding) |
+| `POST` | `/ia/aplicar-limites` | Aplica os limites e salva o perfil |
+
+### Perfil e conta
+
+| Método | Endpoint | Descrição |
+|--------|----------|-----------|
+| `GET`  | `/perfil/` | Perfil financeiro (salário, objetivo, situação, onboarding) |
+| `PUT`  | `/perfil/` | Atualizar perfil |
+| `PUT`  | `/conta/` | Alterar o nome |
+| `POST` | `/conta/senha` | Trocar senha (`senha_atual`, `nova_senha`); devolve tokens novos e derruba as outras sessões |
+| `GET`  | `/conta/exportar` | Todos os dados do usuário em JSON (portabilidade) |
+| `DELETE` | `/conta/` | Excluir a conta e tudo dela (`senha`) |
+
+### Erros
+
+Toda resposta de erro tem o formato `{ "erro": ..., "codigo": "CODIGO" }`. `erro` é texto, ou `{ campo: [mensagens] }` em falhas de validação.
+
+| Código | HTTP | Quando |
+|--------|------|--------|
+| `VALIDATION_ERROR` | 400 | Corpo ou query inválidos |
+| `INVALID_JSON` | 400 | Corpo não é JSON válido |
+| `SENHA_INCORRETA` / `SENHA_IGUAL` | 400 | Troca de senha ou exclusão de conta |
+| `AUTH_REQUIRED` | 401 | Sem token |
+| `INVALID_TOKEN` | 422 | Token malformado ou com assinatura inválida |
+| `TOKEN_EXPIRED` | 401 | Access token vencido — o frontend chama `/auth/refresh` e repete |
+| `SESSION_REVOKED` | 401 | Senha trocada ou conta desativada: todas as sessões caíram |
+| `AUTH_ERROR` | 401 | Login com credenciais erradas |
+| `NOT_FOUND` | 404 | Recurso inexistente ou de outro usuário |
+| `CONFLICT` | 409 | E-mail ou nome de categoria já usado |
+| `PAYLOAD_TOO_LARGE` | 413 | Corpo grande demais |
+| `RATE_LIMIT` | 429 | Muitas requisições |
+| `EXTERNAL_SERVICE_ERROR` | 502 | Falha na API do Groq |
 
 ### Exemplo de requisição
 
@@ -224,7 +316,7 @@ curl -X POST http://localhost:5000/api/v1/gastos/ \
 - JWT com access token (30 min) + refresh token (30 dias)
 - **Revogação de sessão** — cada token carrega a "geração" das credenciais do
   usuário (`usuarios.token_version`), conferida no banco a cada requisição.
-  Desativar a conta ou redefinir a senha derruba **na hora** todos os tokens
+  Desativar a conta, redefinir ou trocar a senha derruba **na hora** todos os tokens
   já emitidos, inclusive o refresh de 30 dias
 - **Login em tempo constante** — o `bcrypt` roda mesmo para e-mail
   inexistente, contra um hash descartável. Sem isso, a diferença de tempo de
