@@ -1,5 +1,4 @@
 """Testes de integração — CRUD de Gastos."""
-import pytest
 from datetime import date
 
 

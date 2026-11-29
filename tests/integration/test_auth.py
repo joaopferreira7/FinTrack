@@ -1,5 +1,4 @@
 """Testes de integração — autenticação."""
-import pytest
 
 
 class TestRegistro:

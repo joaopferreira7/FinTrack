@@ -4,13 +4,14 @@ Fixtures compartilhadas por todos os testes.
 conftest.py é carregado automaticamente pelo pytest.
 Centraliza: app de teste, client, criação de usuário, tokens JWT, dados base.
 """
+from datetime import date
+
+import bcrypt
 import pytest
+
 from app import create_app
 from app.extensions import db as _db
-from app.models import Usuario, Categoria, Gasto, Perfil
-import bcrypt
-from datetime import date, timedelta
-
+from app.models import Categoria, Gasto, Perfil, Usuario
 
 # ── App e Client ─────────────────────────────────────────
 
@@ -23,10 +24,14 @@ def app():
     app = create_app({
         "TESTING":                True,
         "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
-        "JWT_SECRET_KEY":          "test-jwt-secret",
-        "SECRET_KEY":              "test-secret",
+        "JWT_SECRET_KEY":          "test-jwt-secret-chave-com-mais-de-32-bytes",
+        "SECRET_KEY":              "test-secret-chave-com-mais-de-32-bytes",
         "RATELIMIT_ENABLED":       False,
         "WTF_CSRF_ENABLED":        False,
+        # Vazia de propósito: impede que a chave real do .env do desenvolvedor
+        # vaze para os testes e cause chamada de verdade à API do Groq.
+        # Testes que exercitam o cliente HTTP injetam uma chave falsa + mock.
+        "GROQ_API_KEY":            "",
     })
     return app
 
@@ -55,86 +60,119 @@ def client(app, db):
 @pytest.fixture
 def usuario(db, app):
     """Cria e retorna um usuário de teste."""
-    with app.app_context():
-        senha_hash = bcrypt.hashpw(b"Senha123", bcrypt.gensalt()).decode()
-        u = Usuario(nome="João Teste", email="joao@teste.com", senha_hash=senha_hash)
-        _db.session.add(u)
-        _db.session.flush()
+    senha_hash = bcrypt.hashpw(b"Senha123", bcrypt.gensalt()).decode()
+    u = Usuario(nome="João Teste", email="joao@teste.com", senha_hash=senha_hash)
+    _db.session.add(u)
+    _db.session.flush()
 
-        # Categorias padrão
-        for cat_data in [
-            {"nome": "Alimentação", "icone": "🍔", "cor": "#f59e0b", "limite_mensal": 800},
-            {"nome": "Transporte",  "icone": "🚗", "cor": "#3b82f6", "limite_mensal": 400},
-            {"nome": "Lazer",       "icone": "🎮", "cor": "#8b5cf6", "limite_mensal": 300},
-        ]:
-            _db.session.add(Categoria(usuario_id=u.id, **cat_data))
+    # Categorias padrão
+    for cat_data in [
+        {"nome": "Alimentação", "icone": "🍔", "cor": "#f59e0b", "limite_mensal": 800},
+        {"nome": "Transporte",  "icone": "🚗", "cor": "#3b82f6", "limite_mensal": 400},
+        {"nome": "Lazer",       "icone": "🎮", "cor": "#8b5cf6", "limite_mensal": 300},
+    ]:
+        _db.session.add(Categoria(usuario_id=u.id, **cat_data))
 
-        _db.session.add(Perfil(usuario_id=u.id))
-        _db.session.commit()
-        return u
+    _db.session.add(Perfil(usuario_id=u.id))
+    _db.session.commit()
+    return u
 
 
 @pytest.fixture
 def outro_usuario(db, app):
     """Segundo usuário — para testar isolamento de dados."""
-    with app.app_context():
-        senha_hash = bcrypt.hashpw(b"Senha456", bcrypt.gensalt()).decode()
-        u = Usuario(nome="Maria Teste", email="maria@teste.com", senha_hash=senha_hash)
-        _db.session.add(u)
-        _db.session.flush()
-        _db.session.add(Categoria(
-            usuario_id=u.id, nome="Alimentação",
-            icone="🍔", cor="#f59e0b", limite_mensal=500
-        ))
-        _db.session.commit()
-        return u
+    senha_hash = bcrypt.hashpw(b"Senha456", bcrypt.gensalt()).decode()
+    u = Usuario(nome="Maria Teste", email="maria@teste.com", senha_hash=senha_hash)
+    _db.session.add(u)
+    _db.session.flush()
+    _db.session.add(Categoria(
+        usuario_id=u.id, nome="Alimentação",
+        icone="🍔", cor="#f59e0b", limite_mensal=500
+    ))
+    _db.session.commit()
+    return u
 
 
 @pytest.fixture
 def auth_headers(client, usuario, app):
     """Headers com JWT válido para o usuário de teste."""
-    with app.app_context():
-        resp = client.post("/api/v1/auth/login", json={
-            "email": "joao@teste.com",
-            "senha": "Senha123",
-        })
-        assert resp.status_code == 200, f"Login falhou: {resp.get_json()}"
-        token = resp.get_json()["access_token"]
-        return {"Authorization": f"Bearer {token}"}
+    resp = client.post("/api/v1/auth/login", json={
+        "email": "joao@teste.com",
+        "senha": "Senha123",
+    })
+    assert resp.status_code == 200, f"Login falhou: {resp.get_json()}"
+    token = resp.get_json()["access_token"]
+    return {"Authorization": f"Bearer {token}"}
 
 
 @pytest.fixture
 def auth_headers_outro(client, outro_usuario, app):
     """Headers JWT para o segundo usuário."""
-    with app.app_context():
-        resp = client.post("/api/v1/auth/login", json={
-            "email": "maria@teste.com",
-            "senha": "Senha456",
-        })
-        token = resp.get_json()["access_token"]
-        return {"Authorization": f"Bearer {token}"}
+    resp = client.post("/api/v1/auth/login", json={
+        "email": "maria@teste.com",
+        "senha": "Senha456",
+    })
+    token = resp.get_json()["access_token"]
+    return {"Authorization": f"Bearer {token}"}
 
 
 @pytest.fixture
 def categoria_alimentacao(usuario, app):
     """Categoria 'Alimentação' do usuário de teste."""
-    with app.app_context():
-        return Categoria.query.filter_by(
-            usuario_id=usuario.id, nome="Alimentação"
-        ).first()
+    return Categoria.query.filter_by(
+        usuario_id=usuario.id, nome="Alimentação"
+    ).first()
 
 
 @pytest.fixture
 def gasto_fixture(usuario, categoria_alimentacao, app):
     """Um gasto de teste para o usuário."""
-    with app.app_context():
-        g = Gasto(
-            usuario_id=usuario.id,
-            descricao="Almoço restaurante",
-            valor=35.90,
-            data=date.today(),
-            categoria_id=categoria_alimentacao.id,
-        )
-        _db.session.add(g)
-        _db.session.commit()
-        return g
+    g = Gasto(
+        usuario_id=usuario.id,
+        descricao="Almoço restaurante",
+        valor=35.90,
+        data=date.today(),
+        categoria_id=categoria_alimentacao.id,
+    )
+    _db.session.add(g)
+    _db.session.commit()
+    return g
+
+
+@pytest.fixture
+def gastos_do_mes(usuario, app):
+    """
+    Conjunto de gastos no mês corrente, espalhados por categorias e dias.
+
+    Usado pelos testes de dashboard e de IA, que precisam de agregações reais
+    (GROUP BY por categoria e por dia) em vez de um único gasto solto.
+
+    Limites das categorias vêm da fixture `usuario`:
+      Alimentação 800 · Transporte 400 · Lazer 300
+    """
+    hoje = date.today()
+    cats = {
+        c.nome: c
+        for c in Categoria.query.filter_by(usuario_id=usuario.id).all()
+    }
+
+    # (categoria, valor, dia do mês)
+    lancamentos = [
+        ("Alimentação", 300.00, 1),
+        ("Alimentação", 200.00, 1),   # mesmo dia — testa agregação diária
+        ("Alimentação", 180.00, 2),
+        ("Transporte",  360.00, 3),   # 90% de 400 → dispara alerta de aviso
+        ("Lazer",        50.00, 4),
+    ]
+
+    for nome, valor, dia in lancamentos:
+        _db.session.add(Gasto(
+            usuario_id   = usuario.id,
+            descricao    = f"{nome} dia {dia}",
+            valor        = valor,
+            data         = hoje.replace(day=dia),
+            categoria_id = cats[nome].id,
+        ))
+    _db.session.commit()
+
+    return {"mes": hoje.month, "ano": hoje.year, "total": 1090.00}

@@ -1,15 +1,14 @@
 """Testes unitários dos serviços de negócio."""
-import pytest
-from unittest.mock import MagicMock, patch
-from decimal import Decimal
 from datetime import date
+
+import pytest
 
 
 class TestAuthService:
 
     def test_registro_cria_usuario_e_categorias(self, app, db):
+        from app.models import Categoria, Usuario
         from app.services.auth_service import AuthService
-        from app.models import Usuario, Categoria
 
         with app.app_context():
             service = AuthService()
@@ -28,8 +27,9 @@ class TestAuthService:
 
     def test_senha_armazenada_como_hash(self, app, db):
         import bcrypt
-        from app.services.auth_service import AuthService
+
         from app.models import Usuario
+        from app.services.auth_service import AuthService
 
         with app.app_context():
             AuthService().registrar("Teste", "hash@teste.com", "MinhaSenh4")
@@ -39,8 +39,8 @@ class TestAuthService:
             assert bcrypt.checkpw(b"MinhaSenh4", usuario.senha_hash.encode())
 
     def test_login_invalido_lanca_auth_error(self, app, db):
-        from app.services.auth_service import AuthService
         from app.exceptions import AuthError
+        from app.services.auth_service import AuthService
 
         with app.app_context():
             service = AuthService()
@@ -50,8 +50,8 @@ class TestAuthService:
                 service.login("login@teste.com", "senha_errada")
 
     def test_email_duplicado_lanca_conflict_error(self, app, db):
-        from app.services.auth_service import AuthService
         from app.exceptions import ConflictError
+        from app.services.auth_service import AuthService
 
         with app.app_context():
             service = AuthService()
@@ -80,9 +80,9 @@ class TestGastoService:
     def test_gasto_categoria_outro_usuario_raise_not_found(
         self, app, db, usuario, outro_usuario
     ):
-        from app.services.gasto_service import GastoService
         from app.exceptions import NotFoundError
         from app.models import Categoria
+        from app.services.gasto_service import GastoService
 
         with app.app_context():
             cat_outro = Categoria.query.filter_by(usuario_id=outro_usuario.id).first()
@@ -99,8 +99,8 @@ class TestGastoService:
     def test_deletar_gasto_alheio_raise_not_found(
         self, app, db, gasto_fixture, outro_usuario
     ):
-        from app.services.gasto_service import GastoService
         from app.exceptions import NotFoundError
+        from app.services.gasto_service import GastoService
 
         with app.app_context():
             service = GastoService()
@@ -125,8 +125,8 @@ class TestCategoriaService:
             assert cat["icone"] == "🎵"
 
     def test_nome_duplicado_raise_conflict(self, app, db, usuario):
-        from app.services.categoria_service import CategoriaService
         from app.exceptions import ConflictError
+        from app.services.categoria_service import CategoriaService
 
         with app.app_context():
             service = CategoriaService()
