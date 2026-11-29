@@ -1,0 +1,200 @@
+/* ═══════════════════════════════════════════════════════════
+   LAYOUT — sidebar, área principal, topbar e responsividade.
+   ═══════════════════════════════════════════════════════════ */
+
+#app-container  { width: 100%; display: flex; }
+#auth-container {
+  width: 100%; min-height: 100vh;
+  background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  padding: var(--sp-6);
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: var(--sp-7) var(--sp-5);
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 100;
+}
+.logo {
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  color: var(--green);
+  letter-spacing: -.5px;
+  margin-bottom: var(--sp-1);
+}
+.logo span { color: var(--text); }
+.logo-sub {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  font-family: var(--mono);
+  margin-bottom: var(--sp-8);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 11px var(--sp-4);
+  border-radius: var(--r-md);
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--muted);
+  transition: background var(--t-fast), color var(--t-fast);
+  margin-bottom: var(--sp-1);
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+}
+.nav-item:hover  { background: var(--bg3); color: var(--text); }
+.nav-item.active { background: var(--green-dim); color: var(--green-hi); }
+.nav-item--exit  { color: var(--muted); }
+.nav-icon { font-size: var(--fs-lg); width: 24px; text-align: center; flex-shrink: 0; }
+
+.sidebar-bottom { margin-top: auto; }
+
+.alert-badge {
+  background: var(--red);
+  color: #fff;
+  font-size: 10px;
+  font-family: var(--mono);
+  padding: 2px 6px;
+  border-radius: var(--r-full);
+  margin-left: auto;
+}
+
+/* ── MAIN ── */
+.main {
+  margin-left: var(--sidebar-w);
+  flex: 1;
+  padding: var(--sp-8) 40px;
+  max-width: calc(100% - var(--sidebar-w));
+}
+
+.page { display: none; }
+.page.active { display: block; animation: fadeIn var(--t-base); }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ── TOP BAR ── */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--sp-8);
+}
+.page-title {
+  font-family: var(--display);
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+  letter-spacing: -.5px;
+}
+
+.month-picker {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: var(--sp-2) var(--sp-4);
+  transition: border-color var(--t-fast);
+}
+.month-picker:focus-within { border-color: var(--green); }
+.month-picker select {
+  background: none;
+  border: none;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  outline: none;
+  cursor: pointer;
+}
+.month-picker select option { background: var(--bg2); }
+
+/* ── GRADES ── */
+.cards-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-7);
+}
+.charts-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-5);
+  margin-bottom: var(--sp-7);
+}
+
+/* ── BARRA INFERIOR (só no celular) ── */
+.bottombar { display: none; }
+
+/* ═══ RESPONSIVO ═══════════════════════════════════════════ */
+
+/* Tablet: a sidebar vira trilho de ícones. */
+@media (max-width: 980px) {
+  .sidebar { width: var(--sidebar-w-rail); padding: var(--sp-5) var(--sp-2); }
+  .logo, .logo-sub, .nav-item span:not(.nav-icon):not(.alert-badge) { display: none; }
+  .nav-item { justify-content: center; padding: var(--sp-3); }
+  .alert-badge {
+    margin: 0;
+    position: absolute; top: 4px; right: 8px;
+  }
+  .sidebar .nav-item { position: relative; }
+  .main {
+    margin-left: var(--sidebar-w-rail);
+    max-width: calc(100% - var(--sidebar-w-rail));
+    padding: var(--sp-6) var(--sp-4);
+  }
+  .charts-row { grid-template-columns: 1fr; }
+}
+
+/* Celular: trilho lateral sai, entra barra de abas no rodapé —
+   o padrão que o polegar alcança. */
+@media (max-width: 620px) {
+  .sidebar { display: none; }
+  .main {
+    margin-left: 0;
+    max-width: 100%;
+    padding: var(--sp-5) var(--sp-4) calc(var(--bottombar-h) + var(--sp-5));
+  }
+  .page-title { font-size: var(--fs-xl); }
+  .topbar { margin-bottom: var(--sp-5); }
+  .cards-row { grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+
+  .bottombar {
+    display: flex;
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: var(--bottombar-h);
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    z-index: 200;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .bottombar .nav-item {
+    flex-direction: column;
+    gap: 2px;
+    justify-content: center;
+    margin: 0;
+    border-radius: 0;
+    font-size: 10px;
+    position: relative;
+  }
+  .bottombar .nav-item.active { background: none; color: var(--green-hi); }
+  .bottombar .nav-icon { font-size: var(--fs-lg); width: auto; }
+}
+
+@media (max-width: 380px) {
+  .cards-row { grid-template-columns: 1fr; }
+}

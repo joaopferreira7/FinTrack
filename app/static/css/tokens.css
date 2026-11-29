@@ -1,0 +1,101 @@
+/* ═══════════════════════════════════════════════════════════
+   TOKENS — a única fonte de verdade do visual.
+   Nenhum outro arquivo declara cor, espaçamento ou raio na mão.
+
+   Antes: --bg-card, --bg-hover, --fg e --text-secondary eram usados
+   em 12 declarações sem nunca terem sido definidos. O resultado era
+   que o card de login e o modal de onboarding ficavam com fundo
+   transparente. Todos existem aqui agora.
+   ═══════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── Superfícies (escuro → claro) ── */
+  --bg:         #080d17;   /* fundo da aplicação */
+  --bg2:        #0e1525;   /* cartões, sidebar   */
+  --bg3:        #141d30;   /* inputs, hover      */
+  --bg-card:    var(--bg2);
+  --bg-hover:   var(--bg3);
+  --border:     #1e2d47;
+  --border-strong: #2b3d5c;
+
+  /* ── Texto ── */
+  --text:           #e2e8f0;
+  --fg:             var(--text);   /* alias histórico */
+  --text-secondary: #94a3b8;
+  --muted:          #64748b;
+
+  /* ── Cores semânticas ── */
+  --green:     #10b981;
+  --green-dim: #065f46;
+  --green-hi:  #34d399;
+  --yellow:    #f59e0b;
+  --red:       #ef4444;
+  --blue:      #3b82f6;
+
+  /* Versões translúcidas — usadas em fundos de destaque.
+     color-mix evita ter que manter um rgba() paralelo a cada cor. */
+  --green-soft:  color-mix(in srgb, var(--green)  12%, transparent);
+  --green-soft2: color-mix(in srgb, var(--green)  20%, transparent);
+  --red-soft:    color-mix(in srgb, var(--red)    12%, transparent);
+  --yellow-soft: color-mix(in srgb, var(--yellow) 12%, transparent);
+  --blue-soft:   color-mix(in srgb, var(--blue)   12%, transparent);
+
+  /* ── Tipografia ──
+     Syne é uma fonte de display: ótima em títulos, cansativa em
+     tabelas de números. Fica nos títulos; o corpo usa Inter. */
+  --display: 'Syne', system-ui, sans-serif;
+  --sans:    'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono:    'DM Mono', ui-monospace, 'SF Mono', Consolas, monospace;
+
+  --fs-xs:   11px;
+  --fs-sm:   12px;
+  --fs-base: 14px;
+  --fs-md:   15px;
+  --fs-lg:   18px;
+  --fs-xl:   22px;
+  --fs-2xl:  28px;
+
+  /* ── Espaçamento (escala de 4px) ── */
+  --sp-1:  4px;
+  --sp-2:  8px;
+  --sp-3:  12px;
+  --sp-4:  16px;
+  --sp-5:  20px;
+  --sp-6:  24px;
+  --sp-7:  28px;
+  --sp-8:  36px;
+  --sp-9:  48px;
+
+  /* ── Raios ── */
+  --r-sm:   8px;
+  --r-md:   10px;
+  --r-lg:   14px;
+  --r-xl:   20px;
+  --r-full: 999px;
+
+  /* ── Sombras ── */
+  --shadow-md: 0 8px 24px rgba(0,0,0,.28);
+  --shadow-lg: 0 16px 48px rgba(0,0,0,.35);
+  --shadow-xl: 0 24px 64px rgba(0,0,0,.5);
+
+  /* ── Movimento ── */
+  --t-fast: .15s ease;
+  --t-base: .22s ease;
+  --t-slow: .4s ease;
+
+  /* ── Layout ── */
+  --sidebar-w:      240px;
+  --sidebar-w-rail: 68px;
+  --bottombar-h:    62px;
+}
+
+/* Quem pediu menos movimento, recebe menos movimento. */
+@media (prefers-reduced-motion: reduce) {
+  :root { --t-fast: .01ms; --t-base: .01ms; --t-slow: .01ms; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

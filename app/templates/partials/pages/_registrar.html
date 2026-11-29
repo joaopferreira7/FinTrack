@@ -1,0 +1,32 @@
+<section class="page" id="page-registrar" aria-labelledby="titulo-registrar">
+  <div class="topbar">
+    <h1 class="page-title" id="titulo-registrar">Registrar Gasto</h1>
+  </div>
+
+  <div class="form-card">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="f-desc">Descrição</label>
+        <input type="text" id="f-desc" maxlength="200" placeholder="Ex: Almoço no restaurante...">
+      </div>
+
+      <div class="u-grid-2">
+        <div class="form-group">
+          <label for="f-valor">Valor (R$)</label>
+          <input type="number" id="f-valor" step="0.01" min="0" inputmode="decimal" placeholder="0,00">
+        </div>
+        <div class="form-group">
+          <label for="f-data">Data</label>
+          <input type="date" id="f-data">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="f-cat">Categoria</label>
+        <select id="f-cat"></select>
+      </div>
+
+      <button type="button" class="btn btn-primary" data-action="salvar-gasto">✔ Salvar Gasto</button>
+    </div>
+  </div>
+</section>

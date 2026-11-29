@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recuperação de Senha — FinTrack</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 40px 16px;
+    }
+    .wrapper {
+      max-width: 560px;
+      margin: 0 auto;
+      background: #1a2744;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #1e2d47;
+    }
+    .header {
+      background: linear-gradient(135deg, #0f172a 0%, #1a2744 100%);
+      padding: 32px;
+      text-align: center;
+      border-bottom: 1px solid #1e2d47;
+    }
+    .logo {
+      font-size: 28px;
+      font-weight: 800;
+      color: #e2e8f0;
+      letter-spacing: -1px;
+    }
+    .logo span { color: #10b981; }
+    .body { padding: 36px 32px; }
+    h1 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: #e2e8f0;
+    }
+    p {
+      font-size: 15px;
+      color: #94a3b8;
+      line-height: 1.7;
+      margin-bottom: 16px;
+    }
+    .btn {
+      display: inline-block;
+      background: #10b981;
+      color: #0f172a !important;
+      text-decoration: none;
+      padding: 14px 28px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      margin: 8px 0 24px;
+    }
+    .link-fallback {
+      font-size: 13px;
+      color: #64748b;
+      word-break: break-all;
+    }
+    .link-fallback a { color: #10b981; }
+    .aviso {
+      background: #0f172a;
+      border-radius: 10px;
+      padding: 16px;
+      margin-top: 24px;
+      font-size: 13px;
+      color: #64748b;
+      border: 1px solid #1e2d47;
+    }
+    .footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 12px;
+      color: #475569;
+      border-top: 1px solid #1e2d47;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="header">
+      <div class="logo">Fin<span>Track</span></div>
+    </div>
+    <div class="body">
+      <h1>Olá, {{ nome }} 👋</h1>
+      <p>
+        Recebemos uma solicitação para redefinir a senha da sua conta no FinTrack.
+        Clique no botão abaixo para criar uma nova senha:
+      </p>
+
+      <a href="{{ link }}" class="btn">Redefinir minha senha →</a>
+
+      <p class="link-fallback">
+        Se o botão não funcionar, copie e cole este link no navegador:<br>
+        <a href="{{ link }}">{{ link }}</a>
+      </p>
+
+      <div class="aviso">
+        ⏱️ <strong>Este link expira em {{ horas }} hora{{ 's' if horas > 1 else '' }}.</strong><br><br>
+        🔒 Se você não solicitou a redefinição de senha, pode ignorar este e-mail com segurança.
+        Sua senha atual permanece inalterada.<br><br>
+        🚨 Nunca compartilhe este link com ninguém.
+      </div>
+    </div>
+    <div class="footer">
+      Este é um e-mail automático do FinTrack. Por favor, não responda.
+    </div>
+  </div>
+</body>
+</html>

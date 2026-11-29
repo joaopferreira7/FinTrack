@@ -1,0 +1,34 @@
+{# Navegação lateral. Vira trilho de ícones em tablet e some no celular,
+   onde a _bottombar.html assume. #}
+<aside class="sidebar">
+  <div class="logo">Fin<span>Track</span></div>
+  <div class="logo-sub" id="user-nome"></div>
+
+  <nav aria-label="Navegação principal">
+    <button class="nav-item active" type="button" data-action="mostrar-pagina" data-page="dashboard">
+      <span class="nav-icon" aria-hidden="true">📊</span><span>Dashboard</span>
+    </button>
+    <button class="nav-item" type="button" data-action="mostrar-pagina" data-page="registrar">
+      <span class="nav-icon" aria-hidden="true">➕</span><span>Registrar Gasto</span>
+    </button>
+    <button class="nav-item" type="button" data-action="mostrar-pagina" data-page="gastos">
+      <span class="nav-icon" aria-hidden="true">📋</span><span>Meus Gastos</span>
+    </button>
+    <button class="nav-item" type="button" data-action="mostrar-pagina" data-page="ia">
+      <span class="nav-icon" aria-hidden="true">🤖</span><span>Análise IA</span>
+    </button>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <button class="nav-item" type="button" data-action="mostrar-pagina" data-page="alertas">
+      <span class="nav-icon" aria-hidden="true">🔔</span><span>Alertas</span>
+      <span class="alert-badge u-hidden" id="badge-alertas">0</span>
+    </button>
+    <button class="nav-item" type="button" data-action="mostrar-pagina" data-page="categorias">
+      <span class="nav-icon" aria-hidden="true">🏷️</span><span>Categorias</span>
+    </button>
+    <button class="nav-item nav-item--exit" type="button" data-action="logout">
+      <span class="nav-icon" aria-hidden="true">🚪</span><span>Sair</span>
+    </button>
+  </div>
+</aside>

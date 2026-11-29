@@ -1,0 +1,68 @@
+/* ═══════════════════════════════════════════════════════════
+   BASE — reset, tipografia, acessibilidade e utilitários.
+   ═══════════════════════════════════════════════════════════ */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: var(--fs-base);
+  line-height: 1.5;
+  min-height: 100vh;
+  display: flex;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 { font-family: var(--display); font-weight: 800; letter-spacing: -.5px; }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .55; }
+
+/* ── FOCO VISÍVEL ──
+   Antes, nenhum botão tinha indicador de foco: quem navega por
+   teclado não sabia onde estava. :focus-visible dá o anel só para
+   teclado, sem poluir o clique de mouse. */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--green-hi);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}
+
+/* ── Barras de rolagem discretas, no tom do tema ── */
+* { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: var(--r-full);
+}
+*::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+*::-webkit-scrollbar-track { background: transparent; }
+
+/* ── Utilitários ──
+   Substituem os style="" repetidos no HTML. */
+.u-row     { display: flex; align-items: center; gap: var(--sp-3); }
+.u-row-sm  { display: flex; align-items: center; gap: var(--sp-2); }
+.u-wrap    { flex-wrap: wrap; }
+.u-col     { display: flex; flex-direction: column; gap: var(--sp-2); }
+.u-grid-2  { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-4); }
+.u-full    { width: 100%; }
+.u-muted   { color: var(--muted); }
+.u-mono    { font-family: var(--mono); }
+.u-sm      { font-size: var(--fs-sm); }
+.u-nowrap  { white-space: nowrap; }
+.u-hidden  { display: none !important; }
+
+/* Só para leitores de tela — rótulos que o ícone sozinho não dá. */
+.u-sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

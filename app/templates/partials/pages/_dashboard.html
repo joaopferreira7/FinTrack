@@ -1,0 +1,82 @@
+<section class="page active" id="page-dashboard" aria-labelledby="titulo-dashboard">
+
+  <div class="topbar">
+    <h1 class="page-title" id="titulo-dashboard">Dashboard</h1>
+
+    <div class="month-picker">
+      <span aria-hidden="true">📅</span>
+      <label class="u-sr-only" for="sel-mes">Mês</label>
+      <select id="sel-mes">
+        <option value="1">Janeiro</option>
+        <option value="2">Fevereiro</option>
+        <option value="3">Março</option>
+        <option value="4">Abril</option>
+        <option value="5">Maio</option>
+        <option value="6">Junho</option>
+        <option value="7">Julho</option>
+        <option value="8">Agosto</option>
+        <option value="9">Setembro</option>
+        <option value="10">Outubro</option>
+        <option value="11">Novembro</option>
+        <option value="12">Dezembro</option>
+      </select>
+      <label class="u-sr-only" for="sel-ano">Ano</label>
+      <select id="sel-ano"></select>
+    </div>
+  </div>
+
+  <div class="cards-row">
+    <article class="card green">
+      <div class="card-label">Total no Mês</div>
+      <div class="card-value green" id="d-total">R$ 0,00</div>
+      <div class="card-sub" id="d-qtd">0 transações</div>
+    </article>
+
+    <article class="card yellow">
+      <div class="card-label">Maior Categoria</div>
+      <div class="card-value yellow" id="d-maior-cat">—</div>
+      <div class="card-sub" id="d-maior-val"></div>
+    </article>
+
+    <article class="card red">
+      <div class="card-label">Limites Estourados</div>
+      <div class="card-value red" id="d-estourados">0</div>
+      <div class="card-sub">categorias acima do limite</div>
+    </article>
+
+    <article class="card blue">
+      <div class="card-label">Alertas Pendentes</div>
+      <div class="card-value blue" id="d-alertas">0</div>
+      <div class="card-sub">não lidos</div>
+    </article>
+  </div>
+
+  <div class="charts-row">
+    <div class="chart-card">
+      <h2 class="chart-title">Gastos por Dia</h2>
+      <div class="chart-wrap"><canvas id="chart-linha"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h2 class="chart-title">Por Categoria</h2>
+      <div class="chart-wrap"><canvas id="chart-pizza"></canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <h2 class="chart-title">Uso dos Limites por Categoria</h2>
+    <div class="table-scroll">
+      <table class="cat-table">
+        <thead>
+          <tr>
+            <th scope="col">Categoria</th>
+            <th scope="col">Gasto</th>
+            <th scope="col">Limite</th>
+            <th scope="col">Uso</th>
+          </tr>
+        </thead>
+        <tbody id="cat-limits-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+</section>

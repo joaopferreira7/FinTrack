@@ -1,0 +1,69 @@
+/** Alertas de limite: listagem, marcar como lido e limpeza. */
+
+import { API, apiFetch, apiJson } from "../core/api.js";
+import { $, el, emptyState, render, skeleton } from "../core/dom.js";
+import { fmtDatetime } from "../core/format.js";
+import { falhaAoCarregar, toast } from "../core/ui.js";
+import { atualizarBadgeAlertas } from "./dashboard.js";
+
+const TIPOS_CONHECIDOS = new Set(["critico", "aviso", "info"]);
+
+export async function carregarAlertas() {
+  const lista = $("alertas-list");
+  render(lista, skeleton(3));
+
+  let alertas;
+  try {
+    alertas = await apiJson(`${API}/dashboard/alertas`);
+  } catch (e) {
+    falhaAoCarregar(e, "seus alertas");
+    render(lista, emptyState("⚠️", "Não foi possível carregar os alertas"));
+    return;
+  }
+
+  atualizarBadgeAlertas(alertas.filter((a) => !a.lido).length);
+
+  if (!alertas.length) {
+    render(lista, emptyState("✅", "Nenhum alerta por aqui"));
+    return;
+  }
+
+  render(lista, alertas.map(linhaAlerta));
+}
+
+function linhaAlerta(alerta) {
+  // O tipo vem do banco; validar contra a lista conhecida impede que um
+  // valor inesperado vire uma classe CSS arbitrária.
+  const tipo = TIPOS_CONHECIDOS.has(alerta.tipo) ? alerta.tipo : "info";
+
+  const item = el("div", { class: `alerta-item ${tipo}${alerta.lido ? " lido" : ""}` },
+    el("div", { class: "alerta-body" },
+      el("div", { class: "alerta-msg", text: alerta.mensagem }),
+      el("div", { class: "alerta-time", text: fmtDatetime(alerta.criado_em) }),
+    ),
+  );
+
+  if (!alerta.lido) {
+    item.append(el("button", {
+      class: "btn btn-ghost btn-sm",
+      type:  "button",
+      text:  "✓ Lido",
+      data:  { action: "marcar-alerta-lido", id: alerta.id },
+    }));
+  }
+
+  return item;
+}
+
+export async function marcarAlertaLido(btn) {
+  await apiFetch(`${API}/dashboard/alertas/${btn.dataset.id}/lido`, { method: "PATCH" });
+  await carregarAlertas();
+}
+
+export async function limparAlertasLidos() {
+  const resp = await apiFetch(`${API}/dashboard/alertas/limpar`, { method: "DELETE" });
+  const { removidos = 0 } = await resp.json().catch(() => ({}));
+
+  await carregarAlertas();
+  toast(removidos ? `${removidos} alerta(s) removido(s)` : "Nenhum alerta lido para remover");
+}
