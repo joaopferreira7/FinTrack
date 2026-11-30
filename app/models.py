@@ -247,10 +247,12 @@ class Alerta(db.Model):
     criado_em  = db.Column(db.DateTime, default=utcnow, nullable=False)
 
     # Origem do alerta de limite: permite emitir no máximo um por
-    # (categoria, mês, nível). Nulos em alertas criados antes desta coluna.
+    # (categoria, mês, nível, limite). Nulos em alertas criados antes destas colunas.
     categoria_id = db.Column(db.Integer, db.ForeignKey("categorias.id", ondelete="CASCADE"), nullable=True)
     mes          = db.Column(db.SmallInteger, nullable=True)
     ano          = db.Column(db.SmallInteger, nullable=True)
+    # O limite em vigor quando o alerta saiu: um limite novo volta a avisar.
+    limite       = db.Column(db.Numeric(12, 2), nullable=True)
 
     __table_args__ = (
         db.Index("idx_alerta_usuario_lido", "usuario_id", "lido"),

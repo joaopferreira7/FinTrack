@@ -1,6 +1,8 @@
 """Repository de Alertas."""
 from __future__ import annotations
 
+from decimal import Decimal
+
 from app.constants import ALERTAS_LISTA_LIMITE
 from app.extensions import db
 from app.models import Alerta
@@ -22,9 +24,15 @@ class AlertaRepository(BaseRepository[Alerta]):
         )
 
     def existe_para_periodo(
-        self, usuario_id: int, categoria_id: int, mes: int, ano: int, tipos: tuple[str, ...]
+        self, usuario_id: int, categoria_id: int, mes: int, ano: int,
+        tipos: tuple[str, ...], limite: Decimal,
     ) -> bool:
-        """Já existe alerta de algum destes níveis para a categoria no mês?"""
+        """
+        Já existe alerta de algum destes níveis para a categoria no mês, com este limite?
+
+        Alertas sem limite gravado (anteriores à coluna) contam para qualquer
+        limite, para não se repetirem no próximo gasto.
+        """
         return db.session.query(
             Alerta.query.filter(
                 Alerta.usuario_id   == usuario_id,
@@ -32,6 +40,7 @@ class AlertaRepository(BaseRepository[Alerta]):
                 Alerta.mes          == mes,
                 Alerta.ano          == ano,
                 Alerta.tipo.in_(tipos),
+                db.or_(Alerta.limite == limite, Alerta.limite.is_(None)),
             ).exists()
         ).scalar()
 

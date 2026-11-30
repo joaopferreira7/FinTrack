@@ -20,6 +20,8 @@ GASTO_LISTA_LIMITE: int = 500   # máximo de registros retornados por listagem
 
 # ── Categoria ─────────────────────────────────────────────
 CAT_NOME_MAX: int        = 50
+CAT_ICONE_MAX: int       = 10    # caracteres — tamanho da coluna
+CAT_ICONE_MAX_BYTES: int = 16    # um emoji composto, não uma fileira deles
 CAT_LIMITE_MAX: float    = 1_000_000.0
 CAT_ALERTA_PCT_AVISO: int   = 80    # % do limite que gera alerta de aviso
 CAT_ALERTA_PCT_CRITICO: int = 100   # % do limite que gera alerta crítico
