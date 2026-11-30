@@ -18,11 +18,12 @@ O FinTrack é uma aplicação web de controle financeiro pessoal que permite reg
 - **Multi-usuário** — cada usuário acessa apenas seus próprios dados
 - **Dashboard financeiro** com receitas, gastos e saldo do mês, comparação com o mês anterior (▲/▼ %) e gráficos de evolução diária e por categoria
 - **Receitas** (salário, freela, vendas) para saber quanto sobrou ou faltou no mês
-- **Lançamentos recorrentes** — aluguel, assinaturas e salário são lançados sozinhos todo mês (o dia 31 vira o último dia de meses mais curtos)
+- **Lançamentos recorrentes** — aluguel, assinaturas e salário são lançados sozinhos todo mês (o dia 31 vira o último dia de meses mais curtos); dá para editar, pausar e remover
+- **Categorias personalizáveis** — criar, editar (nome, emoji, cor e limite mensal) e excluir
 - **Busca e paginação** nas listas de gastos e receitas
 - **Exportação em CSV** no formato do Excel brasileiro (`;`, vírgula decimal), protegida contra CSV injection
 - **Minha conta** — editar nome, trocar senha (derruba as outras sessões), exportar todos os dados em JSON e excluir a conta (LGPD, art. 18)
-- **Alertas automáticos** quando 80% ou 100% do limite mensal é atingido
+- **Alertas automáticos** quando 80% ou 100% do limite mensal é atingido, ao lançar um gasto ou ao baixar o limite
 - **Onboarding inteligente** — IA sugere limites personalizados com base no salário e objetivo financeiro
 - **Chat com IA** (FinBot) para tirar dúvidas e receber dicas financeiras
 - **Análise mensal por IA** com avaliação, pontos críticos e sugestões de economia
@@ -376,8 +377,8 @@ Não há agendador: os lançamentos pendentes são criados ao abrir o dashboard 
 | `GET`  | `/categorias/` | Listar |
 | `GET`  | `/categorias/{id}` | Obter |
 | `POST` | `/categorias/` | Criar (`nome`, `icone?`, `cor?`, `limite_mensal?`) |
-| `PUT`  | `/categorias/{id}` | Atualizar |
-| `DELETE` | `/categorias/{id}` | Remover (apaga os gastos dela) |
+| `PUT`  | `/categorias/{id}` | Atualizar (mudar o limite reavalia o alerta do mês atual) |
+| `DELETE` | `/categorias/{id}` | Remover (apaga os gastos e as recorrências dela) |
 
 ### Dashboard e alertas
 

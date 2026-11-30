@@ -22,7 +22,7 @@ const TIPOS = {
   },
   categoria: {
     titulo:   "Remover categoria?",
-    subtitulo: "Isso remove a categoria e todos os gastos vinculados a ela.",
+    subtitulo: "Isso remove a categoria e todos os gastos e recorrências vinculados a ela.",
     excluir:  excluirCategoria,
   },
   receita: {

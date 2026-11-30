@@ -88,6 +88,19 @@ Decisão de 29/11/2026: o "100%" inclui todas as funcionalidades abaixo. Cada um
 
 Verificado em 29/11/2026 num Chromium headless (desktop 1440px e celular 390px): busca, "Carregar mais" (63 itens), exportação CSV, receitas (criar/editar), saldo e variação no dashboard, recorrências (criar receita no dia 31, pausar), conta (nome, senha errada sem deslogar, exclusão com senha) e menu "Mais" no celular.
 
+## Fase 7 — Lacunas encontradas depois do merge
+
+Levantadas em 29/11/2026 lendo o código das telas, depois que a `main` recebeu o PR #1.
+
+- [x] **7.1 Não dava para editar categoria.** A API aceitava, mas a tela só criava e excluía: passado o onboarding, o limite mensal não mudava mais (apagar a categoria apaga os gastos). Agora há edição de nome, emoji, cor e limite, e baixar o limite gera na hora o alerta do mês atual. O alerta passou a guardar o limite em vigor (migration `7ccec461f23f`): sem isso, depois de aumentar o limite a categoria não avisava mais no mês.
+- [x] **7.2 Não dava para editar recorrência.** Reajuste de aluguel exigia apagar e recriar. Agora edita descrição, valor, dia e categoria, valendo para os próximos lançamentos.
+- [x] **7.3 Textos inválidos aceitos pela API.** Nome só de espaços (categoria e cadastro) era gravado vazio; ícone com mais de 10 caracteres daria erro 500 no PostgreSQL; cor vazia passava na edição.
+- [x] **7.4 Campo de emoji cortava** emojis compostos (`maxlength="2"` conta unidades UTF-16).
+- [x] **7.5 Lançamentos inalcançáveis.** O seletor de ano ia só do atual a três atrás, mas a API aceita de 2000 ao ano que vem.
+- [x] **7.6 Pequenos:** erro sem corpo JSON não mostrava aviso ao salvar gasto ou categoria; a curva do gráfico diário descia abaixo dos valores reais; o aviso de exclusão de categoria não citava as recorrências.
+
+Verificado em 29/11/2026 num Chromium headless (desktop 1440px e celular 390px), do cadastro à exclusão da conta, passando por recuperação de senha, com a IA sem chave.
+
 ## Riscos aceitos (não mexer sem motivo)
 
 - **Tokens no `localStorage`.** Um XSS conseguiria lê-los, mas a CSP `script-src 'self'` e a ausência de `innerHTML` reduzem bastante esse risco. Migrar para cookie httpOnly exigiria CSRF e mudaria toda a autenticação. Só vale a pena se o app for para usuários reais.

@@ -3,13 +3,14 @@
  *
  * O servidor lança cada mês sob demanda quando o app abre: aqui só se
  * cadastra a regra. Pausar (ativo=false) para os próximos lançamentos sem
- * apagar a regra; excluir mantém os lançamentos já feitos.
+ * apagar a regra; editar vale só para os próximos; excluir mantém os
+ * lançamentos já feitos.
  */
 
 import { API, apiFetch, apiJson, mensagemErro } from "../core/api.js";
 import { $, comBotaoOcupado, el, emptyState, render, skeleton } from "../core/dom.js";
 import { fmtMoeda } from "../core/format.js";
-import { falhaAoCarregar, toast } from "../core/ui.js";
+import { abrirModal, falhaAoCarregar, fecharModal, toast } from "../core/ui.js";
 import { getCategorias } from "./categorias.js";
 
 /* Criar uma recorrência pode lançar o mês corrente na hora. */
@@ -38,8 +39,8 @@ export async function carregarRecorrencias() {
   render(lista, recs.map(linhaRecorrencia));
 }
 
-function preencherCategorias() {
-  const select = $("rec-cat");
+function preencherCategorias(id = "rec-cat") {
+  const select = $(id);
   if (!select) return;
   const anterior = select.value;
   render(select, getCategorias().map((c) =>
@@ -79,6 +80,22 @@ function linhaRecorrencia(rec) {
         title: rec.ativo ? "Pausar" : "Retomar",
         "aria-label": `${rec.ativo ? "Pausar" : "Retomar"} ${rec.descricao}`,
         data: { action: "alternar-recorrencia", id: rec.id, ativo: String(rec.ativo) },
+      }),
+      el("button", {
+        class: "btn btn-ghost btn-sm",
+        type:  "button",
+        text:  "✏",
+        title: "Editar",
+        "aria-label": `Editar ${rec.descricao}`,
+        data: {
+          action:      "abrir-edicao-recorrencia",
+          id:          rec.id,
+          tipo:        rec.tipo,
+          descricao:   rec.descricao,
+          valor:       rec.valor,
+          dia:         rec.dia,
+          categoriaId: rec.categoria_id ?? "",
+        },
       }),
       el("button", {
         class: "btn btn-danger btn-sm",
@@ -121,6 +138,49 @@ export async function criarRecorrencia(btn) {
     toast("✔ Recorrência criada!");
     $("rec-desc").value  = "";
     $("rec-valor").value = "";
+    await Promise.all([carregarRecorrencias(), _aposMudanca()]);
+  });
+}
+
+export function abrirEdicao(btn) {
+  const { id, tipo, descricao, valor, dia, categoriaId } = btn.dataset;
+  const ehGasto = tipo === "gasto";
+  preencherCategorias("edit-rec-cat");
+  $("edit-rec-id").value    = id;
+  $("edit-rec-desc").value  = descricao;
+  $("edit-rec-valor").value = valor;
+  $("edit-rec-dia").value   = dia;
+  $("edit-rec-cat").value   = categoriaId;
+  $("edit-rec-cat-grupo").classList.toggle("u-hidden", !ehGasto);
+  abrirModal("modal-edit-recorrencia");
+}
+
+export async function salvarEdicao(btn) {
+  const payload = {
+    descricao: $("edit-rec-desc").value.trim(),
+    valor:     parseFloat($("edit-rec-valor").value),
+    dia:       parseInt($("edit-rec-dia").value, 10),
+  };
+  if (!$("edit-rec-cat-grupo").classList.contains("u-hidden")) {
+    payload.categoria_id = parseInt($("edit-rec-cat").value, 10);
+  }
+
+  if (!payload.descricao || !payload.valor || !payload.dia) {
+    toast("Preencha descrição, valor e dia", true);
+    return;
+  }
+
+  await comBotaoOcupado(btn, "⏳ Salvando...", async () => {
+    const resp = await apiFetch(`${API}/recorrencias/${$("edit-rec-id").value}`, {
+      method: "PUT",
+      body:   JSON.stringify(payload),
+    });
+    if (!resp.ok) {
+      toast(mensagemErro(await resp.json().catch(() => ({})), "Erro ao atualizar"), true);
+      return;
+    }
+    toast("✔ Recorrência atualizada!");
+    fecharModal("modal-edit-recorrencia");
     await Promise.all([carregarRecorrencias(), _aposMudanca()]);
   });
 }

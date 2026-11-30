@@ -113,7 +113,7 @@ export async function registrarGasto(btn) {
     });
 
     if (!resp.ok) {
-      toast(mensagemErro(await resp.json(), "Erro ao salvar"), true);
+      toast(mensagemErro(await resp.json().catch(() => ({})), "Erro ao salvar"), true);
       return;
     }
 
@@ -153,7 +153,7 @@ export async function salvarEdicao(btn) {
     });
 
     if (!resp.ok) {
-      toast(mensagemErro(await resp.json(), "Erro ao atualizar"), true);
+      toast(mensagemErro(await resp.json().catch(() => ({})), "Erro ao atualizar"), true);
       return;
     }
 

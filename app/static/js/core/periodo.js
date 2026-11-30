@@ -8,7 +8,7 @@
 
 import { el } from "./dom.js";
 
-const ANOS_PARA_TRAS = 3;
+const ANO_MINIMO = 2000;   // espelha GASTO_ANO_MIN no backend
 const inscritos = [];
 
 let mes = new Date().getMonth() + 1;
@@ -42,9 +42,10 @@ function aoTrocar(ev) {
 }
 
 export function iniciarSeletorDePeriodo() {
-  const anoAtual = new Date().getFullYear();
+  // Do ano que vem (a API aceita lançamentos até lá) ao mais antigo aceito.
+  const ultimo = new Date().getFullYear() + 1;
   seletores("ano").forEach((seletor) => {
-    for (let a = anoAtual; a >= anoAtual - ANOS_PARA_TRAS; a--) {
+    for (let a = ultimo; a >= ANO_MINIMO; a--) {
       seletor.append(el("option", { value: a, text: String(a) }));
     }
   });

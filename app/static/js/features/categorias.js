@@ -1,9 +1,13 @@
-/** Categorias: carga, selects, listagem e criação. */
+/** Categorias: carga, selects, listagem, criação, edição e exclusão. */
 
 import { API, apiFetch, apiJson, mensagemErro } from "../core/api.js";
 import { $, comBotaoOcupado, el, emptyState, render, skeleton } from "../core/dom.js";
 import { abrirModal, falhaAoCarregar, fecharModal, toast } from "../core/ui.js";
 import { fmtMoeda } from "../core/format.js";
+
+/* Limite, nome e exclusão mudam o dashboard, os alertas e a lista de gastos. */
+let _aposMudanca = () => {};
+export function aoMudarCategorias(fn) { _aposMudanca = fn; }
 
 /** Cache em memória — várias telas precisam da lista e ela muda pouco. */
 let _categorias = [];
@@ -72,6 +76,20 @@ function linhaCategoria(cat) {
     ),
     el("div", { class: "gasto-actions" },
       el("button", {
+        class: "btn btn-ghost btn-sm",
+        type:  "button",
+        text:  "✏",
+        "aria-label": `Editar categoria ${cat.nome}`,
+        data: {
+          action: "abrir-edicao-categoria",
+          id:     cat.id,
+          nome:   cat.nome,
+          icone:  cat.icone,
+          cor:    cat.cor,
+          limite: cat.limite_mensal || "",
+        },
+      }),
+      el("button", {
         class: "btn btn-danger btn-sm",
         type:  "button",
         text:  "🗑",
@@ -87,14 +105,24 @@ function linhaCategoria(cat) {
   );
 }
 
-export function abrirModalCategoria() {
-  $("mc-nome").value   = "";
-  $("mc-icone").value  = "";
-  $("mc-limite").value = "";
+const COR_PADRAO = "#10b981";
+
+/** O mesmo modal cria (sem id) e edita (com id). */
+function abrirFormulario({ id = "", nome = "", icone = "", cor = COR_PADRAO, limite = "" } = {}) {
+  $("titulo-modal-cat").textContent = id ? "Editar Categoria" : "Nova Categoria";
+  $("mc-id").value     = id;
+  $("mc-nome").value   = nome;
+  $("mc-icone").value  = icone;
+  $("mc-cor").value    = cor;
+  $("mc-limite").value = limite;
   abrirModal("modal-cat");
 }
 
+export const abrirModalCategoria = () => abrirFormulario();
+export const abrirEdicaoCategoria = (btn) => abrirFormulario(btn.dataset);
+
 export async function salvarCategoria(btn) {
+  const id = $("mc-id").value;
   const payload = {
     nome:          $("mc-nome").value.trim(),
     icone:         $("mc-icone").value || "📦",
@@ -105,19 +133,20 @@ export async function salvarCategoria(btn) {
   if (!payload.nome) { toast("Informe o nome da categoria", true); return; }
 
   await comBotaoOcupado(btn, "⏳ Salvando...", async () => {
-    const resp = await apiFetch(`${API}/categorias/`, {
-      method: "POST",
+    const resp = await apiFetch(`${API}/categorias/${id}`, {
+      method: id ? "PUT" : "POST",
       body:   JSON.stringify(payload),
     });
 
     if (!resp.ok) {
-      toast(mensagemErro(await resp.json(), "Erro ao criar categoria"), true);
+      toast(mensagemErro(await resp.json().catch(() => ({})), "Erro ao salvar a categoria"), true);
       return;
     }
 
-    toast("✔ Categoria criada!");
+    toast(id ? "✔ Categoria atualizada!" : "✔ Categoria criada!");
     fecharModal("modal-cat");
     await carregarListaCategorias();
+    await _aposMudanca();
   });
 }
 
@@ -127,4 +156,5 @@ export async function excluirCategoria(id) {
 
   toast("Categoria removida");
   await carregarListaCategorias();
+  await _aposMudanca();
 }
