@@ -286,7 +286,17 @@ pytest tests/unit/ -v
 pytest tests/integration/ -v
 ```
 
-**Cobertura atual:** 100% (449 testes passando) — a CI exige 100%.
+**Cobertura atual:** 100% (522 testes passando) — a CI exige 100%.
+
+### Fluxos no navegador
+
+```bash
+pip install -r requirements-dev.txt
+python scripts/teste_navegador.py                 # resultado no terminal
+python scripts/teste_navegador.py --fotos saida/  # também grava capturas
+```
+
+Percorre a interface num Chrome sem janela, do cadastro à exclusão da conta (incluindo recuperação de senha e o layout de celular). Sobe o próprio servidor com um banco descartável e sem chave de IA, SMTP ou Sentry. Precisa de um Chrome ou Chromium (`npx playwright install chromium`, o do sistema ou a variável `CHROME_PATH`). Roda só localmente: a CI não o executa.
 
 As chamadas à API do Groq são sempre mockadas — a suíte nunca faz requisição
 de rede nem envia e-mail de verdade, e `GROQ_API_KEY` é forçada a vazio na

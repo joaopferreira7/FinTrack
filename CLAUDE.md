@@ -18,6 +18,7 @@ pytest --cov=app --cov-report=term-missing
 TEST_DATABASE_URL=postgresql://user:senha@localhost:5432/fintrack_test pytest   # mesma suíte no Postgres
 
 ruff check .                      # lint Python (config em pyproject.toml)
+python scripts/teste_navegador.py # fluxos da interface num Chrome sem janela (local; fora da CI)
 npm ci && npm run lint            # ESLint do frontend (eslint.config.js proíbe innerHTML/insertAdjacentHTML)
 
 flask db migrate -m "descricao"   # depois de alterar app/models.py

@@ -98,6 +98,7 @@ Levantadas em 29/11/2026 lendo o código das telas, depois que a `main` recebeu 
 - [x] **7.4 Campo de emoji cortava** emojis compostos (`maxlength="2"` conta unidades UTF-16).
 - [x] **7.5 Lançamentos inalcançáveis.** O seletor de ano ia só do atual a três atrás, mas a API aceita de 2000 ao ano que vem.
 - [x] **7.6 Pequenos:** erro sem corpo JSON não mostrava aviso ao salvar gasto ou categoria; a curva do gráfico diário descia abaixo dos valores reais; o aviso de exclusão de categoria não citava as recorrências.
+- [x] **7.7 Teste da interface repetível.** O roteiro usado para verificar a fase virou `scripts/teste_navegador.py` (52 verificações; sai com erro se alguma falhar). Roda localmente; ainda não está na CI.
 
 Verificado em 29/11/2026 num Chromium headless (desktop 1440px e celular 390px), do cadastro à exclusão da conta, passando por recuperação de senha, com a IA sem chave.
 
