@@ -133,7 +133,8 @@ function renderGraficoLinha(dados) {
         borderColor:          token("--green"),
         backgroundColor:      "rgba(16,185,129,.12)",
         fill:                 true,
-        tension:              0.4,
+        // Monótona: a curva suaviza sem descer abaixo dos valores reais.
+        cubicInterpolationMode: "monotone",
         pointBackgroundColor: token("--green"),
         pointRadius:          4,
         pointHoverRadius:     6,

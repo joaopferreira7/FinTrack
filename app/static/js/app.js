@@ -71,6 +71,8 @@ registrarAcoes({
   // Recorrências
   "salvar-recorrencia":     (btn) => recorrencias.criarRecorrencia(btn),
   "alternar-recorrencia":   (btn) => recorrencias.alternarRecorrencia(btn),
+  "abrir-edicao-recorrencia":  (btn) => recorrencias.abrirEdicao(btn),
+  "salvar-edicao-recorrencia": (btn) => recorrencias.salvarEdicao(btn),
 
   // Minha conta
   "salvar-nome":             ()    => conta.salvarNome($("btn-salvar-nome")),
@@ -86,6 +88,7 @@ registrarAcoes({
 
   // Categorias
   "abrir-modal-categoria": ()    => categorias.abrirModalCategoria(),
+  "abrir-edicao-categoria": (btn) => categorias.abrirEdicaoCategoria(btn),
   "salvar-categoria":      (btn) => categorias.salvarCategoria(btn),
 
   // Alertas
@@ -120,6 +123,8 @@ const recarregarResumo = () => Promise.all([
 ]);
 gastos.aoMudarGastos(recarregarResumo);
 receitas.aoMudarReceitas(() => dashboard.carregarDashboard());
+// Limite, ícone ou exclusão de categoria aparecem no resumo e nos gastos.
+categorias.aoMudarCategorias(() => Promise.all([recarregarResumo(), gastos.carregarGastos()]));
 // Uma recorrência nova pode lançar o mês corrente na hora.
 recorrencias.aoMudarRecorrencias(recarregarResumo);
 

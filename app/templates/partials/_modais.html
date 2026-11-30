@@ -5,6 +5,8 @@
   <div class="modal">
     <h2 class="modal-title" id="titulo-modal-cat">Nova Categoria</h2>
     <div class="form-grid">
+      <input type="hidden" id="mc-id">
+
       <div class="form-group">
         <label for="mc-nome">Nome</label>
         <input type="text" id="mc-nome" maxlength="50">
@@ -13,7 +15,7 @@
       <div class="u-grid-2">
         <div class="form-group">
           <label for="mc-icone">Ícone (emoji)</label>
-          <input type="text" id="mc-icone" placeholder="🏷️" maxlength="2">
+          <input type="text" id="mc-icone" placeholder="🏷️" maxlength="10">
         </div>
         <div class="form-group">
           <label for="mc-cor">Cor</label>
@@ -154,6 +156,42 @@
     <div class="delete-actions">
       <button type="button" class="btn btn-ghost" data-action="fechar-modal" data-modal="modal-excluir-conta">Cancelar</button>
       <button type="button" class="btn btn-danger" id="btn-excluir-conta" data-action="confirmar-excluir-conta">Excluir para sempre</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-edit-recorrencia" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-edit-rec">
+  <div class="modal">
+    <h2 class="modal-title" id="titulo-modal-edit-rec">Editar Recorrência</h2>
+    <p class="ob-desc">Vale para os próximos lançamentos; os já feitos não mudam.</p>
+    <div class="form-grid">
+      <input type="hidden" id="edit-rec-id">
+
+      <div class="form-group">
+        <label for="edit-rec-desc">Descrição</label>
+        <input type="text" id="edit-rec-desc" maxlength="200">
+      </div>
+
+      <div class="u-grid-2">
+        <div class="form-group">
+          <label for="edit-rec-valor">Valor (R$)</label>
+          <input type="number" id="edit-rec-valor" step="0.01" min="0" inputmode="decimal">
+        </div>
+        <div class="form-group">
+          <label for="edit-rec-dia">Dia do mês</label>
+          <input type="number" id="edit-rec-dia" min="1" max="31" step="1" inputmode="numeric">
+        </div>
+      </div>
+
+      <div class="form-group" id="edit-rec-cat-grupo">
+        <label for="edit-rec-cat">Categoria</label>
+        <select id="edit-rec-cat"></select>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" data-action="salvar-edicao-recorrencia">Salvar</button>
+        <button type="button" class="btn btn-ghost" data-action="fechar-modal" data-modal="modal-edit-recorrencia">Cancelar</button>
+      </div>
     </div>
   </div>
 </div>

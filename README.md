@@ -18,11 +18,12 @@ O FinTrack é uma aplicação web de controle financeiro pessoal que permite reg
 - **Multi-usuário** — cada usuário acessa apenas seus próprios dados
 - **Dashboard financeiro** com receitas, gastos e saldo do mês, comparação com o mês anterior (▲/▼ %) e gráficos de evolução diária e por categoria
 - **Receitas** (salário, freela, vendas) para saber quanto sobrou ou faltou no mês
-- **Lançamentos recorrentes** — aluguel, assinaturas e salário são lançados sozinhos todo mês (o dia 31 vira o último dia de meses mais curtos)
+- **Lançamentos recorrentes** — aluguel, assinaturas e salário são lançados sozinhos todo mês (o dia 31 vira o último dia de meses mais curtos); dá para editar, pausar e remover
+- **Categorias personalizáveis** — criar, editar (nome, emoji, cor e limite mensal) e excluir
 - **Busca e paginação** nas listas de gastos e receitas
 - **Exportação em CSV** no formato do Excel brasileiro (`;`, vírgula decimal), protegida contra CSV injection
 - **Minha conta** — editar nome, trocar senha (derruba as outras sessões), exportar todos os dados em JSON e excluir a conta (LGPD, art. 18)
-- **Alertas automáticos** quando 80% ou 100% do limite mensal é atingido
+- **Alertas automáticos** quando 80% ou 100% do limite mensal é atingido, ao lançar um gasto ou ao baixar o limite
 - **Onboarding inteligente** — IA sugere limites personalizados com base no salário e objetivo financeiro
 - **Chat com IA** (FinBot) para tirar dúvidas e receber dicas financeiras
 - **Análise mensal por IA** com avaliação, pontos críticos e sugestões de economia
@@ -285,7 +286,17 @@ pytest tests/unit/ -v
 pytest tests/integration/ -v
 ```
 
-**Cobertura atual:** 100% (449 testes passando) — a CI exige 100%.
+**Cobertura atual:** 100% (522 testes passando) — a CI exige 100%.
+
+### Fluxos no navegador
+
+```bash
+pip install -r requirements-dev.txt
+python scripts/teste_navegador.py                 # resultado no terminal
+python scripts/teste_navegador.py --fotos saida/  # também grava capturas
+```
+
+Percorre a interface num Chrome sem janela, do cadastro à exclusão da conta (incluindo recuperação de senha e o layout de celular). Sobe o próprio servidor com um banco descartável e sem chave de IA, SMTP ou Sentry. Precisa de um Chrome ou Chromium (`npx playwright install chromium`, o do sistema ou a variável `CHROME_PATH`). Roda só localmente: a CI não o executa.
 
 As chamadas à API do Groq são sempre mockadas — a suíte nunca faz requisição
 de rede nem envia e-mail de verdade, e `GROQ_API_KEY` é forçada a vazio na
@@ -376,8 +387,8 @@ Não há agendador: os lançamentos pendentes são criados ao abrir o dashboard 
 | `GET`  | `/categorias/` | Listar |
 | `GET`  | `/categorias/{id}` | Obter |
 | `POST` | `/categorias/` | Criar (`nome`, `icone?`, `cor?`, `limite_mensal?`) |
-| `PUT`  | `/categorias/{id}` | Atualizar |
-| `DELETE` | `/categorias/{id}` | Remover (apaga os gastos dela) |
+| `PUT`  | `/categorias/{id}` | Atualizar (mudar o limite reavalia o alerta do mês atual) |
+| `DELETE` | `/categorias/{id}` | Remover (apaga os gastos e as recorrências dela) |
 
 ### Dashboard e alertas
 

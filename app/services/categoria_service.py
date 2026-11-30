@@ -4,6 +4,8 @@ from __future__ import annotations
 from app.exceptions import ConflictError
 from app.models import Categoria
 from app.repositories.categoria import CategoriaRepository
+from app.services.gasto_service import GastoService
+from app.utils import hoje_local
 
 
 class CategoriaService:
@@ -34,6 +36,7 @@ class CategoriaService:
 
     def atualizar(self, id: int, usuario_id: int, dados: dict) -> dict:
         cat = self._repo.get_by_id_or_404(id, usuario_id)
+        limite_anterior = float(cat.limite_mensal or 0)
 
         if "nome" in dados:
             novo_nome   = dados["nome"].strip()
@@ -47,6 +50,12 @@ class CategoriaService:
         if "limite_mensal" in dados: cat.limite_mensal = dados["limite_mensal"]
 
         self._repo.commit()
+
+        # Um limite menor pode já estar estourado pelo que se gastou neste mês.
+        if float(cat.limite_mensal or 0) != limite_anterior:
+            hoje = hoje_local()
+            GastoService().verificar_limite_da_categoria(cat, hoje.month, hoje.year)
+
         return cat.to_dict()
 
     def deletar(self, id: int, usuario_id: int) -> None:

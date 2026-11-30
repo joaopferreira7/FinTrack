@@ -18,6 +18,7 @@ pytest --cov=app --cov-report=term-missing
 TEST_DATABASE_URL=postgresql://user:senha@localhost:5432/fintrack_test pytest   # mesma suíte no Postgres
 
 ruff check .                      # lint Python (config em pyproject.toml)
+python scripts/teste_navegador.py # fluxos da interface num Chrome sem janela (local; fora da CI)
 npm ci && npm run lint            # ESLint do frontend (eslint.config.js proíbe innerHTML/insertAdjacentHTML)
 
 flask db migrate -m "descricao"   # depois de alterar app/models.py
@@ -38,7 +39,7 @@ Fluxo de uma requisição: **rota (`app/api/v1/`) → service (`app/services/`) 
 - **Magic numbers** (percentuais de alerta, limites de tokens da IA, anos mínimos) ficam em `app/constants.py`.
 - **Revogação de sessão:** os tokens JWT carregam o claim `tv` = `usuarios.token_version`. O `user_lookup_loader` em `create_app` compara esse claim com o banco a cada requisição. Incrementar `token_version` (reset de senha, desativação) derruba na hora todos os tokens, inclusive o refresh.
 - **Datas e horas:** instantes (`criado_em`, expirações) são guardados em UTC naive (`utcnow`) e saem da API com offset (`iso_utc`). Datas de calendário ("hoje", mês atual, recorrências) usam `hoje_local()`, no fuso `FUSO_DO_NEGOCIO`. Nunca use `date.today()` nem `utcnow().date()`, inclusive nos testes; para fixar o relógio, faça monkeypatch de `app.utils._relogio`.
-- **Alertas** são gerados em `GastoService._verificar_limite` depois do commit do gasto (80% → `aviso`, 100% → `critico`).
+- **Alertas** são gerados em `GastoService.verificar_limite_da_categoria` (80% → `aviso`, 100% → `critico`), depois do commit de um gasto ou de uma mudança de limite. No máximo um por (categoria, mês, nível, limite).
 - **IA:** `IAService` chama a API do Groq direto com `requests.post` (não há SDK). Os prompts ficam em `app/prompts/*.txt`, carregados por `_load_prompt`. Sem `GROQ_API_KEY`, `_chamar_groq` não chama a API e devolve um texto de aviso (status 200), em vez de dar erro. Os endpoints de IA têm `@limiter.limit` próprio, mais apertado.
 - **E-mail de reset:** com `MAIL_USERNAME` vazio, o link de reset é impresso no console em vez de ser enviado.
 - **Config** (`config.py`) é escolhida por `FLASK_ENV`. Em produção, `SECRET_KEY`, `JWT_SECRET_KEY` e `DATABASE_URL` são obrigatórias, e a app não sobe sem elas. `TRUSTED_PROXY_COUNT` liga o `ProxyFix`: deixe 0 sem proxy real, senão o cliente consegue forjar o IP do rate limit.

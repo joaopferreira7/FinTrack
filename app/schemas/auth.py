@@ -1,7 +1,7 @@
 """Schemas de autenticação, incluindo recuperação de senha."""
 import re
 
-from marshmallow import Schema, ValidationError, fields, validate, validates
+from marshmallow import Schema, ValidationError, fields, pre_load, validate, validates
 
 from app.constants import USER_EMAIL_MAX, USER_NOME_MAX, USER_SENHA_MAX, USER_SENHA_MIN
 from app.schemas.base import BaseSchema
@@ -21,6 +21,13 @@ class RegistroSchema(BaseSchema):
     nome  = fields.Str(required=True, validate=validate.Length(min=2, max=USER_NOME_MAX))
     email = fields.Email(required=True, validate=validate.Length(max=USER_EMAIL_MAX))
     senha = fields.Str(required=True, validate=validate.Length(min=USER_SENHA_MIN, max=USER_SENHA_MAX), load_only=True)
+
+    @pre_load
+    def _strip_nome(self, data, **_):
+        # Antes de validar: um nome só de espaços passava no min=2.
+        if isinstance(data, dict) and isinstance(data.get("nome"), str):
+            data = {**data, "nome": data["nome"].strip()}
+        return data
 
     @validates("email")
     def validate_email(self, value: str):

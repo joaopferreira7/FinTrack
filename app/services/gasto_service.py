@@ -11,7 +11,7 @@ from decimal import Decimal
 from app.constants import CAT_ALERTA_PCT_AVISO, CAT_ALERTA_PCT_CRITICO
 from app.exceptions import NotFoundError
 from app.extensions import db
-from app.models import Alerta, Gasto
+from app.models import Alerta, Categoria, Gasto
 from app.repositories.alerta import AlertaRepository
 from app.repositories.categoria import CategoriaRepository
 from app.repositories.gasto import GastoRepository
@@ -97,12 +97,16 @@ class GastoService:
         Roda depois do commit do gasto, de propósito: um alerta é um efeito
         colateral informativo — se falhar, o gasto do usuário já está salvo.
         """
-        cat = gasto.categoria
-        if not cat or not cat.limite_mensal or float(cat.limite_mensal) <= 0:
+        if gasto.categoria:
+            self.verificar_limite_da_categoria(gasto.categoria, gasto.data.month, gasto.data.year)
+
+    def verificar_limite_da_categoria(self, cat: Categoria, mes: int, ano: int) -> None:
+        """Gera o alerta do mês se o consumo da categoria pedir um ainda não emitido."""
+        if not cat.limite_mensal or float(cat.limite_mensal) <= 0:
             return
 
         total  = float(self._gastos.total_por_categoria_no_periodo(
-            gasto.usuario_id, cat.id, gasto.data.month, gasto.data.year
+            cat.usuario_id, cat.id, mes, ano
         ))
         limite = float(cat.limite_mensal)
         pct    = (total / limite) * 100
@@ -112,18 +116,18 @@ class GastoService:
             return
 
         mensagem, tipo = aviso
-        mes, ano = gasto.data.month, gasto.data.year
 
-        # Um alerta por (categoria, mês, nível): já avisado neste nível — ou
-        # num mais grave — não avisa de novo a cada lançamento.
+        # Um alerta por (categoria, mês, nível, limite): já avisado neste nível —
+        # ou num mais grave — não avisa de novo a cada lançamento. Mudar o
+        # limite recomeça a contagem.
         if self._alertas.existe_para_periodo(
-            gasto.usuario_id, cat.id, mes, ano, _NIVEIS_QUE_COBREM[tipo]
+            cat.usuario_id, cat.id, mes, ano, _NIVEIS_QUE_COBREM[tipo], cat.limite_mensal
         ):
             return
 
         db.session.add(Alerta(
-            usuario_id=gasto.usuario_id, mensagem=mensagem, tipo=tipo,
-            categoria_id=cat.id, mes=mes, ano=ano,
+            usuario_id=cat.usuario_id, mensagem=mensagem, tipo=tipo,
+            categoria_id=cat.id, mes=mes, ano=ano, limite=cat.limite_mensal,
         ))
         db.session.commit()
 
