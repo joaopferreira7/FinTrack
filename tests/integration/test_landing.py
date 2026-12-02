@@ -42,6 +42,20 @@ def test_convite_para_criar_conta_nao_espera_o_fim_da_pagina(html):
 def test_landing_tem_metadados_de_compartilhamento(html):
     assert 'property="og:title"' in html
     assert 'property="og:description"' in html
+    assert 'property="og:image" content="http://localhost/static/landing/og.png"' in html
+    assert 'name="twitter:card" content="summary_large_image"' in html
+
+
+def test_imagem_de_compartilhamento_e_favicon_existem(client, html):
+    assert 'rel="icon"' in html
+    for caminho in ("/static/landing/og.png", "/static/favicon.svg"):
+        assert client.get(caminho).status_code == 200
+
+
+def test_rotulos_decorativos_nao_voltam(html):
+    """O `.rotulo` só legenda dado de demonstração: nunca antecede um título."""
+    for trecho in re.findall(r'<(?:p|figcaption) class="rotulo">[^<]*', html):
+        assert "demonstração" in trecho or "limite de" in trecho
 
 
 def test_spa_continua_em_raiz(client):

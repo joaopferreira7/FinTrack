@@ -104,7 +104,13 @@ export async function login(btn) {
 
   await comBotaoOcupado(btn, "Entrando...", async () => {
     const { resp, dados } = await postPublico("/auth/login", { email, senha });
-    if (!resp.ok) { erro.textContent = mensagemErro(dados, "Erro ao fazer login."); return; }
+    if (!resp.ok) {
+      erro.textContent = mensagemErro(dados, "Erro ao fazer login.");
+      // O botão fica desabilitado durante o envio e o navegador tira o foco dele:
+      // sem isto, quem usa teclado volta ao início da página a cada erro.
+      $("auth-senha").focus();
+      return;
+    }
     entrarNaAplicacao(dados);
   });
 }
@@ -129,8 +135,12 @@ export async function registrar(btn) {
     if (resp.ok) { entrarNaAplicacao(dados); return; }
 
     const doServidor = errosDoServidor(resp, dados, { nome: "reg-nome", email: "reg-email", senha: "reg-senha" });
-    if (doServidor) mostrarErrosDosCampos(doServidor);
-    else erro.textContent = mensagemErro(dados, "Erro ao criar conta.");
+    if (doServidor) {
+      mostrarErrosDosCampos(doServidor);
+    } else {
+      erro.textContent = mensagemErro(dados, "Erro ao criar conta.");
+      $("reg-senha").focus();   // mesmo motivo do login: o botão perdeu o foco ao ser desabilitado
+    }
   });
 }
 

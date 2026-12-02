@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="FinTrack">
+  <rect width="64" height="64" rx="14" fill="#0b7a55"/>
+  <!-- Três barras que sobem: o mês enchendo até o limite. -->
+  <rect x="14" y="36" width="10" height="14" rx="2.5" fill="#f5f1e6"/>
+  <rect x="27" y="26" width="10" height="24" rx="2.5" fill="#f5f1e6"/>
+  <rect x="40" y="14" width="10" height="36" rx="2.5" fill="#f5f1e6"/>
+</svg>

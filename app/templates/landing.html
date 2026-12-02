@@ -9,7 +9,14 @@
   <meta property="og:locale" content="pt_BR">
   <meta property="og:site_name" content="FinTrack">
   <meta property="og:title" content="FinTrack — veja o mês antes que ele acabe">
+  <meta property="og:url" content="{{ url_for('views.landing', _external=True) }}">
+  <meta property="og:image" content="{{ url_for('static', filename='landing/og.png', _external=True) }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Painel do FinTrack com receitas, gastos e saldo de um mês de demonstração">
+  <meta name="twitter:card" content="summary_large_image">
   <meta property="og:description" content="Controle financeiro pessoal que avisa quando uma categoria está chegando no limite, enquanto ainda dá tempo de ajustar.">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#f5f1e6">
 
@@ -52,11 +59,6 @@
   <p class="regua__legenda"><span id="regua-dia">1</span>/{{ demo.dias_no_mes }}</p>
 </aside>
 
-{# O convite acompanha a rolagem: o cabeçalho sai de vista com a primeira cena, e
-   quem se convence no pico não precisa chegar ao fim para agir. Nasce oculto
-   (sem JS continua só o cabeçalho e o fechamento). #}
-<a class="cta-fixo" id="cta-fixo" href="/#criar-conta">Criar conta grátis</a>
-
 <main>
 
 {# ═══ 1 · O mês de relance ═══════════════════════════════════════════ #}
@@ -71,7 +73,6 @@
 
   <div class="abertura__grade">
     <div class="abertura__texto">
-      <p class="rotulo" data-fx="surgir">Controle financeiro pessoal</p>
       <h1 class="titulo-xl" data-fx="palavras" data-fx-duracao="1000">Veja o mês antes que ele acabe.</h1>
       <p class="lead" data-fx="subir" data-fx-atraso="700">
         O FinTrack junta gastos, receitas e limites num lugar só e avisa quando uma
@@ -104,7 +105,6 @@
 <section class="cena lancar" id="lancar" data-fx-fundo="#f5f1e6" data-fx-tinta="#14231c">
   <div class="lancar__grade">
     <div class="lancar__texto">
-      <p class="rotulo" data-fx="surgir">Registrar</p>
       <h2 data-fx="subir">Anotar um gasto leva alguns segundos.</h2>
       <p class="lead" data-fx="subir" data-fx-atraso="120">
         Descrição, valor e categoria. O FinTrack soma no mês, compara com o limite
@@ -206,7 +206,6 @@
 <section class="cena ia" id="ia" data-fx-fundo="#14231c" data-fx-tinta="#f5f1e6">
   <div class="ia__grade">
     <div class="ia__texto">
-      <p class="rotulo" data-fx="surgir">FinBot</p>
       <h2 data-fx="subir">Sem planilha para interpretar.</h2>
       <p class="lead" data-fx="subir" data-fx-atraso="120">
         Peça a análise do mês ou converse com o FinBot. Ele lê os seus números e
@@ -225,7 +224,6 @@
 <section class="cena dados" id="dados" data-fx-fundo="#f5f1e6" data-fx-tinta="#14231c">
   <div class="dados__grade">
     <div class="dados__titulo">
-      <p class="rotulo" data-fx="surgir">Privacidade</p>
       <h2 data-fx="esquerda">Seus dados são seus.</h2>
       <p class="lead" data-fx="esquerda" data-fx-atraso="120">E dá para levar tudo embora quando quiser.</p>
     </div>
@@ -251,7 +249,6 @@
 <section class="cena bastidores" id="bastidores" data-fx-fundo="#f5f1e6" data-fx-tinta="#14231c">
   <div class="bastidores__grade">
     <div class="bastidores__texto">
-      <p class="rotulo" data-fx="surgir">Para quem avalia o projeto</p>
       <h2 data-fx="subir">Por baixo da tela, o projeto é de verdade.</h2>
       <p class="lead" data-fx="subir" data-fx-atraso="120">
         API em camadas, isolamento entre usuários, sessões revogáveis e o mesmo
@@ -305,5 +302,11 @@
 </section>
 
 </main>
+
+{# O convite acompanha a rolagem: o cabeçalho sai de vista com a primeira cena, e
+   quem se convence no pico não precisa chegar ao fim para agir. Nasce oculto
+   (sem JS continua só o cabeçalho e o fechamento). Fica no fim do documento para
+   o teclado chegar ao conteúdo antes dele. #}
+<a class="cta-fixo" id="cta-fixo" href="/#criar-conta">Criar conta grátis</a>
 </body>
 </html>

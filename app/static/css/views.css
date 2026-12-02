@@ -90,6 +90,7 @@
   border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg);
 }
 
+.auth-nota { text-align: center; font-size: var(--fs-sm); color: var(--muted); margin-top: calc(var(--sp-2) * -1); text-wrap: balance; }
 .auth-switch { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 var(--sp-1); font-size: var(--fs-sm); color: var(--muted); }
 .auth-link {
   background: none;
@@ -229,12 +230,13 @@
   align-items: flex-start;
   padding: var(--sp-4) var(--sp-5);
   border-radius: var(--r-md);
-  border-left: 4px solid var(--muted);
+  /* A gravidade vem da borda inteira e do tom do fundo, não de uma barra lateral. */
+  border: 1px solid var(--border-strong);
   background: var(--bg-card);
 }
-.alerta-item.critico { border-left-color: var(--red); }
-.alerta-item.aviso   { border-left-color: var(--yellow); }
-.alerta-item.info    { border-left-color: var(--blue); }
+.alerta-item.critico { border-color: var(--red);    background: var(--red-soft); }
+.alerta-item.aviso   { border-color: var(--yellow); background: var(--yellow-soft); }
+.alerta-item.info    { border-color: var(--blue);   background: var(--blue-soft); }
 .alerta-item.lido    { opacity: .45; }
 .alerta-body { flex: 1; min-width: 0; }
 .alerta-msg  { font-size: var(--fs-base); overflow-wrap: anywhere; }
