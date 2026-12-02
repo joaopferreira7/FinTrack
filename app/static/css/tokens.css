@@ -9,51 +9,72 @@
    ═══════════════════════════════════════════════════════════ */
 
 :root {
-  /* ── Superfícies (escuro → claro) ── */
-  --bg:         #080d17;   /* fundo da aplicação */
-  --bg2:        #0e1525;   /* cartões, sidebar   */
-  --bg3:        #141d30;   /* inputs, hover      */
+  color-scheme: light;
+
+  /* ── Superfícies (papel → mais fundo) ──
+     Mesma paleta da landing (/inicio): papel creme, superfícies quase
+     brancas, tinta verde-preta. */
+  --bg:         #f5f1e6;   /* fundo da aplicação */
+  --bg2:        #fbf8f0;   /* cartões, sidebar   */
+  --bg3:        #ece6d6;   /* inputs, hover      */
   --bg-card:    var(--bg2);
   --bg-hover:   var(--bg3);
-  --border:     #1e2d47;
-  --border-strong: #2b3d5c;
+  --border:     #ddd6c4;
+  --border-strong: #c4bca6;
+  --field:         #fffdf9;   /* campo de formulário: mais claro que o cartão */
+  --field-border:  #8c8672;   /* borda do campo, ≥3:1 sobre o cartão (WCAG 1.4.11) */
 
-  /* ── Texto ── */
-  --text:           #e2e8f0;
+  /* ── Texto (todos com contraste ≥ 4,5:1 sobre --bg2) ── */
+  --text:           #14231c;
   --fg:             var(--text);   /* alias histórico */
-  --text-secondary: #94a3b8;
-  --muted:          #64748b;
+  --text-secondary: #3f4d45;
+  --muted:          #5c6a62;
 
-  /* ── Cores semânticas ── */
-  --green:     #10b981;
-  --green-dim: #065f46;
-  --green-hi:  #34d399;
-  --yellow:    #f59e0b;
-  --red:       #ef4444;
-  --blue:      #3b82f6;
+  /* ── Cores semânticas ──
+     --green/--yellow/--red/--blue são as versões seguras para TEXTO e botão
+     sobre o papel claro. As "-vivo" ficam para o que é preenchimento:
+     barras, faixas dos cartões, gráficos. */
+  --green:     #0b7a55;
+  --green-hi:  #09684a;   /* hover, foco, item ativo */
+  --green-dim: #d3e8dc;   /* fundo de item ativo e balão do usuário */
+  --yellow:    #a15207;
+  --red:       #b42318;
+  --blue:      #1d4ed8;
+
+  --green-vivo:  #10b981;
+  --yellow-vivo: #f59e0b;
+  --red-vivo:    #ef4444;
+  --blue-vivo:   #3b82f6;
 
   /* Versões translúcidas — usadas em fundos de destaque.
      color-mix evita ter que manter um rgba() paralelo a cada cor. */
-  --green-soft:  color-mix(in srgb, var(--green)  12%, transparent);
-  --green-soft2: color-mix(in srgb, var(--green)  20%, transparent);
-  --red-soft:    color-mix(in srgb, var(--red)    12%, transparent);
-  --yellow-soft: color-mix(in srgb, var(--yellow) 12%, transparent);
-  --blue-soft:   color-mix(in srgb, var(--blue)   12%, transparent);
+  --green-soft:  color-mix(in srgb, var(--green-vivo)  14%, transparent);
+  --green-soft2: color-mix(in srgb, var(--green-vivo)  24%, transparent);
+  --red-soft:    color-mix(in srgb, var(--red-vivo)    12%, transparent);
+  --yellow-soft: color-mix(in srgb, var(--yellow-vivo) 14%, transparent);
+  --blue-soft:   color-mix(in srgb, var(--blue-vivo)   12%, transparent);
+
+  /* O canvas do Chart.js não lê color-mix de forma confiável: o preenchimento
+     do gráfico de linha é um rgba() de verdade. */
+  --chart-fill: rgba(16, 185, 129, .16);
+
+  --overlay:    rgba(20, 35, 28, .5);
 
   /* ── Tipografia ──
-     Syne é uma fonte de display: ótima em títulos, cansativa em
-     tabelas de números. Fica nos títulos; o corpo usa Inter. */
-  --display: 'Syne', system-ui, sans-serif;
-  --sans:    'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --mono:    'DM Mono', ui-monospace, 'SF Mono', Consolas, monospace;
+     Mesma dupla da landing: Fraunces nos títulos e números grandes,
+     Instrument Sans no resto. Os números usam tabular-nums (base.css),
+     então --mono deixou de ser uma fonte monoespaçada. */
+  --display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --sans:    'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono:    var(--sans);
 
-  --fs-xs:   11px;
-  --fs-sm:   12px;
-  --fs-base: 14px;
-  --fs-md:   15px;
+  --fs-xs:   12px;
+  --fs-sm:   13px;
+  --fs-base: 15px;
+  --fs-md:   16px;
   --fs-lg:   18px;
-  --fs-xl:   22px;
-  --fs-2xl:  28px;
+  --fs-xl:   24px;
+  --fs-2xl:  32px;
 
   /* ── Espaçamento (escala de 4px) ── */
   --sp-1:  4px;
@@ -74,9 +95,9 @@
   --r-full: 999px;
 
   /* ── Sombras ── */
-  --shadow-md: 0 8px 24px rgba(0,0,0,.28);
-  --shadow-lg: 0 16px 48px rgba(0,0,0,.35);
-  --shadow-xl: 0 24px 64px rgba(0,0,0,.5);
+  --shadow-md: 0 8px 24px rgba(20,35,28,.10);
+  --shadow-lg: 0 16px 48px rgba(20,35,28,.14);
+  --shadow-xl: 0 24px 64px rgba(20,35,28,.2);
 
   /* ── Movimento ── */
   --t-fast: .15s ease;

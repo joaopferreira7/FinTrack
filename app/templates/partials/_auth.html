@@ -1,10 +1,25 @@
 {# Tela de autenticação — visível antes do login. #}
 <div id="auth-container" class="u-hidden">
+
+  {# Só aparece em telas largas: repete a promessa da página /inicio para o
+     cadastro não parecer outro produto. Sem número nem exemplo inventado:
+     cada linha descreve algo que o app faz de verdade. #}
+  <aside class="auth-lado">
+    <a class="auth-lado-logo" href="/inicio" aria-label="FinTrack — conhecer o produto">Fin<span>Track</span></a>
+    <p class="auth-lado-titulo">Veja o mês antes que ele acabe.</p>
+    <ul class="auth-lado-lista">
+      <li>Avisa aos 80% e aos 100% do limite de cada categoria.</li>
+      <li>Lança sozinho o que se repete todo mês.</li>
+      <li>Explica o mês com IA, em português simples.</li>
+    </ul>
+    <a class="auth-lado-link" href="/inicio">Ver como funciona</a>
+  </aside>
+
   <div class="auth-wrapper">
 
     <div class="auth-brand">
       <div class="auth-logo">Fin<span>Track</span></div>
-      <p class="auth-tagline">Controle financeiro inteligente</p>
+      <p class="auth-tagline">Veja o mês antes que ele acabe.</p>
     </div>
 
     <section id="form-login" class="auth-card" aria-labelledby="titulo-login">
@@ -14,13 +29,21 @@
       <div class="auth-field">
         <label for="auth-email">E-mail</label>
         <input type="email" id="auth-email" placeholder="seu@email.com"
-               autocomplete="email" data-action-enter="login">
+               autocomplete="email" data-action-enter="login"
+               aria-describedby="auth-email-erro">
+        <p class="auth-campo-erro" id="auth-email-erro"></p>
       </div>
 
       <div class="auth-field">
         <label for="auth-senha">Senha</label>
-        <input type="password" id="auth-senha" placeholder="••••••••"
-               autocomplete="current-password" data-action-enter="login">
+        <div class="auth-senha-linha">
+          <input type="password" id="auth-senha" placeholder="Sua senha"
+                 autocomplete="current-password" data-action-enter="login"
+                 aria-describedby="auth-senha-erro">
+          <button type="button" class="auth-olho" data-action="alternar-senha"
+                  data-alvo="auth-senha" aria-pressed="false" aria-label="Mostrar senha">Mostrar</button>
+        </div>
+        <p class="auth-campo-erro" id="auth-senha-erro"></p>
       </div>
 
       {# O backend implementa recuperação de senha desde sempre; faltava
@@ -45,29 +68,52 @@
 
       <div class="auth-field">
         <label for="reg-nome">Nome</label>
-        <input type="text" id="reg-nome" placeholder="Seu nome" autocomplete="name">
+        <input type="text" id="reg-nome" placeholder="Como você quer ser chamado"
+               autocomplete="name" data-action-enter="registrar"
+               aria-describedby="reg-nome-erro">
+        <p class="auth-campo-erro" id="reg-nome-erro"></p>
       </div>
 
       <div class="auth-field">
         <label for="reg-email">E-mail</label>
-        <input type="email" id="reg-email" placeholder="seu@email.com" autocomplete="email">
+        <input type="email" id="reg-email" placeholder="seu@email.com"
+               autocomplete="email" data-action-enter="registrar"
+               aria-describedby="reg-email-erro">
+        <p class="auth-campo-erro" id="reg-email-erro"></p>
       </div>
 
       <div class="auth-field">
         <label for="reg-senha">Senha</label>
-        <input type="password" id="reg-senha" placeholder="Mínimo 8 caracteres com letras e números"
-               autocomplete="new-password" data-action-enter="registrar">
+        <div class="auth-senha-linha">
+          <input type="password" id="reg-senha" placeholder="Crie uma senha"
+                 autocomplete="new-password" data-action-enter="registrar"
+                 aria-describedby="reg-senha-regras reg-senha-erro">
+          <button type="button" class="auth-olho" data-action="alternar-senha"
+                  data-alvo="reg-senha" aria-pressed="false" aria-label="Mostrar senha">Mostrar</button>
+        </div>
+        <ul class="auth-regras" id="reg-senha-regras">
+          <li data-regra="tamanho">8 ou mais caracteres</li>
+          <li data-regra="letra">Uma letra</li>
+          <li data-regra="numero">Um número</li>
+        </ul>
+        <p class="auth-campo-erro" id="reg-senha-erro"></p>
       </div>
 
       <button type="button" id="btn-registrar" class="btn btn-primary btn-block btn-lg" data-action="registrar">
         Criar conta
       </button>
 
+      {# A página /inicio promete isso; a promessa se repete onde a pessoa entrega o e-mail. #}
+      <p class="auth-nota">Seus dados são seus: você exporta ou apaga a conta quando quiser.</p>
+
       <p class="auth-switch">
         Já tem conta?
         <button type="button" class="auth-link" data-action="form-login">Entrar</button>
       </p>
     </section>
+
+    {# Em telas largas o painel da esquerda já leva a /inicio; aqui é a volta no celular e no tablet. #}
+    <a class="auth-volta" href="/inicio">Ver como funciona</a>
 
   </div>
 </div>

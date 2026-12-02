@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FinTrack — veja o mês antes que ele acabe</title>
+  <meta name="description" content="FinTrack: controle financeiro pessoal que avisa quando uma categoria está chegando no limite, enquanto ainda dá tempo de ajustar, e explica o mês com IA.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="FinTrack">
+  <meta property="og:title" content="FinTrack — veja o mês antes que ele acabe">
+  <meta property="og:url" content="{{ url_for('views.landing', _external=True) }}">
+  <meta property="og:image" content="{{ url_for('static', filename='landing/og.png', _external=True) }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Painel do FinTrack com receitas, gastos e saldo de um mês de demonstração">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:description" content="Controle financeiro pessoal que avisa quando uma categoria está chegando no limite, enquanto ainda dá tempo de ajustar.">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f5f1e6">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Instrument+Sans:wght@400;500;600&display=swap">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='landing/sites-incriveis.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='landing/landing.css') }}">
+
+  {# Motor de rolagem (arquivo da skill, sem edição) e o código desta página.
+     Nada inline: a CSP do app só aceita script-src 'self'. #}
+  <script src="{{ url_for('static', filename='landing/sites-incriveis.js') }}" defer></script>
+  <script type="module" src="{{ url_for('static', filename='js/landing/assinatura.js') }}"></script>
+</head>
+<body>
+
+{# Dados do mês de demonstração para o calendário. type="application/json" não executa. #}
+<script type="application/json" id="demo-dados">{{ demo|tojson }}</script>
+
+{# ── O calendário: a assinatura da página ─────────────────────────────── #}
+<aside class="regua" id="regua" aria-hidden="true" data-dia-lancar="{{ dia_lancar }}">
+  <div class="regua__trilho" id="regua-trilho">
+    <ol class="regua__dias">
+      {% for d in range(1, demo.dias_no_mes + 1) %}
+      <li class="regua__dia{% if d == 1 or d % 5 == 0 %} regua__dia--marco{% endif %}" data-dia="{{ d }}">
+        <span class="regua__pontos">
+          {% for g in lancamentos if g.dia == d %}
+          <i class="regua__ponto{% if g.alimentacao %} regua__ponto--alim{% endif %}"></i>
+          {% endfor %}
+        </span>
+        <span class="regua__num">{% if d == 1 or d % 5 == 0 %}{{ d }}{% endif %}</span>
+        <i class="regua__tique"></i>
+      </li>
+      {% endfor %}
+    </ol>
+    <div class="regua__marca" id="regua-marca"></div>
+  </div>
+  <p class="regua__legenda"><span id="regua-dia">1</span>/{{ demo.dias_no_mes }}</p>
+</aside>
+
+<main>
+
+{# ═══ 1 · O mês de relance ═══════════════════════════════════════════ #}
+<section class="cena abertura" id="abertura" data-fx-fundo="#f5f1e6" data-fx-tinta="#14231c">
+  <header class="topo">
+    <a class="marca" href="/inicio" aria-label="FinTrack">Fin<span>Track</span></a>
+    <nav class="topo__acoes" aria-label="Acesso">
+      <a class="topo__entrar" href="/">Entrar</a>
+      <a class="topo__criar" href="/#criar-conta">Criar conta<span class="so-largo"> grátis</span></a>
+    </nav>
+  </header>
+
+  <div class="abertura__grade">
+    <div class="abertura__texto">
+      <h1 class="titulo-xl" data-fx="palavras" data-fx-duracao="1000">Veja o mês antes que ele acabe.</h1>
+      <p class="lead" data-fx="subir" data-fx-atraso="700">
+        O FinTrack junta gastos, receitas e limites num lugar só e avisa quando uma
+        categoria está chegando no teto, enquanto ainda dá tempo de mudar o rumo.
+      </p>
+    </div>
+
+    <figure class="mes" data-fx="crescer" data-fx-atraso="350">
+      <figcaption class="rotulo">O mês de relance · dados de demonstração</figcaption>
+      <dl class="mes__lista">
+        <div class="mes__linha">
+          <dt>Receitas</dt>
+          <dd><span data-fx="contar" data-fx-fim="{{ demo.receitas }}" data-fx-decimais="2" data-fx-prefixo="R$ " data-fx-duracao="1900">{{ receitas_txt }}</span></dd>
+        </div>
+        <div class="mes__linha">
+          <dt>Gastos</dt>
+          <dd><span data-fx="contar" data-fx-fim="{{ demo.gastos }}" data-fx-decimais="2" data-fx-prefixo="R$ " data-fx-duracao="1900">{{ gastos_txt }}</span></dd>
+        </div>
+        <div class="mes__linha mes__linha--saldo">
+          <dt>Sobrou</dt>
+          <dd><span data-fx="contar" data-fx-fim="{{ demo.saldo }}" data-fx-decimais="2" data-fx-prefixo="R$ " data-fx-duracao="2300">{{ saldo_txt }}</span></dd>
+        </div>
+      </dl>
+      <p class="mes__rodape">{{ demo.transacoes }} lançamentos em novembro</p>
+    </figure>
+  </div>
+</section>
+
+{# ═══ 2 · Lançar um gasto ═════════════════════════════════════════════ #}
+<section class="cena lancar" id="lancar" data-fx-fundo="#f5f1e6" data-fx-tinta="#14231c">
+  <div class="lancar__grade">
+    <div class="lancar__texto">
+      <h2 data-fx="subir">Anotar um gasto leva alguns segundos.</h2>
+      <p class="lead" data-fx="subir" data-fx-atraso="120">
+        Descrição, valor e categoria. O FinTrack soma no mês, compara com o limite
+        e guarda o lançamento no dia certo.
+      </p>
+    </div>
+
+    <div class="lancar__palco">
+      <figure class="formulario" data-fx="esquerda" aria-label="Exemplo de lançamento de um gasto">
+        <div class="formulario__campo">
+          <span class="formulario__rotulo">Descrição</span>
+          <span class="formulario__valor">{{ lancamentos[0].descricao }}</span>
+        </div>
+        <div class="formulario__linha">
+          <div class="formulario__campo">
+            <span class="formulario__rotulo">Valor</span>
+            <span class="formulario__valor">{{ lancamentos[0].valor_txt }}</span>
+          </div>
+          <div class="formulario__campo">
+            <span class="formulario__rotulo">Categoria</span>
+            <span class="formulario__valor"><i class="categoria-ponto" aria-hidden="true"></i>Alimentação</span>
+          </div>
+        </div>
+      </figure>
+
+      <div class="limite" data-limite data-limite-ref="alim">
+        <div class="limite__topo">
+          <span><i class="categoria-ponto" aria-hidden="true"></i>Alimentação</span>
+          <span><b data-limite-valor>{{ alim.total_txt }}</b> de {{ alim.limite_txt }}</span>
+        </div>
+        <div class="limite__trilho">
+          <div class="limite__fill" data-limite-fill style="--pct: {{ alim.percentual / 100 }}"></div>
+          <i class="limite__marco" aria-hidden="true"></i>
+        </div>
+      </div>
+
+      <ol class="razao" id="razao-lancar" aria-label="Lançamentos dos primeiros dias do mês">
+        {% for g in lancamentos if g.dia <= dia_lancar %}
+        <li class="razao__linha" data-dia="{{ g.dia }}">
+          <span class="razao__dia">dia {{ g.dia }}</span>
+          <span class="razao__desc">{{ g.descricao }}<small>{{ g.categoria }}</small></span>
+          <span class="razao__valor">{{ g.valor_txt }}</span>
+        </li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+</section>
+
+{# ═══ 3 · O pico: o alerta antes do estouro ═══════════════════════════ #}
+<section class="cena pico" id="pico" data-fx-fixa data-fx-altura="4" data-fx-fundo="#f5f1e6" data-fx-tinta="#14231c">
+  <div class="fx-palco">
+    <div class="pico__grade">
+      <div class="pico__texto">
+        <h2 class="titulo-l" data-fx="palavras" data-fx-duracao="900">O aviso chega no dia {{ alim.dia_aviso }}. O mês acaba no {{ demo.dias_no_mes }}.</h2>
+        <p class="pico__dia" aria-hidden="true">
+          <span class="pico__dia-n" id="pico-dia">{{ alim.dia_aviso }}</span>
+          <span class="pico__dia-de">de {{ demo.dias_no_mes }}</span>
+        </p>
+      </div>
+
+      <div class="pico__painel">
+        <div class="limite limite--grande" data-limite data-limite-ref="alim">
+          <div class="limite__topo">
+            <span><i class="categoria-ponto" aria-hidden="true"></i>Alimentação</span>
+            <span><b data-limite-valor>{{ alim.total_txt }}</b> de {{ alim.limite_txt }}</span>
+          </div>
+          <div class="limite__trilho">
+            <div class="limite__fill" data-limite-fill style="--pct: {{ alim.percentual / 100 }}"></div>
+            <i class="limite__marco" aria-hidden="true"></i>
+          </div>
+          <div class="limite__escala" aria-hidden="true"><span>0</span><span class="limite__oitenta">80%</span><span>100%</span></div>
+        </div>
+
+        <ol class="razao razao--alim" id="razao-pico" aria-label="Lançamentos de Alimentação no mês">
+          {% for g in alimentacao %}
+          <li class="razao__linha" data-dia="{{ g.dia }}">
+            <span class="razao__dia">dia {{ g.dia }}</span>
+            <span class="razao__desc">{{ g.descricao }}</span>
+            <span class="razao__valor">{{ g.valor_txt }}</span>
+          </li>
+          {% endfor %}
+        </ol>
+
+        <div class="alerta" id="alerta" role="note">
+          <p class="alerta__rotulo">Alerta do FinTrack · dia {{ alim.dia_aviso }}</p>
+          <p class="alerta__msg">{{ mensagem_alerta }}</p>
+          <p class="alerta__resto">Faltam {{ alim.dias_restantes }} dias e {{ alim.restante_txt }} de limite. Dá tempo de ajustar.</p>
+        </div>
+
+        <p class="pico__fecho" id="pico-fecho">Dia {{ demo.dias_no_mes }}: o mês fechou com {{ alim.restante_txt }} de folga em Alimentação.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ═══ 4 · A IA explica o mês ══════════════════════════════════════════ #}
+<section class="cena ia" id="ia" data-fx-fundo="#14231c" data-fx-tinta="#f5f1e6">
+  <div class="ia__grade">
+    <div class="ia__texto">
+      <h2 data-fx="subir">Sem planilha para interpretar.</h2>
+      <p class="lead" data-fx="subir" data-fx-atraso="120">
+        Peça a análise do mês ou converse com o FinBot. Ele lê os seus números e
+        responde em português simples.
+      </p>
+    </div>
+
+    <figure class="finbot">
+      <figcaption class="rotulo">Trecho de resposta do FinBot · mês de demonstração</figcaption>
+      <blockquote class="finbot__texto" data-fx="digitar" data-fx-duracao="4200">Você conseguiu economizar {{ saldo_txt }} neste mês, o que demonstra boa disciplina financeira. Contudo, quase 60% da sua renda está comprometida com gastos, e os limites de Alimentação e Roupas já estão próximos (ou ultrapassaram) o que pode comprometer ainda mais a sua meta de poupar.</blockquote>
+    </figure>
+  </div>
+</section>
+
+{# ═══ 5 · Seus dados são seus ═════════════════════════════════════════ #}
+<section class="cena dados" id="dados" data-fx-fundo="#f5f1e6" data-fx-tinta="#14231c">
+  <div class="dados__grade">
+    <div class="dados__titulo">
+      <h2 data-fx="esquerda">Seus dados são seus.</h2>
+      <p class="lead" data-fx="esquerda" data-fx-atraso="120">E dá para levar tudo embora quando quiser.</p>
+    </div>
+
+    <ul class="dados__lista">
+      <li data-fx="direita">
+        <h3>Exportar quando quiser</h3>
+        <p>Gastos e receitas em CSV, no formato do Excel brasileiro, ou tudo em JSON. É o direito de portabilidade da LGPD (art. 18).</p>
+      </li>
+      <li data-fx="direita" data-fx-atraso="120">
+        <h3>Trocar a senha encerra as outras sessões</h3>
+        <p>Ao mudar a senha, qualquer outro aparelho com a conta aberta é desconectado na hora.</p>
+      </li>
+      <li data-fx="direita" data-fx-atraso="240">
+        <h3>Excluir a conta apaga tudo</h3>
+        <p>Pede a senha para confirmar e remove gastos, receitas, categorias e alertas de uma vez.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+{# ═══ 6 · Bastidores ═══════════════════════════════════════════════════ #}
+<section class="cena bastidores" id="bastidores" data-fx-fundo="#f5f1e6" data-fx-tinta="#14231c">
+  <div class="bastidores__grade">
+    <div class="bastidores__texto">
+      <h2 data-fx="subir">Por baixo da tela, o projeto é de verdade.</h2>
+      <p class="lead" data-fx="subir" data-fx-atraso="120">
+        API em camadas, isolamento entre usuários, sessões revogáveis e o mesmo
+        tipo de banco da produção rodando nos testes.
+      </p>
+      <a class="link-seta" href="{{ repo_url }}" rel="noopener" data-fx="surgir" data-fx-atraso="300">Ver o código no GitHub</a>
+    </div>
+
+    <div class="ficha">
+      {# Uma linha por fato: número à esquerda, o que ele conta à direita. Sem grade
+         de cartões, então cinco fatos não deixam um órfão e o rótulo cabe em palavras
+         de quem não é da área. #}
+      <dl class="ficha__lista">
+        <div><dt>testes automatizados</dt><dd><span data-fx="contar" data-fx-fim="{{ fatos.testes }}" data-fx-duracao="1800">{{ fatos.testes }}</span></dd></div>
+        <div><dt>de cobertura do código</dt><dd><span data-fx="contar" data-fx-fim="{{ fatos.cobertura }}" data-fx-sufixo="%" data-fx-duracao="1800">{{ fatos.cobertura }}%</span></dd></div>
+        <div><dt>rotas na API v1</dt><dd><span data-fx="contar" data-fx-fim="{{ fatos.endpoints }}" data-fx-duracao="1800">{{ fatos.endpoints }}</span></dd></div>
+        <div><dt>versões do banco de dados</dt><dd><span data-fx="contar" data-fx-fim="{{ fatos.migrations }}" data-fx-duracao="1800">{{ fatos.migrations }}</span></dd></div>
+        <div><dt>verificações automáticas a cada envio</dt><dd><span data-fx="contar" data-fx-fim="{{ fatos.etapas_ci }}" data-fx-duracao="1800">{{ fatos.etapas_ci }}</span></dd></div>
+      </dl>
+      <ul class="ficha__stack" aria-label="Tecnologias">
+        <li>Flask 3</li><li>SQLAlchemy 2</li><li>PostgreSQL 16</li><li>Redis 7</li><li>nginx</li><li>Gunicorn</li><li>Docker</li><li>IA via Groq</li>
+      </ul>
+      <p class="ficha__nota">Números conferidos em {{ fatos.conferido_em }}.</p>
+    </div>
+  </div>
+</section>
+
+{# ═══ 7 · Fechamento ═══════════════════════════════════════════════════ #}
+<section class="cena fecho" id="comecar" data-fx-fundo="#f5f1e6" data-fx-tinta="#14231c">
+  <div class="fecho__grade">
+    <div class="fecho__miolo">
+      <h2 class="titulo-l" data-fx="surgir">Comece o próximo mês de olho aberto.</h2>
+      <p class="lead" data-fx="surgir" data-fx-atraso="150">É grátis. Nome, e-mail e uma senha bastam para criar a conta.</p>
+      <p data-fx="surgir" data-fx-atraso="300">
+        <a class="botao" href="/#criar-conta">Criar conta grátis</a>
+      </p>
+      <p class="fecho__entrar" data-fx="surgir" data-fx-atraso="400">Já tem conta? <a href="/">Entrar</a></p>
+    </div>
+
+    {# O mês de quem chega: dia 1, nada gasto, nenhum alerta. Sem número de
+       exemplo: o limite de cada categoria é de quem usa. #}
+    <div class="fecho__mes" data-fx="direita" data-fx-atraso="200">
+      <p class="fecho__mes-dia"><b>Dia 1</b> de {{ demo.dias_no_mes }}</p>
+      <div class="limite limite--grande">
+        <div class="limite__topo"><span>Sua primeira categoria</span><b>R$ 0,00</b></div>
+        <div class="limite__trilho"><i class="limite__marco" aria-hidden="true"></i></div>
+        <div class="limite__escala" aria-hidden="true"><span>0</span><span class="limite__oitenta">80%</span><span>100%</span></div>
+      </div>
+      <p class="fecho__mes-nota">Você escolhe o limite. O aviso chega aos 80%, enquanto ainda dá tempo.</p>
+    </div>
+  </div>
+  <footer class="rodape">
+    <span>FinTrack · projeto de João Pedro Ferreira</span>
+    <a href="{{ repo_url }}" rel="noopener">GitHub</a>
+  </footer>
+</section>
+
+</main>
+
+{# O convite acompanha a rolagem: o cabeçalho sai de vista com a primeira cena, e
+   quem se convence no pico não precisa chegar ao fim para agir. Nasce oculto
+   (sem JS continua só o cabeçalho e o fechamento). Fica no fim do documento para
+   o teclado chegar ao conteúdo antes dele. #}
+<div class="cta-fixo" id="cta-fixo">
+  <a class="cta-fixo__entrar" href="/">Entrar</a>
+  <a class="cta-fixo__criar" href="/#criar-conta">Criar conta grátis</a>
+</div>
+</body>
+</html>

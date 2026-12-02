@@ -68,11 +68,12 @@ function linhaCategoria(cat) {
     el("span", { class: "gasto-icone", text: cat.icone }),
     el("div", { class: "gasto-info" },
       el("div", { class: "gasto-desc", text: cat.nome }),
-      el("div", {
-        class: "gasto-meta",
-        style: { color: cat.cor },
-        text: cat.limite_mensal > 0 ? `limite: ${fmtMoeda(cat.limite_mensal)}` : "sem limite",
-      }),
+      // A cor da categoria é escolhida pelo usuário e pode ser clara demais para
+      // texto sobre o papel: ela vira uma amostra, e o texto fica na cor padrão.
+      el("div", { class: "gasto-meta" },
+        el("span", { class: "cat-cor", style: { background: cat.cor }, "aria-hidden": "true" }),
+        el("span", { text: cat.limite_mensal > 0 ? `limite: ${fmtMoeda(cat.limite_mensal)}` : "sem limite" }),
+      ),
     ),
     el("div", { class: "gasto-actions" },
       el("button", {

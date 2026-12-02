@@ -130,12 +130,12 @@ function renderGraficoLinha(dados) {
       datasets: [{
         label:                "Gastos",
         data:                 dados.map((d) => d.total),
-        borderColor:          token("--green"),
-        backgroundColor:      "rgba(16,185,129,.12)",
+        borderColor:          token("--green-vivo"),
+        backgroundColor:      token("--chart-fill"),
         fill:                 true,
         // Monótona: a curva suaviza sem descer abaixo dos valores reais.
         cubicInterpolationMode: "monotone",
-        pointBackgroundColor: token("--green"),
+        pointBackgroundColor: token("--green-vivo"),
         pointRadius:          4,
         pointHoverRadius:     6,
       }],
@@ -169,7 +169,9 @@ function renderGraficoPizza(dados) {
       datasets: [{
         data:            dados.map((d) => d.total),
         backgroundColor: dados.map((d) => d.categoria.cor),
-        borderWidth:     0,
+        // A fatia ganha uma borda da cor do cartão: separa categorias de tons parecidos.
+        borderColor:     token("--bg-card"),
+        borderWidth:     2,
         hoverOffset:     8,
       }],
     },
@@ -187,10 +189,11 @@ function renderGraficoPizza(dados) {
 
 /* ── TABELA DE LIMITES ─────────────────────────────────── */
 
-function corDoUso(pct) {
-  if (pct >= LIMITE_CRITICO) return "var(--red)";
-  if (pct >= LIMITE_AVISO)   return "var(--yellow)";
-  return "var(--green)";
+/* Texto usa a cor segura sobre o papel; a barra usa a versão viva. */
+function coresDoUso(pct) {
+  if (pct >= LIMITE_CRITICO) return { texto: "var(--red)",    barra: "var(--red-vivo)" };
+  if (pct >= LIMITE_AVISO)   return { texto: "var(--yellow)", barra: "var(--yellow-vivo)" };
+  return { texto: "var(--green)", barra: "var(--green-vivo)" };
 }
 
 function renderTabelaLimites(dados) {
@@ -210,14 +213,14 @@ function renderTabelaLimites(dados) {
 function linhaLimite(item) {
   const temLimite = item.limite_mensal > 0;
   const pct       = Math.min(item.uso_limite_pct, 100);
-  const cor       = corDoUso(item.uso_limite_pct);
+  const cor       = coresDoUso(item.uso_limite_pct);
 
   const celulaUso = el("td", { class: "cat-uso" });
   if (temLimite) {
     celulaUso.append(
-      el("span", { class: "u-sm", style: { color: cor }, text: `${item.uso_limite_pct}%` }),
+      el("span", { class: "u-sm", style: { color: cor.texto }, text: `${item.uso_limite_pct}%` }),
       el("div", { class: "progress-bar" },
-        el("div", { class: "progress-fill", style: { width: `${pct}%`, background: cor } }),
+        el("div", { class: "progress-fill", style: { width: `${pct}%`, background: cor.barra } }),
       ),
     );
   } else {

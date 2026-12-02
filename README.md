@@ -50,6 +50,15 @@ O FinTrack é uma aplicação web de controle financeiro pessoal que permite reg
 |:---:|:---:|
 | <img src="docs/img/mobile-dashboard.png" alt="Dashboard no celular" width="300"> | <img src="docs/img/mobile-menu.png" alt="Menu Mais no celular" width="300"> |
 
+### 🌐 Página de apresentação (`/inicio`)
+
+Uma página de rolagem narrativa que apresenta o FinTrack antes do login: o calendário do mês anda conforme a rolagem, os gastos pousam nos dias certos e o alerta de limite aparece no dia em que a categoria cruza 80%. O app continua em `/`.
+
+- Os números vêm de um mês de demonstração: `scripts/seed_demo.py` é a fonte única e grava `app/static/landing/demo.json` (`python scripts/seed_demo.py`; com `--db sqlite:///demo.db` também popula um banco novo, login `demo@fintrack.dev`). Um teste garante que o JSON versionado acompanha o script. As capturas de `docs/img` saem desse mesmo banco (que também traz as recorrências), com o relógio do servidor e do navegador fixado em 28/11/2026 para o painel abrir em novembro, o mês com dados.
+- O texto do alerta exibido na página é o que o `GastoService` gera, e a contagem de rotas é feita ao vivo.
+- Sem JavaScript, ou com movimento reduzido, a página mostra o mês já terminado, legível e na ordem.
+- Respeita a CSP do app: nenhum script ou handler inline (`script-src 'self'`).
+
 ---
 
 ## 🏗 Arquitetura
