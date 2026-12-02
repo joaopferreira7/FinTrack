@@ -7,6 +7,7 @@
   width: 100%; min-height: 100vh;
   background: var(--bg);
   display: flex; align-items: center; justify-content: center;
+  gap: clamp(48px, 8vw, 128px);
   padding: var(--sp-6);
 }
 
@@ -25,12 +26,12 @@
 .logo {
   font-family: var(--display);
   font-size: var(--fs-xl);
-  font-weight: 800;
-  color: var(--green);
-  letter-spacing: -.5px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -.03em;
   margin-bottom: var(--sp-1);
 }
-.logo span { color: var(--text); }
+.logo span { color: var(--green); }
 .logo-sub {
   font-size: var(--fs-xs);
   color: var(--muted);
@@ -96,8 +97,8 @@
 .page-title {
   font-family: var(--display);
   font-size: var(--fs-2xl);
-  font-weight: 800;
-  letter-spacing: -.5px;
+  font-weight: 600;
+  letter-spacing: -.02em;
 }
 
 .month-picker {

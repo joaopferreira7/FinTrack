@@ -255,6 +255,17 @@ async def cadastro(p: Pagina, base: str, senha: str) -> None:
     await p.abrir(base)
     p.conferir("abre na tela de login", await p.esperar(visivel("auth-container")))
     await p.acao("form-registro")
+    await p.acao("registrar")
+    p.conferir("cadastro vazio marca os campos e leva o foco ao primeiro", await p.js(
+        "['reg-nome','reg-email','reg-senha'].every(i => document.getElementById(i).getAttribute('aria-invalid') === 'true')"
+        " && document.activeElement.id === 'reg-nome'"))
+    await p.preencher(reg_nome="Pessoa Teste", reg_email=EMAIL, reg_senha="abc")
+    await p.acao("registrar")
+    p.conferir("senha curta diz o que falta no próprio campo", await p.js(
+        "document.getElementById('reg-senha-erro').textContent.includes('8 ou mais')"
+        " && document.getElementById('reg-nome').getAttribute('aria-invalid') !== 'true'"))
+    await p.clicar("#form-registro [data-action='alternar-senha']")
+    p.conferir("mostrar senha troca o tipo do campo", await p.js("document.getElementById('reg-senha').type === 'text'"))
     await p.preencher(reg_nome="Pessoa Teste", reg_email=EMAIL, reg_senha=senha)
     await p.acao("registrar")
     p.conferir("cadastro abre o onboarding", await p.esperar(aberto("modal-onboarding")))

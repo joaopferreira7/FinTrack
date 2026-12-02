@@ -15,9 +15,10 @@ body {
   min-height: 100vh;
   display: flex;
   -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
 }
 
-h1, h2, h3 { font-family: var(--display); font-weight: 800; letter-spacing: -.5px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: -.02em; line-height: 1.1; }
 
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }

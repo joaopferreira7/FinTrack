@@ -47,7 +47,8 @@ registrarAcoes({
   "registrar":          ()    => auth.registrar($("btn-registrar")),
   "form-registro":      ()    => auth.mostrarFormRegistro(),
   "form-login":         ()    => auth.mostrarFormLogin(),
-  "logout":             ()    => auth.logout(),
+  "alternar-senha":     (btn) => auth.alternarSenha(btn),
+  "logout":            ()    => auth.logout(),
   "abrir-esqueci":      ()    => auth.abrirEsqueciSenha(),
   "fechar-esqueci":     ()    => auth.fecharEsqueciSenha(),
   "enviar-reset":       ()    => auth.enviarLinkReset($("btn-enviar-reset")),
@@ -138,6 +139,7 @@ aoMudarPeriodo(() => {
 
 onboarding.aoConcluirOnboarding(() => dashboard.carregarDashboard());
 auth.aoEntrar(() => iniciarAplicacao());
+auth.iniciarFormulariosDeAuth();
 
 // Logout ou sessão recusada: recarrega, para nada sobrar para o próximo login.
 aoPerderSessao(() => voltarAoLogin());
@@ -199,6 +201,8 @@ document.addEventListener("DOMContentLoaded", () => {
     iniciarAplicacao();
   } else {
     mostrarTelaAuth();
+    // A landing (/inicio) aponta para "/#criar-conta": abre direto no cadastro.
+    if (window.location.hash === "#criar-conta") auth.mostrarFormRegistro();
   }
   mostrarAvisoPendente();
 });

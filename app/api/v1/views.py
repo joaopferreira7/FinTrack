@@ -2,6 +2,8 @@
 from flask import Blueprint, render_template, request
 from werkzeug.routing import PathConverter
 
+from app.landing import contexto_landing
+
 views_bp = Blueprint("views", __name__)
 
 
@@ -26,6 +28,12 @@ def pagina_redefinir_senha():
     """
     token = request.args.get("token", "")
     return render_template("redefinir_senha.html", token=token)
+
+
+@views_bp.route("/inicio")
+def landing():
+    """Página de apresentação (rolagem narrativa). Standalone: não carrega o SPA."""
+    return render_template("landing.html", **contexto_landing())
 
 
 @views_bp.route("/", defaults={"path": ""})

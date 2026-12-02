@@ -14,9 +14,9 @@
 .auth-brand   { text-align: center; }
 .auth-logo    {
   font-family: var(--display);
-  font-size: 36px;
-  font-weight: 800;
-  letter-spacing: -1px;
+  font-size: 40px;
+  font-weight: 600;
+  letter-spacing: -.03em;
 }
 .auth-logo span { color: var(--green); }
 .auth-tagline { color: var(--muted); font-size: var(--fs-base); margin-top: var(--sp-1); }
@@ -33,31 +33,98 @@
   box-shadow: var(--shadow-lg);
   animation: slideUp var(--t-base);
 }
-.auth-title  { font-size: var(--fs-xl); font-weight: 700; text-align: center; }
-.auth-erro   { color: var(--red); font-size: 13px; text-align: center; min-height: 18px; }
+.auth-title  { font-size: var(--fs-xl); font-weight: 600; text-align: center; text-wrap: balance; }
+/* Erro geral (rede, credenciais). Vazio, não deixa o vão de uma linha entre o
+   título e os campos: o -gap cancela o espaço que o flex reservaria. */
+.auth-erro   { color: var(--red); font-size: var(--fs-sm); text-align: center; }
+.auth-erro:empty { margin-top: calc(var(--sp-5) * -1); }
 .auth-sucesso { color: var(--green); }
-.auth-field  { display: flex; flex-direction: column; gap: var(--sp-1); }
-.auth-field label { font-size: 13px; color: var(--muted); }
+.auth-field  { display: flex; flex-direction: column; gap: var(--sp-2); }
+.auth-field label { font-size: var(--fs-base); font-weight: 500; color: var(--text-secondary); }
 .auth-field input {
+  width: 100%;
   padding: var(--sp-3) var(--sp-4);
-  background: var(--bg-hover);
-  border: 1.5px solid var(--border);
+  background: var(--field);
+  border: 1.5px solid var(--field-border);
   border-radius: var(--r-md);
-  font-size: var(--fs-base);
-  transition: border-color var(--t-fast);
+  font-size: var(--fs-md);   /* 16px: o iOS não dá zoom ao focar */
+  transition: border-color var(--t-fast), box-shadow var(--t-fast);
 }
-.auth-field input:focus { outline: none; border-color: var(--green); }
-.auth-switch { text-align: center; font-size: 13px; color: var(--muted); }
+.auth-field input::placeholder { color: var(--muted); }
+.auth-field input:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px var(--green-soft2); }
+.auth-field input[aria-invalid="true"] { border-color: var(--red); }
+.auth-field input[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px var(--red-soft); }
+
+/* Mensagem do campo: some quando vazia, então não ocupa espaço. */
+.auth-campo-erro { color: var(--red); font-size: var(--fs-sm); line-height: 1.4; }
+.auth-campo-erro:empty { display: none; }
+
+/* Senha com botão de mostrar/ocultar dentro do campo. */
+.auth-senha-linha { position: relative; }
+.auth-senha-linha input { padding-right: 88px; }
+.auth-olho {
+  position: absolute; inset-block: 0; right: 0;
+  min-width: 80px;
+  background: none; border: none;
+  color: var(--green); font-size: var(--fs-sm); font-weight: 600;
+  border-radius: 0 var(--r-md) var(--r-md) 0;
+}
+.auth-olho:hover { color: var(--green-hi); }
+.auth-olho:focus-visible { outline: 2px solid var(--green); outline-offset: -4px; }
+
+/* Requisitos da senha: a lista marca cada um enquanto a pessoa digita. O
+   estado não depende só de cor — o círculo preenchido ganha um visto. */
+.auth-regras { list-style: none; display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); font-size: var(--fs-sm); color: var(--muted); }
+.auth-regras li { position: relative; padding-left: 22px; }
+.auth-regras li::before {
+  content: ""; position: absolute; left: 0; top: 50%;
+  width: 14px; height: 14px; margin-top: -7px;
+  border: 1.5px solid var(--field-border); border-radius: 50%;
+  transition: background var(--t-fast), border-color var(--t-fast);
+}
+.auth-regras li[data-ok="true"] { color: var(--text); }
+.auth-regras li[data-ok="true"]::before { background: var(--green); border-color: var(--green); }
+.auth-regras li[data-ok="true"]::after {
+  content: ""; position: absolute; left: 5px; top: 50%;
+  width: 4px; height: 8px; margin-top: -6px;
+  border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+
+.auth-switch { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 var(--sp-1); font-size: var(--fs-sm); color: var(--muted); }
 .auth-link {
   background: none;
   border: none;
   color: var(--green);
-  font-size: 13px;
+  font-size: var(--fs-sm);
   text-decoration: underline;
-  padding: 2px;
+  text-underline-offset: 3px;
+  padding: 0 var(--sp-2);
+  display: inline-flex; align-items: center;
+  min-height: 44px;           /* alvo de toque confortável no celular */
 }
 .auth-link:hover { color: var(--green-hi); }
-.auth-forgot { align-self: flex-end; margin-top: calc(var(--sp-2) * -1); }
+.auth-forgot { align-self: flex-end; margin-top: calc(var(--sp-4) * -1); margin-bottom: calc(var(--sp-3) * -1); }
+
+/* Lado esquerdo (só no app, telas largas): a promessa da página /inicio. */
+.auth-lado { display: none; }
+@media (min-width: 1000px) {
+  .auth-lado {
+    display: flex; flex-direction: column; gap: var(--sp-6);
+    width: 100%; max-width: 440px;
+  }
+  .auth-lado-logo { font-family: var(--display); font-size: var(--fs-xl); font-weight: 600; letter-spacing: -.03em; color: var(--text); text-decoration: none; }
+  .auth-lado-logo span { color: var(--green); }
+  .auth-lado-titulo {
+    font-family: var(--display); font-weight: 600; letter-spacing: -.03em;
+    font-size: clamp(2.5rem, 4.4vw, 3.75rem); line-height: 1.02; text-wrap: balance;
+  }
+  .auth-lado-lista { list-style: none; border-top: 1px solid var(--border); }
+  .auth-lado-lista li { padding: var(--sp-4) 0; border-bottom: 1px solid var(--border); color: var(--text-secondary); font-size: var(--fs-md); line-height: 1.45; }
+  .auth-lado-link { align-self: flex-start; color: var(--green); font-weight: 600; text-underline-offset: 4px; }
+  .auth-lado-link:hover { color: var(--green-hi); }
+  /* Com o lado esquerdo, a marca e o slogan do topo do formulário são redundantes. */
+  .auth-lado ~ .auth-wrapper .auth-brand { display: none; }
+}
 
 /* ── PÁGINA DE IA ── */
 .ia-box {
@@ -176,7 +243,7 @@
 /* ── ONBOARDING ── */
 .onboarding-overlay {
   z-index: 1000;
-  background: rgba(0,0,0,.75);
+  background: var(--overlay);
   backdrop-filter: blur(6px);
 }
 .onboarding-modal {
@@ -378,3 +445,6 @@
 /* Negrito vindo da IA (core/dom.js → textoFormatado). */
 .ia-response strong,
 .chat-assistant strong { color: var(--green-hi); font-weight: 700; }
+
+/* Amostra da cor de uma categoria (lista de categorias). */
+.cat-cor { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: var(--sp-2); vertical-align: baseline; }

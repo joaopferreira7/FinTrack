@@ -34,13 +34,73 @@ function entrarNaAplicacao(dados) {
   _aposEntrar();
 }
 
+/* ── ERROS POR CAMPO ───────────────────────────────────────
+   Cada campo tem um <p id="<campo>-erro"> logo abaixo. A mensagem aparece
+   perto de quem errou, o campo ganha aria-invalid e, ao enviar, o foco vai
+   para o primeiro com problema (o leitor de tela lê rótulo + erro). O
+   `auth-erro` do topo fica só para o que não é de um campo (rede, 401). */
+
+// Mesmas regras de app/constants.py e app/schemas/auth.py. O servidor continua
+// sendo quem decide; aqui só se evita a ida e volta para o erro óbvio.
+const SENHA_MIN = 8;
+const SENHA_MAX = 128;
+const EMAIL_VALIDO = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+const REGRAS_DA_SENHA = {
+  tamanho: (s) => s.length >= SENHA_MIN && s.length <= SENHA_MAX,
+  letra:   (s) => /\p{L}/u.test(s),
+  numero:  (s) => /\d/.test(s),
+};
+
+function marcarCampo(id, mensagem) {
+  const campo = $(id);
+  $(`${id}-erro`).textContent = mensagem;
+  if (mensagem) campo.setAttribute("aria-invalid", "true");
+  else campo.removeAttribute("aria-invalid");
+}
+
+function limparCampos(ids, erroGeral) {
+  ids.forEach((id) => marcarCampo(id, ""));
+  erroGeral.textContent = "";
+}
+
+/** Aplica `{ id: mensagem }`, leva o foco ao primeiro campo com erro e diz se houve algum. */
+function mostrarErrosDosCampos(erros) {
+  const ids = Object.keys(erros);
+  ids.forEach((id) => marcarCampo(id, erros[id]));
+  if (ids.length) $(ids[0]).focus();
+  return ids.length > 0;
+}
+
+/**
+ * Traduz a recusa do servidor para os campos. `erro` vem como
+ * `{ senha: ["..."] }` nas validações e como texto nas demais.
+ */
+function errosDoServidor(resp, dados, camposPorChave) {
+  const erro = dados?.erro;
+  if (erro && typeof erro === "object") {
+    const achados = {};
+    for (const [chave, msgs] of Object.entries(erro)) {
+      const id = camposPorChave[chave];
+      if (id) achados[id] = [].concat(msgs).join(" ");
+    }
+    if (Object.keys(achados).length) return achados;
+  }
+  // E-mail repetido chega como conflito (409): o problema é do campo e-mail.
+  if (resp.status === 409 && camposPorChave.email) return { [camposPorChave.email]: mensagemErro(dados) };
+  return null;
+}
+
 export async function login(btn) {
   const email = $("auth-email").value.trim();
   const senha = $("auth-senha").value;
   const erro  = $("auth-erro");
-  erro.textContent = "";
+  limparCampos(["auth-email", "auth-senha"], erro);
 
-  if (!email || !senha) { erro.textContent = "Preencha e-mail e senha."; return; }
+  const pendencias = {};
+  if (!email) pendencias["auth-email"] = "Informe seu e-mail.";
+  if (!senha) pendencias["auth-senha"] = "Informe sua senha.";
+  if (mostrarErrosDosCampos(pendencias)) return;
 
   await comBotaoOcupado(btn, "Entrando...", async () => {
     const { resp, dados } = await postPublico("/auth/login", { email, senha });
@@ -54,14 +114,48 @@ export async function registrar(btn) {
   const email = $("reg-email").value.trim();
   const senha = $("reg-senha").value;
   const erro  = $("reg-erro");
-  erro.textContent = "";
+  limparCampos(["reg-nome", "reg-email", "reg-senha"], erro);
 
-  if (!nome || !email || !senha) { erro.textContent = "Preencha todos os campos."; return; }
+  const pendencias = {};
+  if (nome.length < 2) pendencias["reg-nome"] = "Informe seu nome, com pelo menos 2 letras.";
+  if (!EMAIL_VALIDO.test(email)) pendencias["reg-email"] = "Informe um e-mail válido, como nome@email.com.";
+  if (!Object.values(REGRAS_DA_SENHA).every((ok) => ok(senha))) {
+    pendencias["reg-senha"] = "A senha precisa de 8 ou mais caracteres, com pelo menos uma letra e um número.";
+  }
+  if (mostrarErrosDosCampos(pendencias)) return;
 
   await comBotaoOcupado(btn, "Criando conta...", async () => {
     const { resp, dados } = await postPublico("/auth/registro", { nome, email, senha });
-    if (!resp.ok) { erro.textContent = mensagemErro(dados, "Erro ao criar conta."); return; }
-    entrarNaAplicacao(dados);
+    if (resp.ok) { entrarNaAplicacao(dados); return; }
+
+    const doServidor = errosDoServidor(resp, dados, { nome: "reg-nome", email: "reg-email", senha: "reg-senha" });
+    if (doServidor) mostrarErrosDosCampos(doServidor);
+    else erro.textContent = mensagemErro(dados, "Erro ao criar conta.");
+  });
+}
+
+/** Mostrar/ocultar a senha. O botão carrega o id do campo em data-alvo. */
+export function alternarSenha(botao) {
+  const campo = $(botao.dataset.alvo);
+  const mostrar = campo.type === "password";
+  campo.type = mostrar ? "text" : "password";
+  botao.textContent = mostrar ? "Ocultar" : "Mostrar";
+  botao.setAttribute("aria-pressed", String(mostrar));
+  botao.setAttribute("aria-label", mostrar ? "Ocultar senha" : "Mostrar senha");
+  campo.focus();
+}
+
+/** Liga o que não é clique: a lista de requisitos da senha acompanha a digitação. */
+export function iniciarFormulariosDeAuth() {
+  const lista = $("reg-senha-regras");
+  $("reg-senha").addEventListener("input", (ev) => {
+    for (const item of lista.children) {
+      item.dataset.ok = String(REGRAS_DA_SENHA[item.dataset.regra](ev.target.value));
+    }
+    // Quem corrige o campo não precisa ver o aviso antigo até enviar de novo.
+    if (ev.target.getAttribute("aria-invalid") === "true" && Object.values(REGRAS_DA_SENHA).every((ok) => ok(ev.target.value))) {
+      marcarCampo("reg-senha", "");
+    }
   });
 }
 

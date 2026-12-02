@@ -18,33 +18,34 @@
   position: absolute;
   top: 0; left: 0; right: 0;
   height: 3px;
-  background: var(--muted);
+  background: var(--border-strong);
 }
-.card.green::before  { background: var(--green); }
-.card.yellow::before { background: var(--yellow); }
-.card.red::before    { background: var(--red); }
-.card.blue::before   { background: var(--blue); }
+.card.green::before  { background: var(--green-vivo); }
+.card.yellow::before { background: var(--yellow-vivo); }
+.card.red::before    { background: var(--red-vivo); }
+.card.blue::before   { background: var(--blue-vivo); }
 
 .card-label {
   font-size: var(--fs-xs);
   color: var(--muted);
   font-family: var(--mono);
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: .08em;
+  font-weight: 600;
   margin-bottom: var(--sp-3);
 }
 .card-value {
   font-size: var(--fs-2xl);
-  font-weight: 800;
-  font-family: var(--mono);
-  letter-spacing: -1px;
+  font-weight: 600;
+  font-family: var(--display);
+  letter-spacing: -.02em;
   /* Números longos não podem estourar o cartão. */
   overflow-wrap: anywhere;
 }
 .card-value.green  { color: var(--green); }
-.card-value.yellow { color: var(--yellow); }
+.card-value.yellow { color: var(--text); }  /* a faixa do cartão já traz a cor */
 .card-value.red    { color: var(--red); }
-.card-value.blue   { color: var(--blue); }
+.card-value.blue   { color: var(--text); }
 .card-sub { font-size: var(--fs-sm); color: var(--muted); margin-top: var(--sp-1); }
 
 /* ── CARD DE GRÁFICO / PAINEL ── */
@@ -60,7 +61,8 @@
   margin-bottom: var(--sp-5);
   color: var(--muted);
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: .08em;
+  font-weight: 600;
   font-family: var(--mono);
 }
 .chart-wrap { position: relative; height: 230px; }
@@ -75,7 +77,8 @@
   text-align: left;
   padding: 0 var(--sp-3) var(--sp-3);
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: .08em;
+  font-weight: 600;
 }
 .cat-table td {
   padding: var(--sp-3);
@@ -117,7 +120,8 @@
   color: var(--muted);
   font-family: var(--mono);
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: .08em;
+  font-weight: 600;
   margin-bottom: var(--sp-2);
 }
 .form-group input,
@@ -156,7 +160,7 @@
   gap: var(--sp-2);
 }
 .btn:active:not(:disabled) { transform: scale(.98); }
-.btn-primary { background: var(--green); color: #04120c; }
+.btn-primary { background: var(--green); color: #fff; }
 .btn-primary:hover:not(:disabled) { background: var(--green-hi); }
 .btn-ghost   { background: var(--bg3); color: var(--text); border-color: var(--border); }
 .btn-ghost:hover:not(:disabled) { border-color: var(--green); }
@@ -276,7 +280,7 @@
 .modal-overlay {
   display: none;
   position: fixed; inset: 0;
-  background: rgba(0,0,0,.7);
+  background: var(--overlay);
   z-index: 500;
   align-items: center;
   justify-content: center;
