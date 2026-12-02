@@ -57,6 +57,16 @@ CATEGORIAS: dict[str, tuple[int, list[tuple[int, str, str]]]] = {
     "Educação": (250, [(15, "Curso online", "110.00")]),
 }
 
+# O que se repete todo mês: (tipo, descrição, valor, dia, categoria). São lançamentos
+# que já constam do mês acima, então entram como "já lançados em novembro": a tela de
+# recorrentes mostra a lista sem duplicar valores. Só existem no banco, não no demo.json.
+RECORRENCIAS: list[tuple[str, str, str, int, str | None]] = [
+    ("gasto",   "Aluguel",      "1200.00", 5,  "Moradia"),
+    ("gasto",   "Condomínio",   "159.90",  5,  "Moradia"),
+    ("gasto",   "Curso online", "110.00",  15, "Educação"),
+    ("receita", "Salário",      "5000.00", 5,  None),
+]
+
 RECEITAS: list[tuple[int, str, str]] = [
     (5,  "Salário",  "5000.00"),
     (19, "Freelance", "750.00"),
@@ -112,7 +122,7 @@ def cenario() -> dict:
 def popular(db_url: str, senha: str) -> None:
     from app import create_app
     from app.extensions import db
-    from app.models import Categoria, Perfil, Receita, Usuario
+    from app.models import Categoria, Perfil, Receita, Recorrencia, Usuario
     from app.services.auth_service import AuthService
     from app.services.gasto_service import GastoService
 
@@ -159,6 +169,14 @@ def popular(db_url: str, senha: str) -> None:
                 "descricao": desc, "valor": valor,
                 "data": date(ANO, MES, dia), "categoria_id": categorias[cat],
             })
+
+        for tipo, desc, valor, dia, cat in RECORRENCIAS:
+            db.session.add(Recorrencia(
+                usuario_id=usuario.id, tipo=tipo, descricao=desc, valor=Decimal(valor), dia=dia,
+                categoria_id=categorias[cat] if cat else None,
+                inicio=date(ANO, MES, 1), ultima_geracao=date(ANO, MES, 1),
+            ))
+        db.session.commit()
     print(f"Banco demo criado em {db_url} ({EMAIL}).")
 
 
