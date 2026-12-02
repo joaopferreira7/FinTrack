@@ -125,14 +125,14 @@
           </div>
           <div class="formulario__campo">
             <span class="formulario__rotulo">Categoria</span>
-            <span class="formulario__valor">🍔 Alimentação</span>
+            <span class="formulario__valor"><i class="categoria-ponto" aria-hidden="true"></i>Alimentação</span>
           </div>
         </div>
       </figure>
 
       <div class="limite" data-limite data-limite-ref="alim">
         <div class="limite__topo">
-          <span>🍔 Alimentação</span>
+          <span><i class="categoria-ponto" aria-hidden="true"></i>Alimentação</span>
           <span><b data-limite-valor>{{ alim.total_txt }}</b> de {{ alim.limite_txt }}</span>
         </div>
         <div class="limite__trilho">
@@ -159,7 +159,6 @@
   <div class="fx-palco">
     <div class="pico__grade">
       <div class="pico__texto">
-        <p class="rotulo">Alimentação · limite de {{ alim.limite_txt }}</p>
         <h2 class="titulo-l" data-fx="palavras" data-fx-duracao="900">O aviso chega no dia {{ alim.dia_aviso }}. O mês acaba no {{ demo.dias_no_mes }}.</h2>
         <p class="pico__dia" aria-hidden="true">
           <span class="pico__dia-n" id="pico-dia">{{ alim.dia_aviso }}</span>
@@ -170,7 +169,7 @@
       <div class="pico__painel">
         <div class="limite limite--grande" data-limite data-limite-ref="alim">
           <div class="limite__topo">
-            <span>🍔 Alimentação</span>
+            <span><i class="categoria-ponto" aria-hidden="true"></i>Alimentação</span>
             <span><b data-limite-valor>{{ alim.total_txt }}</b> de {{ alim.limite_txt }}</span>
           </div>
           <div class="limite__trilho">
@@ -252,20 +251,25 @@
       <h2 data-fx="subir">Por baixo da tela, o projeto é de verdade.</h2>
       <p class="lead" data-fx="subir" data-fx-atraso="120">
         API em camadas, isolamento entre usuários, sessões revogáveis e o mesmo
-        banco de produção rodando na CI.
+        tipo de banco da produção rodando nos testes.
       </p>
       <a class="link-seta" href="{{ repo_url }}" rel="noopener" data-fx="surgir" data-fx-atraso="300">Ver o código no GitHub</a>
     </div>
 
     <div class="ficha">
-      <dl class="ficha__grade">
+      {# Uma linha por fato: número à esquerda, o que ele conta à direita. Sem grade
+         de cartões, então cinco fatos não deixam um órfão e o rótulo cabe em palavras
+         de quem não é da área. #}
+      <dl class="ficha__lista">
         <div><dt>testes automatizados</dt><dd><span data-fx="contar" data-fx-fim="{{ fatos.testes }}" data-fx-duracao="1800">{{ fatos.testes }}</span></dd></div>
-        <div><dt>de cobertura de código</dt><dd><span data-fx="contar" data-fx-fim="{{ fatos.cobertura }}" data-fx-sufixo="%" data-fx-duracao="1800">{{ fatos.cobertura }}%</span></dd></div>
+        <div><dt>de cobertura do código</dt><dd><span data-fx="contar" data-fx-fim="{{ fatos.cobertura }}" data-fx-sufixo="%" data-fx-duracao="1800">{{ fatos.cobertura }}%</span></dd></div>
         <div><dt>rotas na API v1</dt><dd><span data-fx="contar" data-fx-fim="{{ fatos.endpoints }}" data-fx-duracao="1800">{{ fatos.endpoints }}</span></dd></div>
-        <div><dt>migrations do banco</dt><dd><span data-fx="contar" data-fx-fim="{{ fatos.migrations }}" data-fx-duracao="1800">{{ fatos.migrations }}</span></dd></div>
-        <div><dt>etapas na integração contínua</dt><dd><span data-fx="contar" data-fx-fim="{{ fatos.etapas_ci }}" data-fx-duracao="1800">{{ fatos.etapas_ci }}</span></dd></div>
+        <div><dt>versões do banco de dados</dt><dd><span data-fx="contar" data-fx-fim="{{ fatos.migrations }}" data-fx-duracao="1800">{{ fatos.migrations }}</span></dd></div>
+        <div><dt>verificações automáticas a cada envio</dt><dd><span data-fx="contar" data-fx-fim="{{ fatos.etapas_ci }}" data-fx-duracao="1800">{{ fatos.etapas_ci }}</span></dd></div>
       </dl>
-      <p class="ficha__stack">Flask 3 · SQLAlchemy 2 · PostgreSQL 16 · Redis 7 · nginx · Gunicorn · Docker · IA via Groq</p>
+      <ul class="ficha__stack" aria-label="Tecnologias">
+        <li>Flask 3</li><li>SQLAlchemy 2</li><li>PostgreSQL 16</li><li>Redis 7</li><li>nginx</li><li>Gunicorn</li><li>Docker</li><li>IA via Groq</li>
+      </ul>
       <p class="ficha__nota">Números conferidos em {{ fatos.conferido_em }}.</p>
     </div>
   </div>
@@ -307,6 +311,9 @@
    quem se convence no pico não precisa chegar ao fim para agir. Nasce oculto
    (sem JS continua só o cabeçalho e o fechamento). Fica no fim do documento para
    o teclado chegar ao conteúdo antes dele. #}
-<a class="cta-fixo" id="cta-fixo" href="/#criar-conta">Criar conta grátis</a>
+<div class="cta-fixo" id="cta-fixo">
+  <a class="cta-fixo__entrar" href="/">Entrar</a>
+  <a class="cta-fixo__criar" href="/#criar-conta">Criar conta grátis</a>
+</div>
 </body>
 </html>

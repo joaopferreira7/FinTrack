@@ -6,9 +6,11 @@
 #auth-container {
   width: 100%; min-height: 100vh;
   background: var(--bg);
-  display: flex; align-items: center; justify-content: center;
+  /* Alinhado ao topo, não ao centro: entrar e criar conta têm alturas diferentes, e
+     centralizar faria o cartão pular ao alternar entre os dois. */
+  display: flex; align-items: flex-start; justify-content: center;
   gap: clamp(48px, 8vw, 128px);
-  padding: var(--sp-6);
+  padding: max(var(--sp-6), min(12vh, 96px)) var(--sp-6) var(--sp-6);
 }
 
 /* ── SIDEBAR ── */

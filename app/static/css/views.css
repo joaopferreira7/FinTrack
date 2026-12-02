@@ -56,7 +56,7 @@
 .auth-field input[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px var(--red-soft); }
 
 /* Mensagem do campo: some quando vazia, então não ocupa espaço. */
-.auth-campo-erro { color: var(--red); font-size: var(--fs-sm); line-height: 1.4; }
+.auth-campo-erro { color: var(--red); font-size: 14px; line-height: 1.4; }
 .auth-campo-erro:empty { display: none; }
 
 /* Senha com botão de mostrar/ocultar dentro do campo. */
@@ -74,8 +74,8 @@
 
 /* Requisitos da senha: a lista marca cada um enquanto a pessoa digita. O
    estado não depende só de cor — o círculo preenchido ganha um visto. */
-.auth-regras { list-style: none; display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); font-size: var(--fs-sm); color: var(--muted); }
-.auth-regras li { position: relative; padding-left: 22px; }
+.auth-regras { list-style: none; display: flex; flex-wrap: wrap; gap: var(--sp-1) 10px; font-size: 14px; color: var(--muted); }
+.auth-regras li { position: relative; padding-left: 20px; }
 .auth-regras li::before {
   content: ""; position: absolute; left: 0; top: 50%;
   width: 14px; height: 14px; margin-top: -7px;
@@ -90,13 +90,15 @@
   border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg);
 }
 
-.auth-nota { text-align: center; font-size: var(--fs-sm); color: var(--muted); margin-top: calc(var(--sp-2) * -1); text-wrap: balance; }
-.auth-switch { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 var(--sp-1); font-size: var(--fs-sm); color: var(--muted); }
+/* Texto de apoio do cadastro em 14px (o --fs-sm de 13px fica para o resto do app):
+   é onde a pessoa decide entregar o e-mail, e a promessa de privacidade tem de ser legível. */
+.auth-nota { text-align: center; font-size: 14px; color: var(--text-secondary); margin-top: calc(var(--sp-2) * -1); text-wrap: balance; }
+.auth-switch { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 var(--sp-1); font-size: 14px; color: var(--muted); }
 .auth-link {
   background: none;
   border: none;
   color: var(--green);
-  font-size: var(--fs-sm);
+  font-size: 14px;
   text-decoration: underline;
   text-underline-offset: 3px;
   padding: 0 var(--sp-2);
@@ -105,6 +107,11 @@
 }
 .auth-link:hover { color: var(--green-hi); }
 .auth-forgot { align-self: flex-end; margin-top: calc(var(--sp-4) * -1); margin-bottom: calc(var(--sp-3) * -1); }
+.auth-volta {
+  display: inline-flex; align-items: center; min-height: 44px;
+  color: var(--green); font-size: 14px; font-weight: 600; text-underline-offset: 4px;
+}
+.auth-volta:hover { color: var(--green-hi); }
 
 /* Lado esquerdo (só no app, telas largas): a promessa da página /inicio. */
 .auth-lado { display: none; }
@@ -123,6 +130,7 @@
   .auth-lado-lista li { padding: var(--sp-4) 0; border-bottom: 1px solid var(--border); color: var(--text-secondary); font-size: var(--fs-md); line-height: 1.45; }
   .auth-lado-link { align-self: flex-start; color: var(--green); font-weight: 600; text-underline-offset: 4px; }
   .auth-lado-link:hover { color: var(--green-hi); }
+  .auth-volta { display: none; }
   /* Com o lado esquerdo, a marca e o slogan do topo do formulário são redundantes. */
   .auth-lado ~ .auth-wrapper .auth-brand { display: none; }
 }

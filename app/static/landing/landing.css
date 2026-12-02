@@ -86,24 +86,37 @@ h1, h2, h3 { text-wrap: balance; }
 .topo__entrar:hover { background: var(--tinta); color: var(--papel); }
 .topo__acoes { display: flex; align-items: center; gap: 12px; }
 /* O convite principal: cheio, verde. "Entrar" fica como ação secundária. */
-.topo__criar, .cta-fixo {
+.topo__criar, .cta-fixo__criar {
   font-weight: 600; font-size: 16px; text-decoration: none; white-space: nowrap;
   padding: 9px 18px; border-radius: 999px; background: var(--verde); color: #fff;
-  transition: background 0.2s, transform 0.2s, opacity 0.3s, visibility 0.3s;
+  transition: background 0.2s, transform 0.2s;
 }
-.topo__criar:hover, .cta-fixo:hover { background: #09684a; transform: translateY(-1px); }
+.topo__criar:hover, .cta-fixo__criar:hover { background: #09684a; transform: translateY(-1px); }
 
-/* Acompanha a rolagem depois da primeira cena e some no fechamento (que já tem o botão grande). */
+/* Acompanha a rolagem depois da primeira cena e some no fechamento (que já tem o botão grande).
+   Leva também o "Entrar": quem já tem conta não precisa voltar ao topo para achá-lo. */
 .cta-fixo {
   position: fixed; z-index: 30; top: 20px; right: max(var(--lateral), 24px);
-  box-shadow: 0 8px 24px rgba(20, 35, 28, 0.18);
+  display: flex; align-items: center; gap: 8px;
   opacity: 0; visibility: hidden; transform: translateY(-8px);
+  transition: opacity 0.3s, visibility 0.3s, transform 0.3s;
 }
 .cta-fixo--visivel { opacity: 1; visibility: visible; transform: none; }
-.cta-fixo--visivel:hover { transform: translateY(-1px); }
+.cta-fixo__criar { box-shadow: 0 8px 24px rgba(20, 35, 28, 0.18); }
+/* Cores fixas: a pílula atravessa a cena escura da IA, e a tinta da página não pode virar texto sobre fundo igual. */
+.cta-fixo__entrar {
+  font-weight: 500; font-size: 16px; text-decoration: none; white-space: nowrap;
+  padding: 8px 16px; border: 1px solid var(--tinta); border-radius: 999px;
+  background: var(--papel); color: var(--tinta);
+  transition: background 0.2s, color 0.2s;
+}
+.cta-fixo__entrar:hover { background: var(--tinta); color: var(--papel); }
 @media (max-width: 760px) {
   /* No celular o topo é ocupado pela régua: o convite vai para a base, no alcance do polegar. */
-  .cta-fixo { top: auto; bottom: 16px; right: 16px; left: 16px; text-align: center; padding-block: 14px; font-size: 17px; transform: translateY(8px); }
+  .cta-fixo { top: auto; bottom: 16px; right: 16px; left: 16px; transform: translateY(8px); }
+  .cta-fixo--visivel { transform: none; }
+  .cta-fixo__criar { flex: 1; text-align: center; padding-block: 14px; font-size: 17px; }
+  .cta-fixo__entrar { padding-block: 13px; font-size: 17px; box-shadow: 0 8px 24px rgba(20, 35, 28, 0.18); }
   .so-largo { display: none; }
 }
 
@@ -132,8 +145,11 @@ h1, h2, h3 { text-wrap: balance; }
    padding não conta para o sticky, que só anda dentro da área de conteúdo do pai. */
 .lancar::after { content: ""; display: block; height: 120vh; }
 .lancar__grade {
-  position: sticky; top: 0; min-height: 100vh; align-content: center;
-  padding-top: 72px;   /* o botão fixo "Criar conta" ocupa o topo da tela */
+  /* Conteúdo no alto da tela presa e altura do próprio conteúdo (não 100vh): quando a grade
+     sai, o vazio que sobra antes do pico é só o da própria cena do pico. 96px+ também
+     deixam o topo livre para o botão fixo. */
+  position: sticky; top: 0; align-content: start;
+  padding-top: max(96px, 18vh); padding-bottom: 24px;
   display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 64px; align-items: center;
 }
 .lancar__palco { display: grid; gap: 24px; }
@@ -150,6 +166,9 @@ h1, h2, h3 { text-wrap: balance; }
 /* barra de limite (usada nas cenas 2 e 3) */
 .limite__topo { display: flex; justify-content: space-between; gap: 16px; font-size: 16px; margin-bottom: 8px; flex-wrap: wrap; }
 .limite__topo b { font-weight: 600; }
+/* Marca da categoria: um ponto na cor da barra (acompanha o estado), no lugar de um emoji que muda de desenho em cada sistema. */
+.categoria-ponto { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--verde-vivo); margin-right: 10px; vertical-align: 0.05em; transition: background 0.4s; }
+.limite[data-estado="aviso"] .categoria-ponto { background: var(--ambar-vivo); }
 .limite__trilho { position: relative; height: 14px; background: #e6e0cf; border-radius: 999px; overflow: hidden; }
 .limite__fill {
   position: absolute; inset: 0; background: var(--verde-vivo);
@@ -203,7 +222,7 @@ h1, h2, h3 { text-wrap: balance; }
 .ia { padding-block: 104px; min-height: 80vh; display: flex; align-items: center; }
 .ia .rotulo { color: #34d399; }
 .ia .lead { color: color-mix(in srgb, var(--papel) 72%, transparent); }
-.ia__grade { width: 100%; max-width: 1180px; margin-inline: auto; display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 64px; align-items: center; }
+.ia__grade { width: 100%; max-width: 1280px; margin-inline: auto; display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 64px; align-items: center; }
 .finbot { border: 1px solid color-mix(in srgb, var(--papel) 22%, transparent); border-radius: 20px; padding: 32px; background: color-mix(in srgb, var(--papel) 5%, transparent); }
 .finbot .rotulo { color: color-mix(in srgb, var(--papel) 60%, transparent); }
 .finbot__texto { font-family: var(--serifa); font-size: clamp(22px, 2.2vw, 28px); line-height: 1.4; font-weight: 400; min-height: 7em; }
@@ -221,12 +240,15 @@ h1, h2, h3 { text-wrap: balance; }
 .bastidores__grade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 64px; align-items: center; max-width: 1280px; margin-inline: auto; }
 .link-seta { display: inline-block; margin-top: 40px; font-weight: 600; text-decoration: none; border-bottom: 2px solid var(--verde); padding-bottom: 4px; color: var(--verde); }
 .link-seta::after { content: " →"; }
-.ficha { background: var(--superficie); border: 1px solid var(--linha); border-radius: 20px; padding: 40px; }
-.ficha__grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 24px; }
-.ficha__grade dd { font-family: var(--serifa); font-weight: 600; font-size: clamp(40px, 4.4vw, 64px); letter-spacing: -0.03em; line-height: 1; }
-.ficha__grade dt { font-size: 15px; color: var(--suave); margin-top: 8px; order: 2; }
-.ficha__grade > div { display: flex; flex-direction: column; }
-.ficha__stack { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--linha); font-size: 15px; }
+.ficha { background: var(--superficie); border: 1px solid var(--linha); border-radius: 20px; padding: 16px 40px 32px; }
+/* Número à esquerda e o que ele conta à direita, uma linha por fato. No HTML o dt vem antes do dd
+   (é a ordem certa para leitor de tela); a grade só inverte o desenho. */
+.ficha__lista > div { display: grid; grid-template-columns: minmax(7.5rem, 0.4fr) minmax(0, 1fr); gap: 24px; align-items: baseline; padding-block: 22px; border-top: 1px solid var(--linha); }
+.ficha__lista > div:first-child { border-top: 0; }
+.ficha__lista dd { grid-column: 1; grid-row: 1; font-family: var(--serifa); font-weight: 600; font-size: clamp(36px, 3.6vw, 52px); letter-spacing: -0.03em; line-height: 1; }
+.ficha__lista dt { grid-column: 2; grid-row: 1; font-size: 17px; color: var(--suave); }
+.ficha__stack { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 8px; padding-top: 24px; border-top: 1px solid var(--linha); font-size: 15px; }
+.ficha__stack li { white-space: nowrap; }
 .ficha__nota { margin-top: 8px; font-size: 15px; color: var(--suave); }
 
 /* ══════════ 7 · fechamento ══════════ */
@@ -270,7 +292,8 @@ h1, h2, h3 { text-wrap: balance; }
 .regua__ponto { width: 6px; height: 6px; border-radius: 50%; background: var(--tinta); opacity: 0; transform: scale(0.4); transition: opacity 0.3s, transform 0.3s; }
 .regua__ponto--alim { background: var(--verde-vivo); }
 .regua__ponto.on { opacity: 0.85; transform: scale(1); }
-.regua__marca { position: absolute; left: 6px; right: 0; top: 0; height: 2px; background: var(--verde); border-radius: 2px; will-change: transform; }
+/* A marca só cobre a área dos tiques: se passasse por trás do número (1, 5, 10…) ficaria como um tachado. */
+.regua__marca { position: absolute; left: auto; right: 0; top: 0; width: 18px; height: 3px; background: var(--verde); border-radius: 2px; will-change: transform; }
 .regua__dia--atual .regua__num { color: var(--tinta); font-weight: 700; }
 .regua__legenda { text-align: right; font-size: 13px; color: var(--suave); line-height: 1; padding-right: 2px; }
 .regua__legenda span { color: var(--tinta); font-weight: 700; }
@@ -309,7 +332,7 @@ h1, h2, h3 { text-wrap: balance; }
   .regua__dia--marco .regua__tique { height: 10px; }
   .regua__pontos { flex-direction: column; min-width: 0; align-items: center; }
   .regua__ponto { width: 5px; height: 5px; }
-  .regua__marca { left: 0; right: auto; top: auto; bottom: 0; width: 2px; height: 28px; }
+  .regua__marca { left: 0; right: auto; top: auto; bottom: 0; width: 2px; height: 28px; border-radius: 2px; }
   .regua__legenda { position: absolute; right: 16px; top: 4px; }
   .regua__legenda { display: none; }
 
@@ -321,7 +344,6 @@ h1, h2, h3 { text-wrap: balance; }
   /* "Lançar" no celular: uma coluna compacta que cabe na tela presa. */
   .lancar__grade { grid-template-columns: 1fr; gap: 16px; align-content: start; padding-top: 64px; }
   .lancar__texto .lead { display: none; }
-  .lancar__texto .rotulo { margin-bottom: 8px; }
   .lancar h2 { font-size: 28px; }
   .lancar__palco { gap: 12px; }
   .formulario { padding: 16px; gap: 8px; }
@@ -330,13 +352,13 @@ h1, h2, h3 { text-wrap: balance; }
   .razao__desc small { display: none; }
   .ia, .dados, .bastidores { padding-block: 64px; min-height: 0; }
   .finbot { padding: 24px; }
-  .ficha { padding: 24px; }
-  .ficha__grade { gap: 24px 16px; }
+  .ficha { padding: 8px 24px 24px; }
+  .ficha__lista > div { gap: 16px; padding-block: 16px; grid-template-columns: minmax(6rem, 0.45fr) minmax(0, 1fr); }
+  .ficha__lista dt { font-size: 16px; }
   .fecho { padding-top: 104px; }
 
   .pico .fx-palco { padding-block: 56px 16px; align-items: flex-start; }
   .pico__grade { grid-template-columns: 1fr; gap: 16px; align-items: start; }
-  .pico__texto .rotulo { margin-bottom: 8px; }
   .pico .titulo-l { font-size: 26px; }
   .pico__dia { margin-top: 8px; gap: 8px; }
   .pico__dia-n { font-size: 56px; }

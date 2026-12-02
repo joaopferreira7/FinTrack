@@ -54,8 +54,32 @@ def test_imagem_de_compartilhamento_e_favicon_existem(client, html):
 
 def test_rotulos_decorativos_nao_voltam(html):
     """O `.rotulo` só legenda dado de demonstração: nunca antecede um título."""
-    for trecho in re.findall(r'<(?:p|figcaption) class="rotulo">[^<]*', html):
-        assert "demonstração" in trecho or "limite de" in trecho
+    rotulos = re.findall(r'<(?:p|figcaption) class="rotulo">[^<]*', html)
+    assert rotulos, "as legendas dos dados de demonstração sumiram"
+    for trecho in rotulos:
+        assert "demonstração" in trecho
+
+
+def test_landing_nao_usa_emoji_como_icone_de_categoria(html):
+    """O desenho do emoji muda de sistema para sistema. Só a mensagem do alerta, que cita o produto, o traz."""
+    sem_alerta = re.sub(r'<p class="alerta__msg">.*?</p>', "", html, flags=re.S)
+    assert "🍔" not in sem_alerta
+
+
+def test_convite_fixo_leva_tambem_o_entrar(html):
+    fixo = re.search(r'<div class="cta-fixo" id="cta-fixo">(.*?)</div>', html, re.S).group(1)
+    assert 'href="/"' in fixo and 'href="/#criar-conta"' in fixo
+
+
+def test_ficha_tecnica_tem_uma_linha_por_fato(html):
+    """Cinco fatos em linhas, não em grade de duas colunas (que deixava um órfão)."""
+    lista = re.search(r'<dl class="ficha__lista">(.*?)</dl>', html, re.S).group(1)
+    assert lista.count("<dt>") == lista.count("<dd>") == 5
+
+
+def test_cadastro_tem_a_volta_para_a_landing_fora_do_painel_lateral(client):
+    pagina = client.get("/").get_data(as_text=True)
+    assert 'class="auth-volta" href="/inicio"' in pagina
 
 
 def test_spa_continua_em_raiz(client):

@@ -52,6 +52,16 @@ const REGRAS_DA_SENHA = {
   numero:  (s) => /\d/.test(s),
 };
 
+const O_QUE_FALTA = { tamanho: "8 ou mais caracteres", letra: "uma letra", numero: "um número" };
+
+/** "Falta: 8 ou mais caracteres e um número." — só o que ainda não está na senha. */
+function mensagemDaSenha(senha) {
+  if (senha.length > SENHA_MAX) return `A senha pode ter no máximo ${SENHA_MAX} caracteres.`;
+  const faltas = Object.keys(REGRAS_DA_SENHA).filter((k) => !REGRAS_DA_SENHA[k](senha)).map((k) => O_QUE_FALTA[k]);
+  const ultima = faltas.pop();
+  return `Falta: ${faltas.length ? `${faltas.join(", ")} e ` : ""}${ultima}.`;
+}
+
 function marcarCampo(id, mensagem) {
   const campo = $(id);
   $(`${id}-erro`).textContent = mensagem;
@@ -126,7 +136,7 @@ export async function registrar(btn) {
   if (nome.length < 2) pendencias["reg-nome"] = "Informe seu nome, com pelo menos 2 letras.";
   if (!EMAIL_VALIDO.test(email)) pendencias["reg-email"] = "Informe um e-mail válido, como nome@email.com.";
   if (!Object.values(REGRAS_DA_SENHA).every((ok) => ok(senha))) {
-    pendencias["reg-senha"] = "A senha precisa de 8 ou mais caracteres, com pelo menos uma letra e um número.";
+    pendencias["reg-senha"] = mensagemDaSenha(senha);
   }
   if (mostrarErrosDosCampos(pendencias)) return;
 
@@ -166,6 +176,17 @@ export function iniciarFormulariosDeAuth() {
     if (ev.target.getAttribute("aria-invalid") === "true" && Object.values(REGRAS_DA_SENHA).every((ok) => ok(ev.target.value))) {
       marcarCampo("reg-senha", "");
     }
+  });
+
+  // E-mail: aponta o erro ao sair do campo (se já tem algo digitado), em vez de só no envio.
+  // Em branco não é erro de formato; quem não chegou a digitar vê "Informe…" ao enviar.
+  const email = $("reg-email");
+  email.addEventListener("blur", () => {
+    const valor = email.value.trim();
+    if (valor && !EMAIL_VALIDO.test(valor)) marcarCampo("reg-email", "Informe um e-mail válido, como nome@email.com.");
+  });
+  email.addEventListener("input", () => {
+    if (email.getAttribute("aria-invalid") === "true" && EMAIL_VALIDO.test(email.value.trim())) marcarCampo("reg-email", "");
   });
 }
 

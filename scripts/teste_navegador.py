@@ -264,6 +264,12 @@ async def cadastro(p: Pagina, base: str, senha: str) -> None:
     p.conferir("senha curta diz o que falta no próprio campo", await p.js(
         "document.getElementById('reg-senha-erro').textContent.includes('8 ou mais')"
         " && document.getElementById('reg-nome').getAttribute('aria-invalid') !== 'true'"))
+    p.conferir("a mensagem da senha cita só o que falta", await p.js(
+        "document.getElementById('reg-senha-erro').textContent === 'Falta: 8 ou mais caracteres e um número.'"))
+    await p.preencher(reg_email="ana@")
+    await p.js("document.getElementById('reg-email').dispatchEvent(new Event('blur'))")
+    p.conferir("e-mail inválido é apontado ao sair do campo", await p.js(
+        "document.getElementById('reg-email-erro').textContent.includes('e-mail válido')"))
     await p.clicar("#form-registro [data-action='alternar-senha']")
     p.conferir("mostrar senha troca o tipo do campo", await p.js("document.getElementById('reg-senha').type === 'text'"))
     await p.preencher(reg_nome="Pessoa Teste", reg_email=EMAIL, reg_senha=senha)
