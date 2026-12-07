@@ -2,19 +2,19 @@
    polegar, e "Mais" para o resto (modal-mais em _modais.html). Só aparece abaixo de 620px (ver layout.css). #}
 <nav class="bottombar" aria-label="Navegação rápida">
   <button class="nav-item active" type="button" data-action="mostrar-pagina" data-page="dashboard">
-    <span class="nav-icon" aria-hidden="true">📊</span><span>Início</span>
-  </button>
-  <button class="nav-item" type="button" data-action="mostrar-pagina" data-page="registrar">
-    <span class="nav-icon" aria-hidden="true">➕</span><span>Registrar</span>
+    <span class="nav-icon" aria-hidden="true"><svg class="icone"><use href="#i-painel"></use></svg></span><span>Painel</span>
   </button>
   <button class="nav-item" type="button" data-action="mostrar-pagina" data-page="gastos">
-    <span class="nav-icon" aria-hidden="true">📋</span><span>Gastos</span>
+    <span class="nav-icon" aria-hidden="true"><svg class="icone"><use href="#i-lista"></use></svg></span><span>Gastos</span>
   </button>
-  <button class="nav-item" type="button" data-action="mostrar-pagina" data-page="ia">
-    <span class="nav-icon" aria-hidden="true">🤖</span><span>IA</span>
+  <button class="bottombar__novo" type="button" data-action="mostrar-pagina" data-page="registrar">
+    <span class="bottombar__mais-gasto" aria-hidden="true"><svg class="icone"><use href="#i-novo"></use></svg></span><span>Novo gasto</span>
+  </button>
+  <button class="nav-item" type="button" data-action="mostrar-pagina" data-page="ia" aria-label="Análise com IA">
+    <span class="nav-icon" aria-hidden="true"><svg class="icone"><use href="#i-conversa"></use></svg></span><span>IA</span>
   </button>
   <button class="nav-item" type="button" data-action="abrir-mais" aria-haspopup="dialog">
-    <span class="nav-icon" aria-hidden="true">☰</span><span>Mais</span>
+    <span class="nav-icon" aria-hidden="true"><svg class="icone"><use href="#i-menu"></use></svg></span><span>Mais</span>
     <span class="alert-badge u-hidden" id="badge-alertas-mais">0</span>
   </button>
 </nav>

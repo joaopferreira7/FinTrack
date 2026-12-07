@@ -40,8 +40,8 @@ class RegistroSchema(BaseSchema):
 
 
 class LoginSchema(BaseSchema):
-    email = fields.Email(required=True)
-    senha = fields.Str(required=True, load_only=True)
+    email = fields.Email(required=True, validate=validate.Length(max=USER_EMAIL_MAX))
+    senha = fields.Str(required=True, load_only=True, validate=validate.Length(max=USER_SENHA_MAX))
 
 
 class TokenSchema(Schema):

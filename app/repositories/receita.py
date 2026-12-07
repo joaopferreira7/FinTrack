@@ -32,8 +32,8 @@ class ReceitaRepository(BaseRepository[Receita]):
             page=page, per_page=per_page, error_out=False
         )
 
-    def total_no_periodo(self, usuario_id: int, mes: int, ano: int) -> float:
-        inicio, fim = intervalo_mes(mes, ano)
+    def total_no_periodo(self, usuario_id: int, mes: int, ano: int, ate_dia: int | None = None) -> float:
+        inicio, fim = intervalo_mes(mes, ano, ate_dia)
         total = (
             db.session.query(func.sum(Receita.valor))
             .filter(Receita.usuario_id == usuario_id, Receita.data >= inicio, Receita.data <= fim)

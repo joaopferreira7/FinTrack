@@ -197,7 +197,12 @@ def _register_security_headers(app: Flask) -> None:
     def set_security_headers(response):
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"]         = "DENY"
-        response.headers["Referrer-Policy"]         = "strict-origin-when-cross-origin"
+        # A página de redefinição tem o token na URL: nem os arquivos estáticos
+        # dela podem recebê-lo no cabeçalho Referer.
+        response.headers["Referrer-Policy"] = (
+            "no-referrer" if request.path == "/redefinir-senha"
+            else "strict-origin-when-cross-origin"
+        )
         # Nenhuma destas APIs é usada pelo app; negá-las evita que um script
         # injetado peça a permissão em nome do site.
         response.headers["Permissions-Policy"] = "geolocation=(), microphone=(), camera=()"

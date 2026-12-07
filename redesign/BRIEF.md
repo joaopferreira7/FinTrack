@@ -2,6 +2,8 @@
 
 Entrevista feita em 01/12/2026. Respostas do jeito que foram dadas.
 
+> Em 06/12/2026 a landing de rolagem descrita aqui foi trocada por uma página em seções, a pedido: a original passava a impressão de informação solta. O que vale para a landing agora está no README ("Página de apresentação").
+
 ## As 7 respostas
 
 1. **O que é e pra quem.** FinTrack: controle financeiro pessoal (Flask + JS) com análise por IA (Groq). Públicos: **os dois** — quem controla gastos e quem avalia o projeto (recrutadores, professores). A página começa como produto e termina com uma cena de bastidores técnicos.

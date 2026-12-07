@@ -35,7 +35,7 @@
 
     {% if not token %}
       <section class="auth-card">
-        <h1 class="auth-title">🔑 Link inválido</h1>
+        <h1 class="auth-title">Link inválido</h1>
         <p class="ob-desc" style="text-align:center">
           Este link de recuperação é inválido ou não contém um token.
           Solicite um novo na tela de login.
@@ -47,7 +47,7 @@
          literal JavaScript: o Jinja escapa atributos, e um token com
          aspas ou </script> deixa de conseguir escapar do contexto. #}
       <section class="auth-card" id="form-reset" data-token="{{ token }}">
-        <h1 class="auth-title">🔑 Nova senha</h1>
+        <h1 class="auth-title">Nova senha</h1>
         <p class="ob-desc" style="text-align:center">Escolha uma nova senha para sua conta.</p>
 
         <p id="msg" class="auth-erro" role="alert"></p>

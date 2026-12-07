@@ -26,6 +26,27 @@ def _require(key: str) -> str:
     return value
 
 
+# Tamanho mínimo de SECRET_KEY e JWT_SECRET_KEY em produção (32 caracteres
+# aleatórios; `secrets.token_hex(32)` gera 64).
+_SEGREDO_MIN = 32
+
+
+def _segredo(key: str) -> str:
+    """
+    Segredo obrigatório de produção, recusando valores fracos.
+
+    Um JWT assinado com chave curta ou com o texto do .env.example pode ser
+    forjado por qualquer pessoa que leia o repositório.
+    """
+    value = _require(key)
+    if len(value) < _SEGREDO_MIN or value.startswith("TROQUE"):
+        raise OSError(
+            f"'{key}' fraca: use ao menos {_SEGREDO_MIN} caracteres aleatórios. "
+            'Gere com: python -c "import secrets; print(secrets.token_hex(32))"'
+        )
+    return value
+
+
 def normalizar_db_url(url: str) -> str:
     """
     Força o dialeto do psycopg 3 em URLs do PostgreSQL.
@@ -185,12 +206,16 @@ def get_config():
     worker que troca de ambiente) herdaria segredos de produção sem querer.
     """
     env = _env("FLASK_ENV", "development").lower()
-    cfg = _configs.get(env, DevelopmentConfig)
+    # Um valor digitado errado ("prodution") não pode cair em desenvolvimento,
+    # que liga o debugger e usa chaves conhecidas.
+    if env not in _configs:
+        raise OSError(f"FLASK_ENV desconhecido: '{env}'. Use {', '.join(_configs)}.")
+    cfg = _configs[env]
 
     if env == "production":
         return type("ResolvedProductionConfig", (cfg,), {
-            "SECRET_KEY":              _require("SECRET_KEY"),
-            "JWT_SECRET_KEY":          _require("JWT_SECRET_KEY"),
+            "SECRET_KEY":              _segredo("SECRET_KEY"),
+            "JWT_SECRET_KEY":          _segredo("JWT_SECRET_KEY"),
             "SQLALCHEMY_DATABASE_URI": normalizar_db_url(_require("DATABASE_URL")),
         })
 

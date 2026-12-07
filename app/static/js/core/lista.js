@@ -69,7 +69,7 @@ export function criarListaPaginada(cfg) {
       dados = await buscar(1);
     } catch (e) {
       falhaAoCarregar(e, cfg.oQue);
-      render(lista, emptyState("⚠️", `Não foi possível carregar ${cfg.oQue}`));
+      render(lista, emptyState("alerta", `Não foi possível carregar ${cfg.oQue}`));
       return;
     }
     if (!dados) return;   // superada por uma busca mais nova
@@ -80,8 +80,8 @@ export function criarListaPaginada(cfg) {
 
     if (!itens.length) {
       render(lista, termo()
-        ? emptyState("🔎", `Nada encontrado para "${termo()}"`)
-        : emptyState("📭", cfg.vazio));
+        ? emptyState("busca", `Nada encontrado para "${termo()}"`)
+        : emptyState("caixa", cfg.vazio));
       return;
     }
     render(lista, itens.map(cfg.linha));

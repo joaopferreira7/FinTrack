@@ -8,7 +8,7 @@
  */
 
 import { API, apiFetch, apiJson, mensagemErro } from "../core/api.js";
-import { $, comBotaoOcupado, el, emptyState, render, skeleton } from "../core/dom.js";
+import { $, comBotaoOcupado, el, emptyState, icone, render, skeleton } from "../core/dom.js";
 import { fmtMoeda } from "../core/format.js";
 import { abrirModal, falhaAoCarregar, fecharModal, toast } from "../core/ui.js";
 import { getCategorias } from "./categorias.js";
@@ -28,12 +28,12 @@ export async function carregarRecorrencias() {
     recs = await apiJson(`${API}/recorrencias/`);
   } catch (e) {
     falhaAoCarregar(e, "seus lançamentos recorrentes");
-    render(lista, emptyState("⚠️", "Não foi possível carregar os recorrentes"));
+    render(lista, emptyState("alerta", "Não foi possível carregar os recorrentes"));
     return;
   }
 
   if (!recs.length) {
-    render(lista, emptyState("🔁", "Nenhum lançamento recorrente. Cadastre aluguel, assinaturas ou salário acima."));
+    render(lista, emptyState("repetir", "Nenhum lançamento recorrente. Cadastre aluguel, assinaturas ou salário acima."));
     return;
   }
   render(lista, recs.map(linhaRecorrencia));
@@ -55,7 +55,6 @@ function descricaoDia(dia) {
 
 function linhaRecorrencia(rec) {
   const ehGasto = rec.tipo === "gasto";
-  const icone   = ehGasto ? (rec.categoria?.icone || "📦") : "💰";
   const meta    = [
     ehGasto ? (rec.categoria?.nome || "—") : "Receita",
     descricaoDia(rec.dia),
@@ -63,7 +62,7 @@ function linhaRecorrencia(rec) {
   ].filter(Boolean).join(" · ");
 
   return el("div", { class: `gasto-item${rec.ativo ? "" : " item-pausado"}` },
-    el("span", { class: "gasto-icone", text: icone }),
+    el("span", { class: "gasto-icone" }, ehGasto ? rec.categoria?.icone || "📦" : icone("carteira")),
     el("div", { class: "gasto-info" },
       el("div", { class: "gasto-desc", text: rec.descricao }),
       el("div", { class: "gasto-meta", text: meta }),
@@ -76,7 +75,7 @@ function linhaRecorrencia(rec) {
       el("button", {
         class: "btn btn-ghost btn-sm",
         type:  "button",
-        text:  rec.ativo ? "⏸" : "▶",
+        icone: rec.ativo ? "pausar" : "retomar",
         title: rec.ativo ? "Pausar" : "Retomar",
         "aria-label": `${rec.ativo ? "Pausar" : "Retomar"} ${rec.descricao}`,
         data: { action: "alternar-recorrencia", id: rec.id, ativo: String(rec.ativo) },
@@ -84,7 +83,7 @@ function linhaRecorrencia(rec) {
       el("button", {
         class: "btn btn-ghost btn-sm",
         type:  "button",
-        text:  "✏",
+        icone: "lapis",
         title: "Editar",
         "aria-label": `Editar ${rec.descricao}`,
         data: {
@@ -98,9 +97,9 @@ function linhaRecorrencia(rec) {
         },
       }),
       el("button", {
-        class: "btn btn-danger btn-sm",
+        class: "btn btn-ghost btn-sm btn-remover",
         type:  "button",
-        text:  "🗑",
+        icone: "lixeira",
         "aria-label": `Remover ${rec.descricao}`,
         data: { action: "abrir-exclusao", id: rec.id, label: rec.descricao, tipo: "recorrencia" },
       }),
@@ -129,13 +128,13 @@ export async function criarRecorrencia(btn) {
     return;
   }
 
-  await comBotaoOcupado(btn, "⏳ Salvando...", async () => {
+  await comBotaoOcupado(btn, "Salvando…", async () => {
     const resp = await apiFetch(`${API}/recorrencias/`, { method: "POST", body: JSON.stringify(payload) });
     if (!resp.ok) {
       toast(mensagemErro(await resp.json().catch(() => ({})), "Erro ao salvar"), true);
       return;
     }
-    toast("✔ Recorrência criada!");
+    toast("Recorrência criada");
     $("rec-desc").value  = "";
     $("rec-valor").value = "";
     await Promise.all([carregarRecorrencias(), _aposMudanca()]);
@@ -170,7 +169,7 @@ export async function salvarEdicao(btn) {
     return;
   }
 
-  await comBotaoOcupado(btn, "⏳ Salvando...", async () => {
+  await comBotaoOcupado(btn, "Salvando…", async () => {
     const resp = await apiFetch(`${API}/recorrencias/${$("edit-rec-id").value}`, {
       method: "PUT",
       body:   JSON.stringify(payload),
@@ -179,7 +178,7 @@ export async function salvarEdicao(btn) {
       toast(mensagemErro(await resp.json().catch(() => ({})), "Erro ao atualizar"), true);
       return;
     }
-    toast("✔ Recorrência atualizada!");
+    toast("Recorrência atualizada");
     fecharModal("modal-edit-recorrencia");
     await Promise.all([carregarRecorrencias(), _aposMudanca()]);
   });

@@ -1,25 +1,25 @@
 {% from "partials/_periodo.html" import seletor_de_periodo %}
 <section class="page" id="page-gastos" aria-labelledby="titulo-gastos">
   <div class="topbar">
-    <h1 class="page-title" id="titulo-gastos">Meus Gastos</h1>
+    <h1 class="page-title" id="titulo-gastos">Gastos</h1>
 
     <div class="topbar-acoes">
       {{ seletor_de_periodo("gastos") }}
       <div class="month-picker">
-        <span aria-hidden="true">🏷️</span>
+        <span class="month-picker__icone" aria-hidden="true"><svg class="icone"><use href="#i-etiqueta"></use></svg></span>
         <label class="u-sr-only" for="filtro-cat">Filtrar por categoria</label>
         <select id="filtro-cat">
           <option value="">Todas categorias</option>
         </select>
       </div>
       <button type="button" class="btn btn-ghost btn-sm" data-action="exportar-gastos"
-              title="Baixar os gastos filtrados em CSV (abre no Excel)">⬇ CSV</button>
+              title="Baixar os gastos filtrados em CSV (abre no Excel)">Exportar CSV</button>
     </div>
   </div>
 
   <div class="busca">
     <label class="u-sr-only" for="busca-gastos">Buscar na descrição</label>
-    <input type="search" id="busca-gastos" maxlength="200" placeholder="🔎 Buscar na descrição..." autocomplete="off">
+    <input type="search" id="busca-gastos" maxlength="200" placeholder="Buscar na descrição" autocomplete="off">
   </div>
 
   <div class="gastos-list" id="gastos-list" aria-live="polite"></div>

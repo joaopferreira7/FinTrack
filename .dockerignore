@@ -33,6 +33,14 @@ tests
 coverage.xml
 htmlcov
 
+# Estado local de ferramentas e material que a app não usa
+.claude
+**/.omc
+redesign
+docs
+CLAUDE.md
+PLAN.md
+
 # IDE / SO
 .vscode
 .idea

@@ -1,7 +1,7 @@
 /** Gastos: listagem, criação, edição e exclusão. */
 
 import { API, apiFetch, mensagemErro } from "../core/api.js";
-import { $, comBotaoOcupado, el } from "../core/dom.js";
+import { $, comBotaoOcupado, el, icone } from "../core/dom.js";
 import { baixarArquivo } from "../core/download.js";
 import { fmtDate, fmtMoeda, hojeISO } from "../core/format.js";
 import { criarListaPaginada } from "../core/lista.js";
@@ -41,7 +41,7 @@ export const carregarGastos = () => lista.recarregar();
 export const ligarBuscaGastos = () => lista.ligarBusca();
 
 export async function exportarGastos(btn) {
-  await comBotaoOcupado(btn, "⏳", async () => {
+  await comBotaoOcupado(btn, "Baixando…", async () => {
     try {
       await baixarArquivo(`${API}/gastos/exportar?${filtros(lista.termo())}`, "gastos.csv");
     } catch (e) {
@@ -55,7 +55,7 @@ function linhaGasto(gasto) {
     el("span", { class: "gasto-icone", text: gasto.categoria?.icone || "📦" }),
     el("div", { class: "gasto-info" },
       el("div", { class: "gasto-desc", text: gasto.descricao },
-        gasto.recorrencia_id ? el("span", { class: "tag-recorrente", title: "Lançamento recorrente", text: "🔁" }) : null,
+        gasto.recorrencia_id ? el("span", { class: "tag-recorrente", title: "Lançamento recorrente" }, icone("repetir")) : null,
       ),
       el("div", { class: "gasto-meta", text: `${gasto.categoria?.nome || "—"} · ${fmtDate(gasto.data)}` }),
     ),
@@ -64,7 +64,7 @@ function linhaGasto(gasto) {
       el("button", {
         class: "btn btn-ghost btn-sm",
         type:  "button",
-        text:  "✏",
+        icone: "lapis",
         "aria-label": `Editar ${gasto.descricao}`,
         data: {
           action:      "abrir-edicao",
@@ -76,9 +76,9 @@ function linhaGasto(gasto) {
         },
       }),
       el("button", {
-        class: "btn btn-danger btn-sm",
+        class: "btn btn-ghost btn-sm btn-remover",
         type:  "button",
-        text:  "🗑",
+        icone: "lixeira",
         "aria-label": `Remover ${gasto.descricao}`,
         data: { action: "abrir-exclusao", id: gasto.id, label: gasto.descricao, tipo: "gasto" },
       }),
@@ -106,7 +106,7 @@ export async function registrarGasto(btn) {
     return;
   }
 
-  await comBotaoOcupado(btn, "⏳ Salvando...", async () => {
+  await comBotaoOcupado(btn, "Salvando…", async () => {
     const resp = await apiFetch(`${API}/gastos/`, {
       method: "POST",
       body:   JSON.stringify(payload),
@@ -117,7 +117,7 @@ export async function registrarGasto(btn) {
       return;
     }
 
-    toast("✔ Gasto registrado!");
+    toast("Gasto registrado");
     $("f-desc").value  = "";
     $("f-valor").value = "";
     $("f-desc").focus();
@@ -146,7 +146,7 @@ export async function salvarEdicao(btn) {
     categoria_id: parseInt($("edit-cat").value, 10),
   };
 
-  await comBotaoOcupado(btn, "⏳ Salvando...", async () => {
+  await comBotaoOcupado(btn, "Salvando…", async () => {
     const resp = await apiFetch(`${API}/gastos/${id}`, {
       method: "PUT",
       body:   JSON.stringify(payload),
@@ -157,7 +157,7 @@ export async function salvarEdicao(btn) {
       return;
     }
 
-    toast("✔ Gasto atualizado!");
+    toast("Gasto atualizado");
     fecharModal("modal-edit");
     await Promise.all([carregarGastos(), _aposMudanca()]);
   });

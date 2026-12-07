@@ -1,4 +1,4 @@
-# 💰 FinTrack v2
+# FinTrack v2
 
 > Controle financeiro pessoal com análise por IA — construído com Flask, SQLAlchemy e JWT.
 
@@ -8,15 +8,15 @@
 
 ---
 
-## 📋 Sobre o Projeto
+## Sobre o projeto
 
 O FinTrack é uma aplicação web de controle financeiro pessoal que permite registrar gastos por categoria, acompanhar limites mensais, receber alertas automáticos e obter análises e recomendações geradas por Inteligência Artificial (Groq).
 
-### ✨ Funcionalidades
+### Funcionalidades
 
 - **Autenticação segura** com JWT (access token + refresh token)
 - **Multi-usuário** — cada usuário acessa apenas seus próprios dados
-- **Dashboard financeiro** com receitas, gastos e saldo do mês, comparação com o mês anterior (▲/▼ %) e gráficos de evolução diária e por categoria
+- **Painel** com saldo, receitas e gastos do mês, uso dos limites, últimos gastos e gráficos por dia e por categoria. A variação (▲/▼ %) compara períodos de mesmo tamanho: no mês em andamento, vai só até o dia de hoje do mês anterior
 - **Receitas** (salário, freela, vendas) para saber quanto sobrou ou faltou no mês
 - **Lançamentos recorrentes** — aluguel, assinaturas e salário são lançados sozinhos todo mês (o dia 31 vira o último dia de meses mais curtos); dá para editar, pausar e remover
 - **Categorias personalizáveis** — criar, editar (nome, emoji, cor e limite mensal) e excluir
@@ -30,38 +30,38 @@ O FinTrack é uma aplicação web de controle financeiro pessoal que permite reg
 - **Rate limiting** nos endpoints de IA para controle de custos
 - **API versionada** (`/api/v1/`) com respostas padronizadas
 
-### 📸 Telas
+### Telas
 
 <sub>Dados fictícios de uma conta de demonstração.</sub>
 
-**Dashboard** — receitas, gastos e saldo do mês, variação contra o mês anterior, gráficos e uso dos limites por categoria.
+**Painel** — saldo, receitas e gastos do mês, limites por categoria, últimos gastos e, abaixo, os gráficos. O botão "Novo gasto" fica sempre à mão no menu.
 
-![Dashboard do FinTrack](docs/img/dashboard.png)
+![Painel do FinTrack](docs/img/dashboard.png)
 
 **Análise com IA** — avaliação do mês considerando renda, receitas, saldo e limites estourados.
 
 ![Análise do mês gerada pela IA](docs/img/ia.png)
 
-| Meus Gastos | Lançamentos recorrentes |
+| Gastos | Recorrentes |
 |:---:|:---:|
 | ![Lista de gastos com busca e exportação CSV](docs/img/gastos.png) | ![Cadastro e lista de recorrências](docs/img/recorrentes.png) |
 
 | Celular | Menu "Mais" |
 |:---:|:---:|
-| <img src="docs/img/mobile-dashboard.png" alt="Dashboard no celular" width="300"> | <img src="docs/img/mobile-menu.png" alt="Menu Mais no celular" width="300"> |
+| <img src="docs/img/mobile-dashboard.png" alt="Painel no celular" width="300"> | <img src="docs/img/mobile-menu.png" alt="Menu Mais no celular" width="300"> |
 
-### 🌐 Página de apresentação (`/inicio`)
+### Página de apresentação (`/inicio`)
 
-Uma página de rolagem narrativa que apresenta o FinTrack antes do login: o calendário do mês anda conforme a rolagem, os gastos pousam nos dias certos e o alerta de limite aparece no dia em que a categoria cruza 80%. O app continua em `/`.
+Apresenta o FinTrack antes do login, em seções: abertura com uma captura do painel, "Como funciona" em três passos, recursos, cuidado com os dados e o convite para criar a conta. O menu do topo leva direto a cada seção. O app continua em `/`.
 
 - Os números vêm de um mês de demonstração: `scripts/seed_demo.py` é a fonte única e grava `app/static/landing/demo.json` (`python scripts/seed_demo.py`; com `--db sqlite:///demo.db` também popula um banco novo, login `demo@fintrack.dev`). Um teste garante que o JSON versionado acompanha o script. As capturas de `docs/img` saem desse mesmo banco (que também traz as recorrências), com o relógio do servidor e do navegador fixado em 28/11/2026 para o painel abrir em novembro, o mês com dados.
-- O texto do alerta exibido na página é o que o `GastoService` gera, e a contagem de rotas é feita ao vivo.
-- Sem JavaScript, ou com movimento reduzido, a página mostra o mês já terminado, legível e na ordem.
-- Respeita a CSP do app: nenhum script ou handler inline (`script-src 'self'`).
+- O texto do alerta exibido na página é o que o `GastoService` gera.
+- As capturas da abertura (`app/static/landing/painel.png`, 1360×812, e `painel-celular.png`, 780×1240, para telas estreitas) saem do mesmo banco e do mesmo relógio. Refaça quando o painel mudar.
+- A página não usa JavaScript: é HTML e CSS, dentro da CSP do app.
 
 ---
 
-## 🏗 Arquitetura
+## Arquitetura
 
 ```
 fintrack/
@@ -106,7 +106,7 @@ fintrack/
 
 ---
 
-## 🚀 Rodando Localmente
+## Rodando localmente
 
 ### Pré-requisitos
 - Python 3.12+
@@ -167,7 +167,7 @@ Para produção (PostgreSQL + Redis + Nginx + HTTPS), veja [Deploy em produção
 
 ---
 
-## 🌐 Deploy em produção
+## Deploy em produção
 
 A stack do `docker-compose.yml` sobe cinco serviços: **PostgreSQL 16**, **Redis**
 (rate limit), a **app** (Gunicorn), o **nginx** (proxy reverso) e um serviço de
@@ -279,7 +279,7 @@ vão para o Sentry.
 
 ---
 
-## 🧪 Testes
+## Testes
 
 ```bash
 # Rodar todos os testes
@@ -295,7 +295,7 @@ pytest tests/unit/ -v
 pytest tests/integration/ -v
 ```
 
-**Cobertura atual:** 100% (522 testes passando) — a CI exige 100%.
+**Cobertura atual:** 100% (565 testes passando) — a CI exige 100%.
 
 ### Fluxos no navegador
 
@@ -313,7 +313,7 @@ config de teste para que a chave do `.env` local não vaze para os testes.
 
 ---
 
-## 🧹 Qualidade de código
+## Qualidade de código
 
 ```bash
 ruff check .               # lint Python (ruff vem no requirements-dev.txt)
@@ -330,7 +330,7 @@ A CI (`.github/workflows/ci.yml`) roda em todo push/PR:
 
 ---
 
-## 🔌 API
+## API
 
 Base URL: `http://localhost:5000/api/v1`
 
@@ -387,7 +387,7 @@ Filtros de período: `mes` e `ano` (padrão: mês atual onde indicado).
 | `PUT`  | `/recorrencias/{id}` | Atualizar (`ativo: false` pausa) |
 | `DELETE` | `/recorrencias/{id}` | Remover (os lançamentos já feitos continuam) |
 
-Não há agendador: os lançamentos pendentes são criados ao abrir o dashboard ou listar gastos/receitas, uma única vez por mês.
+Não há agendador: os lançamentos pendentes são criados ao abrir o painel ou listar gastos/receitas, uma única vez por mês.
 
 ### Categorias
 
@@ -403,7 +403,7 @@ Não há agendador: os lançamentos pendentes são criados ao abrir o dashboard 
 
 | Método | Endpoint | Descrição |
 |--------|----------|-----------|
-| `GET`  | `/dashboard/?mes=&ano=` | Totais, receitas, saldo, mês anterior, `variacao_pct`, por categoria e por dia |
+| `GET`  | `/dashboard/?mes=&ano=` | Totais, receitas, saldo, mês anterior, `variacao_pct`, `comparacao_ate_dia`, por categoria e por dia |
 | `GET`  | `/dashboard/alertas` | Alertas recentes |
 | `PATCH` | `/dashboard/alertas/{id}/lido` | Marcar como lido |
 | `DELETE` | `/dashboard/alertas/limpar` | Remover os lidos |
@@ -466,7 +466,7 @@ curl -X POST http://localhost:5000/api/v1/gastos/ \
 
 ---
 
-## 🔒 Segurança
+## Segurança
 
 - Senhas armazenadas com `bcrypt` (salt individual por senha)
 - JWT com access token (30 min) + refresh token (30 dias)
@@ -490,12 +490,21 @@ curl -X POST http://localhost:5000/api/v1/gastos/ \
 - Nenhum `innerHTML` no frontend — listas são montadas por nó, com
   `textContent`, então dado do usuário nunca vira markup
 - Isolamento multi-tenant — queries sempre filtradas por `usuario_id`
-- `debug=False` em produção — controlado via `FLASK_ENV`
-- Sem secrets hardcoded — app não sobe sem variáveis obrigatórias em produção
+- `debug=False` em produção — controlado via `FLASK_ENV`. A imagem Docker final
+  já nasce com `FLASK_ENV=production`, e um valor desconhecido impede a subida
+- Em produção a app não sobe sem as variáveis obrigatórias, nem com `SECRET_KEY`
+  ou `JWT_SECRET_KEY` curtas ou copiadas do `.env.example`
+- O servidor de desenvolvimento ouve só em `127.0.0.1` (defina `FLASK_HOST` para abrir)
+- O token de redefinição de senha não vai para os logs do nginx nem do Gunicorn,
+  e a página que o recebe não envia `Referer`
+
+Limitações conhecidas: o cadastro informa quando um e-mail já está em uso; os
+tokens ficam no `localStorage` (a CSP é a proteção contra roubo por script); sair
+da conta apaga os tokens do navegador, mas não os invalida no servidor.
 
 ---
 
-## 🛠 Stack Técnica
+## Stack técnica
 
 | Camada | Tecnologia |
 |--------|-----------|
@@ -514,12 +523,12 @@ curl -X POST http://localhost:5000/api/v1/gastos/ \
 
 ---
 
-## 👥 Time
+## Time
 
 Desenvolvido como projeto acadêmico no curso de Ciência da Computação — UNISAGRADO.
 
 ---
 
-## 📄 Licença
+## Licença
 
 MIT © 2026

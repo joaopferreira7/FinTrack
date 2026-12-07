@@ -12,6 +12,9 @@ services:
     environment:
       FLASK_ENV: development
       FLASK_APP: run.py
+      # Dentro do container é preciso ouvir em todas as interfaces; a porta
+      # publicada abaixo continua presa à máquina local.
+      FLASK_HOST: 0.0.0.0
       SECRET_KEY: dev-insecure-key
       JWT_SECRET_KEY: jwt-dev-insecure-key
       GROQ_API_KEY: ${GROQ_API_KEY:-}
@@ -19,4 +22,4 @@ services:
     volumes:
       - .:/app
     ports:
-      - "5000:5000"
+      - "127.0.0.1:5000:5000"

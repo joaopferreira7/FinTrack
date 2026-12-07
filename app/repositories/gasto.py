@@ -29,9 +29,9 @@ class GastoRepository(BaseRepository[Gasto]):
     # ── helpers de filtro ─────────────────────────────────
 
     @staticmethod
-    def _filtros_periodo(usuario_id: int, mes: int, ano: int) -> list:
+    def _filtros_periodo(usuario_id: int, mes: int, ano: int, ate_dia: int | None = None) -> list:
         """Cláusulas de `usuário + mês` reutilizadas por todas as agregações."""
-        inicio, fim = intervalo_mes(mes, ano)
+        inicio, fim = intervalo_mes(mes, ano, ate_dia)
         return [
             Gasto.usuario_id == usuario_id,
             Gasto.data >= inicio,
@@ -77,14 +77,16 @@ class GastoRepository(BaseRepository[Gasto]):
         query = query.order_by(Gasto.data.desc(), Gasto.criado_em.desc())
         return query.paginate(page=page, per_page=per_page, error_out=False)
 
-    def total_e_quantidade(self, usuario_id: int, mes: int, ano: int) -> tuple[float, int]:
+    def total_e_quantidade(
+        self, usuario_id: int, mes: int, ano: int, ate_dia: int | None = None
+    ) -> tuple[float, int]:
         """Soma e contagem do mês em uma única query."""
         agg = (
             db.session.query(
                 func.sum(Gasto.valor).label("total"),
                 func.count(Gasto.id).label("qtd"),
             )
-            .filter(*self._filtros_periodo(usuario_id, mes, ano))
+            .filter(*self._filtros_periodo(usuario_id, mes, ano, ate_dia))
             .one()
         )
         return float(agg.total or 0), int(agg.qtd or 0)

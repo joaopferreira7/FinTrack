@@ -9,6 +9,19 @@
 export const $  = (id)                 => document.getElementById(id);
 export const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+/** Ícone de linha do sprite de templates/partials/_icones.html (herda a cor do texto). */
+export function icone(nome) {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("class", "icone");
+  svg.setAttribute("aria-hidden", "true");
+  const uso = document.createElementNS(SVG_NS, "use");
+  uso.setAttribute("href", `#i-${nome}`);
+  svg.append(uso);
+  return svg;
+}
+
 /** Escapa os cinco caracteres que quebram um contexto HTML. */
 export function escapeHtml(str) {
   if (str == null) return "";
@@ -25,7 +38,8 @@ export function escapeHtml(str) {
  *
  *   el("div", { class: "gasto-item" }, el("span", { text: nome }))
  *
- * `text` vira textContent; `data` vira dataset; `on` vira addEventListener.
+ * `text` vira textContent; `data` vira dataset; `on` vira addEventListener;
+ * `icone` acrescenta um ícone do sprite antes dos filhos.
  */
 export function el(tag, props = {}, ...children) {
   const node = document.createElement(tag);
@@ -34,6 +48,7 @@ export function el(tag, props = {}, ...children) {
     if (value == null || value === false) continue;
 
     if (key === "text")       node.textContent = value;
+    else if (key === "icone") node.prepend(icone(value));
     else if (key === "class") node.className   = value;
     else if (key === "data")  Object.assign(node.dataset, value);
     else if (key === "style") Object.assign(node.style, value);
@@ -59,9 +74,9 @@ export function skeleton(linhas = 4) {
 }
 
 /** Estado vazio padrão de listas. */
-export function emptyState(icone, texto) {
+export function emptyState(nomeDoIcone, texto) {
   return el("div", { class: "empty" },
-    el("div", { class: "empty-icon", text: icone }),
+    el("div", { class: "empty-icon" }, icone(nomeDoIcone)),
     el("div", { class: "empty-text", text: texto }),
   );
 }
@@ -69,14 +84,17 @@ export function emptyState(icone, texto) {
 /** Desabilita um botão enquanto `fn` roda, restaurando o rótulo depois. */
 export async function comBotaoOcupado(btn, rotuloOcupado, fn) {
   if (!btn) return fn();
-  const original = btn.textContent;
+  // Já está salvando (Enter de novo, por exemplo): não envia duas vezes.
+  if (btn.disabled) return undefined;
+  // Guarda os nós (e não só o texto) para devolver ícones e marcação intactos.
+  const original = Array.from(btn.childNodes);
   btn.disabled = true;
   btn.textContent = rotuloOcupado;
   try {
     return await fn();
   } finally {
     btn.disabled = false;
-    btn.textContent = original;
+    btn.replaceChildren(...original);
   }
 }
 

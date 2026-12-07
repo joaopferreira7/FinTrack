@@ -17,14 +17,14 @@ export async function carregarAlertas() {
     alertas = await apiJson(`${API}/dashboard/alertas`);
   } catch (e) {
     falhaAoCarregar(e, "seus alertas");
-    render(lista, emptyState("⚠️", "Não foi possível carregar os alertas"));
+    render(lista, emptyState("alerta", "Não foi possível carregar os alertas"));
     return;
   }
 
   atualizarBadgeAlertas(alertas.filter((a) => !a.lido).length);
 
   if (!alertas.length) {
-    render(lista, emptyState("✅", "Nenhum alerta por aqui"));
+    render(lista, emptyState("ok", "Nenhum alerta por aqui"));
     return;
   }
 
@@ -53,7 +53,7 @@ function linhaAlerta(alerta) {
     item.append(el("button", {
       class: "btn btn-ghost btn-sm",
       type:  "button",
-      text:  "✓ Lido",
+      text:  "Marcar como lido",
       data:  { action: "marcar-alerta-lido", id: alerta.id },
     }));
   }

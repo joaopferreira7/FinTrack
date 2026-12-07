@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Recuperação de Senha — FinTrack</title>
+  <title>Recuperação de senha — FinTrack</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
@@ -87,7 +87,7 @@
       <div class="logo">Fin<span>Track</span></div>
     </div>
     <div class="body">
-      <h1>Olá, {{ nome }} 👋</h1>
+      <h1>Olá, {{ nome }}</h1>
       <p>
         Recebemos uma solicitação para redefinir a senha da sua conta no FinTrack.
         Clique no botão abaixo para criar uma nova senha:
@@ -102,9 +102,9 @@
 
       <div class="aviso">
         ⏱️ <strong>Este link expira em {{ horas }} hora{{ 's' if horas > 1 else '' }}.</strong><br><br>
-        🔒 Se você não solicitou a redefinição de senha, pode ignorar este e-mail com segurança.
+        Se você não solicitou a redefinição de senha, pode ignorar este e-mail com segurança.
         Sua senha atual permanece inalterada.<br><br>
-        🚨 Nunca compartilhe este link com ninguém.
+        Nunca compartilhe este link com ninguém.
       </div>
     </div>
     <div class="footer">

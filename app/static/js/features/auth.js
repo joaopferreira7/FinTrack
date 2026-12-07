@@ -112,7 +112,7 @@ export async function login(btn) {
   if (!senha) pendencias["auth-senha"] = "Informe sua senha.";
   if (mostrarErrosDosCampos(pendencias)) return;
 
-  await comBotaoOcupado(btn, "Entrando...", async () => {
+  await comBotaoOcupado(btn, "Entrando…", async () => {
     const { resp, dados } = await postPublico("/auth/login", { email, senha });
     if (!resp.ok) {
       erro.textContent = mensagemErro(dados, "Erro ao fazer login.");
@@ -140,7 +140,7 @@ export async function registrar(btn) {
   }
   if (mostrarErrosDosCampos(pendencias)) return;
 
-  await comBotaoOcupado(btn, "Criando conta...", async () => {
+  await comBotaoOcupado(btn, "Criando conta…", async () => {
     const { resp, dados } = await postPublico("/auth/registro", { nome, email, senha });
     if (resp.ok) { entrarNaAplicacao(dados); return; }
 
@@ -246,12 +246,12 @@ export async function enviarLinkReset(btn) {
 
   msg.textContent = "";
 
-  await comBotaoOcupado(btn, "⏳ Enviando...", async () => {
+  await comBotaoOcupado(btn, "Enviando…", async () => {
     const { resp, dados } = await postPublico("/auth/esqueci-senha", { email });
 
     if (resp.ok) {
       msg.className   = "auth-erro auth-sucesso";
-      msg.textContent = dados.mensagem || "Link enviado! Verifique seu e-mail.";
+      msg.textContent = dados.mensagem || "Link enviado. Verifique seu e-mail.";
       // Some com o botão: reenviar bate no limite de 3 por hora.
       btn.classList.add("u-hidden");
     } else {

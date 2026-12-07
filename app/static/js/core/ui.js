@@ -40,8 +40,8 @@ export function falhaAoCarregar(erro, oQue) {
   console.error(`[fintrack] falha ao carregar ${oQue}:`, erro);
   toast(
     erro instanceof ApiError
-      ? `❌ ${erro.message}`
-      : `❌ Não foi possível carregar ${oQue}.`,
+      ? erro.message
+      : `Não foi possível carregar ${oQue}.`,
     true,
   );
 }
@@ -59,7 +59,7 @@ export function abrirModal(id) {
   modal.classList.add("open");
 
   // Foco no primeiro campo: quem usa teclado já começa dentro do modal.
-  const primeiro = modal.querySelector("input, select, textarea, button");
+  const primeiro = modal.querySelector("input:not([type='hidden']), select, textarea, button");
   primeiro?.focus();
 }
 

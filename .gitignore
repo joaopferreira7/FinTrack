@@ -51,6 +51,9 @@ Thumbs.db
 #  local e .git fora da imagem. A regra antiga "*.dockerignore" casava com
 #  o próprio arquivo e o deixava de fora do repositório.)
 
+# Estado local de ferramentas (pode aparecer em qualquer pasta)
+.omc/
+
 # Logs
 *.log
 logs/

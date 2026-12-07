@@ -277,6 +277,12 @@ async def cadastro(p: Pagina, base: str, senha: str) -> None:
     p.conferir("cadastro abre o onboarding", await p.esperar(aberto("modal-onboarding")))
     await p.acao("ob-pular")
     p.conferir("pular fecha o onboarding", await p.esperar(f"!{aberto('modal-onboarding')}"))
+    p.conferir("mês sem gasto convida a registrar o primeiro", await p.esperar(
+        f"{visivel('d-vazio')} && !{visivel('d-detalhes')}"))
+    await p.clicar("#d-vazio button")
+    p.conferir("o convite leva ao formulário com o foco na descrição", await p.esperar(
+        "document.getElementById('page-registrar').classList.contains('active')"
+        " && document.activeElement.id === 'f-desc'"))
 
 
 async def categorias_e_alertas(p: Pagina) -> None:
@@ -287,7 +293,7 @@ async def categorias_e_alertas(p: Pagina) -> None:
     await p.na_linha("cats-list", "Alimentação", "Editar")
     p.conferir("editar categoria abre preenchido", await p.js(
         f"{aberto('modal-cat')} && {valor('mc-nome')} === 'Alimentação' && {valor('mc-icone')} === '🍔'"
-        " && document.getElementById('titulo-modal-cat').textContent === 'Editar Categoria'"))
+        " && document.getElementById('titulo-modal-cat').textContent === 'Editar categoria'"))
     await p.preencher(mc_limite=500)
     await p.foto("editar-categoria")
     await p.acao("salvar-categoria")
@@ -309,7 +315,7 @@ async def categorias_e_alertas(p: Pagina) -> None:
     await p.acao("abrir-modal-categoria")
     p.conferir("nova categoria abre limpa", await p.js(
         f"{valor('mc-id')} === '' && {valor('mc-nome')} === '' && {valor('mc-limite')} === ''"
-        " && document.getElementById('titulo-modal-cat').textContent === 'Nova Categoria'"))
+        " && document.getElementById('titulo-modal-cat').textContent === 'Nova categoria'"))
     p.conferir("campo de emoji aceita bandeira",
                await p.js("document.getElementById('mc-icone').maxLength >= 4"))
     await p.preencher(mc_nome="Viagens", mc_icone="🇧🇷")
@@ -408,10 +414,47 @@ async def exclusoes_e_alertas(p: Pagina) -> None:
     p.conferir("limpa os lidos", await p.esperar(f"{itens} === {total - 1}"))
 
 
+def enter(ident: str, repetida: bool = False) -> str:
+    return (f"document.getElementById({js_texto(ident)}).dispatchEvent(new KeyboardEvent('keydown',"
+            f" {{key: 'Enter', bubbles: true, cancelable: true, repeat: {str(repetida).lower()}}}))")
+
+
+async def atalhos_de_teclado(p: Pagina) -> None:
+    linhas = ("[...document.querySelectorAll('#gastos-list .gasto-item')]"
+              ".filter(l => l.innerText.includes('Padaria')).length")
+
+    await p.ir("registrar")
+    await p.preencher(f_desc="Padaria", f_valor=20, f_data=await p.js(
+        "new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)"),
+        f_cat=await p.js(opcao("f-cat", "Alimentação")))
+    await p.js(enter("f-valor", repetida=True))
+    # Dois Enter seguidos: o segundo chega com o botão ocupado e é ignorado.
+    await p.js(f"{enter('f-valor')}; {enter('f-valor')}")
+    await p.esperar(toast("Gasto registrado"))
+    await p.ir("gastos")
+    await p.esperar(f"{linhas} > 0")
+    p.conferir("Enter salva o gasto uma vez só", await p.js(f"{linhas} === 1"))
+
+    await p.na_linha("gastos-list", "Padaria", "Editar")
+    p.conferir("edição abre com o foco na descrição", await p.js("document.activeElement.id === 'edit-desc'"))
+    await p.preencher(edit_valor=22.5)
+    await p.js(enter("edit-valor"))
+    p.conferir("Enter salva a edição e fecha o modal", await p.esperar(
+        f"{tem('gastos-list', '22,50')} && !{aberto('modal-edit')}"))
+
+
 async def dashboard_e_ia(p: Pagina) -> None:
     await p.ir("dashboard")
-    p.conferir("dashboard mostra as receitas",
+    p.conferir("painel mostra as receitas",
                await p.esperar("document.getElementById('d-receitas').innerText.includes('5.000')"))
+    p.conferir("painel mostra limites e últimos gastos", await p.esperar(
+        "document.querySelectorAll('#d-limites li').length > 0"
+        " && document.querySelectorAll('#d-ultimos li').length > 0"))
+    p.conferir("o gráfico diário vai do dia 1 até hoje, sem pular dias", await p.js(
+        "(() => { const g = Chart.getChart(document.getElementById('chart-linha'));"
+        " return g.data.labels[0] === 1 && g.data.labels.every((d, i) => d === i + 1)"
+        " && g.data.labels.length >= new Date().getDate(); })()"))
+    await p.foto("painel")
     await p.ir("ia")
     await p.acao("analisar-ia")
     p.conferir("IA sem chave avisa em vez de quebrar", await p.esperar(tem("ia-response", "GROQ_API_KEY")))
@@ -519,6 +562,7 @@ async def percorrer(p: Pagina, base: str, log: Path) -> None:
     await recorrencias(p)
     await gastos(p)
     await exclusoes_e_alertas(p)
+    await atalhos_de_teclado(p)
     await dashboard_e_ia(p)
     await conta_e_sessao(p, primeira, segunda)
     await recuperacao_de_senha(p, log, terceira)

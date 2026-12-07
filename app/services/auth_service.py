@@ -116,7 +116,12 @@ class AuthService:
         db.session.add(prt)
         db.session.commit()
 
-        self._enviar_email_reset(usuario, token_bruto)
+        try:
+            self._enviar_email_reset(usuario, token_bruto)
+        except ExternalServiceError:
+            # Já registrado no log. Propagar só aconteceria para e-mails
+            # cadastrados, o que revelaria quais contas existem.
+            return
 
     def redefinir_senha(self, token: str, nova_senha: str) -> None:
         """

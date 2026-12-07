@@ -56,24 +56,26 @@ registrarAcoes({
   // Navegação
   "mostrar-pagina":     (btn) => { fecharModal("modal-mais"); mostrarPagina(btn.dataset.page); },
   "abrir-mais":         ()    => abrirModal("modal-mais"),
+  // Atalhos dentro das telas: navegam sem virar "item de menu ativo".
+  "ir-para":            (btn) => mostrarPagina(btn.dataset.page),
 
   // Gastos
-  "salvar-gasto":       (btn) => gastos.registrarGasto(btn),
+  "salvar-gasto":       ()    => gastos.registrarGasto($("btn-salvar-gasto")),
   "abrir-edicao":       (btn) => gastos.abrirEdicao(btn),
-  "salvar-edicao":      (btn) => gastos.salvarEdicao(btn),
+  "salvar-edicao":      ()    => gastos.salvarEdicao($("btn-salvar-edicao")),
   "exportar-gastos":    (btn) => gastos.exportarGastos(btn),
 
   // Receitas
   "salvar-receita":         ()    => receitas.registrarReceita($("btn-salvar-receita")),
   "abrir-edicao-receita":   (btn) => receitas.abrirEdicao(btn),
-  "salvar-edicao-receita":  (btn) => receitas.salvarEdicao(btn),
+  "salvar-edicao-receita":  ()    => receitas.salvarEdicao($("btn-salvar-edicao-receita")),
   "exportar-receitas":      (btn) => receitas.exportarReceitas(btn),
 
   // Recorrências
-  "salvar-recorrencia":     (btn) => recorrencias.criarRecorrencia(btn),
+  "salvar-recorrencia":     ()    => recorrencias.criarRecorrencia($("btn-salvar-recorrencia")),
   "alternar-recorrencia":   (btn) => recorrencias.alternarRecorrencia(btn),
   "abrir-edicao-recorrencia":  (btn) => recorrencias.abrirEdicao(btn),
-  "salvar-edicao-recorrencia": (btn) => recorrencias.salvarEdicao(btn),
+  "salvar-edicao-recorrencia": ()    => recorrencias.salvarEdicao($("btn-salvar-edicao-recorrencia")),
 
   // Minha conta
   "salvar-nome":             ()    => conta.salvarNome($("btn-salvar-nome")),
@@ -90,7 +92,7 @@ registrarAcoes({
   // Categorias
   "abrir-modal-categoria": ()    => categorias.abrirModalCategoria(),
   "abrir-edicao-categoria": (btn) => categorias.abrirEdicaoCategoria(btn),
-  "salvar-categoria":      (btn) => categorias.salvarCategoria(btn),
+  "salvar-categoria":      ()    => categorias.salvarCategoria($("btn-salvar-categoria")),
 
   // Alertas
   "marcar-alerta-lido": (btn) => alertas.marcarAlertaLido(btn),
@@ -143,7 +145,7 @@ auth.iniciarFormulariosDeAuth();
 
 // Logout ou sessão recusada: recarrega, para nada sobrar para o próximo login.
 aoPerderSessao(() => voltarAoLogin());
-aoFalharRede(()   => toast("❌ Sem conexão com o servidor.", true));
+aoFalharRede(()   => toast("Sem conexão com o servidor.", true));
 
 // Quem salva algo não trata a falha do refresh (429, 5xx): sem isto o botão
 // só voltaria ao normal, sem dizer nada. falhaAoCarregar ignora sessão perdida.
@@ -153,6 +155,8 @@ window.addEventListener("unhandledrejection", (ev) => {
 
 // Cada página recarrega os próprios dados ao virar a ativa.
 registrarPagina("dashboard",  dashboard.carregarDashboard);
+// Quem vai anotar um gasto começa já no primeiro campo.
+registrarPagina("registrar",  () => $("f-desc").focus());
 registrarPagina("gastos",     gastos.carregarGastos);
 registrarPagina("alertas",    alertas.carregarAlertas);
 registrarPagina("categorias", categorias.carregarListaCategorias);

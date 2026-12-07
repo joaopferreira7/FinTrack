@@ -51,12 +51,12 @@ export async function carregarListaCategorias() {
     await carregarCategorias();
   } catch (e) {
     falhaAoCarregar(e, "suas categorias");
-    render(lista, emptyState("⚠️", "Não foi possível carregar as categorias"));
+    render(lista, emptyState("alerta", "Não foi possível carregar as categorias"));
     return;
   }
 
   if (!_categorias.length) {
-    render(lista, emptyState("🏷️", "Nenhuma categoria cadastrada"));
+    render(lista, emptyState("etiqueta", "Nenhuma categoria cadastrada"));
     return;
   }
 
@@ -79,7 +79,7 @@ function linhaCategoria(cat) {
       el("button", {
         class: "btn btn-ghost btn-sm",
         type:  "button",
-        text:  "✏",
+        icone: "lapis",
         "aria-label": `Editar categoria ${cat.nome}`,
         data: {
           action: "abrir-edicao-categoria",
@@ -91,9 +91,9 @@ function linhaCategoria(cat) {
         },
       }),
       el("button", {
-        class: "btn btn-danger btn-sm",
+        class: "btn btn-ghost btn-sm btn-remover",
         type:  "button",
-        text:  "🗑",
+        icone: "lixeira",
         "aria-label": `Remover categoria ${cat.nome}`,
         data: {
           action: "abrir-exclusao",
@@ -110,7 +110,7 @@ const COR_PADRAO = "#10b981";
 
 /** O mesmo modal cria (sem id) e edita (com id). */
 function abrirFormulario({ id = "", nome = "", icone = "", cor = COR_PADRAO, limite = "" } = {}) {
-  $("titulo-modal-cat").textContent = id ? "Editar Categoria" : "Nova Categoria";
+  $("titulo-modal-cat").textContent = id ? "Editar categoria" : "Nova categoria";
   $("mc-id").value     = id;
   $("mc-nome").value   = nome;
   $("mc-icone").value  = icone;
@@ -133,7 +133,7 @@ export async function salvarCategoria(btn) {
 
   if (!payload.nome) { toast("Informe o nome da categoria", true); return; }
 
-  await comBotaoOcupado(btn, "⏳ Salvando...", async () => {
+  await comBotaoOcupado(btn, "Salvando…", async () => {
     const resp = await apiFetch(`${API}/categorias/${id}`, {
       method: id ? "PUT" : "POST",
       body:   JSON.stringify(payload),
@@ -144,7 +144,7 @@ export async function salvarCategoria(btn) {
       return;
     }
 
-    toast(id ? "✔ Categoria atualizada!" : "✔ Categoria criada!");
+    toast(id ? "Categoria atualizada" : "Categoria criada");
     fecharModal("modal-cat");
     await carregarListaCategorias();
     await _aposMudanca();

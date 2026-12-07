@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#f5f1e6">
-  <title>FinTrack — Controle de Gastos</title>
+  <title>FinTrack — Controle de gastos</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,6 +30,8 @@
   <script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
 </head>
 <body>
+
+{% include "partials/_icones.html" %}
 
 {% include "partials/_auth.html" %}
 
