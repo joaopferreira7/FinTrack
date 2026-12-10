@@ -37,7 +37,7 @@ export const carregarReceitas = () => lista.recarregar();
 export const ligarBuscaReceitas = () => lista.ligarBusca();
 
 function linhaReceita(receita) {
-  return el("div", { class: "gasto-item" },
+  return el("div", { class: "gasto-item", data: { item: receita.id } },
     el("span", { class: "gasto-icone" }, icone("carteira")),
     el("div", { class: "gasto-info" },
       el("div", { class: "gasto-desc", text: receita.descricao },
@@ -78,13 +78,14 @@ export function prepararFormulario() {
   if (campoData && !campoData.value) campoData.value = hojeISO();
 }
 
+/** Devolve o registro salvo, ou null (e o aviso) quando a API recusa. */
 async function enviar(url, metodo, payload) {
   const resp = await apiFetch(url, { method: metodo, body: JSON.stringify(payload) });
   if (!resp.ok) {
     toast(mensagemErro(await resp.json().catch(() => ({})), "Erro ao salvar"), true);
-    return false;
+    return null;
   }
-  return true;
+  return resp.json().catch(() => ({}));
 }
 
 export async function registrarReceita(btn) {
@@ -99,7 +100,9 @@ export async function registrarReceita(btn) {
   }
 
   await comBotaoOcupado(btn, "Salvando…", async () => {
-    if (!await enviar(`${API}/receitas/`, "POST", payload)) return;
+    const salva = await enviar(`${API}/receitas/`, "POST", payload);
+    if (!salva) return;
+    lista.destacar(salva.id);
     toast("Receita registrada");
     $("r-desc").value  = "";
     $("r-valor").value = "";
@@ -126,7 +129,9 @@ export async function salvarEdicao(btn) {
     data:      $("edit-r-data").value,
   };
   await comBotaoOcupado(btn, "Salvando…", async () => {
-    if (!await enviar(`${API}/receitas/${$("edit-r-id").value}`, "PUT", payload)) return;
+    const id = $("edit-r-id").value;
+    if (!await enviar(`${API}/receitas/${id}`, "PUT", payload)) return;
+    lista.destacar(id);
     toast("Receita atualizada");
     fecharModal("modal-edit-receita");
     await Promise.all([carregarReceitas(), _aposMudanca()]);

@@ -88,12 +88,27 @@ def test_novo_gasto_esta_sempre_a_mao(html, onde):
     assert "Novo gasto" in bloco
 
 
-def test_cada_tela_tem_um_nome_so(html):
-    for antigo in ("Dashboard<", "Meus gastos", "Análise IA", "Registrar gasto</h1>", "Lançamentos recorrentes</h1>"):
+@pytest.mark.parametrize("pagina, nome", [
+    ("dashboard", "Visão geral"), ("gastos", "Meus gastos"), ("receitas", "Receitas"),
+    ("recorrencias", "Recorrentes"), ("ia", "FinBot (IA)"), ("alertas", "Alertas"),
+    ("categorias", "Categorias"), ("conta", "Minha conta"),
+])
+def test_cada_tela_tem_o_mesmo_nome_no_menu_e_no_titulo(html, pagina, nome):
+    menu = html.split('<aside class="sidebar">')[1].split("</aside>")[0]
+    item = menu.split(f'data-page="{pagina}"')[-1].split("</button>")[0]
+    secao = html.split(f'id="page-{pagina}"')[1].split("</section>")[0]
+
+    assert f"<span>{nome}</span>" in item
+    assert f">{nome}</h1>" in secao
+
+
+def test_nomes_antigos_de_tela_nao_sobraram(html):
+    for antigo in ("Dashboard<", "Painel</", "Análise IA", "Análise com IA</", "Registrar gasto</h1>",
+                   "Lançamentos recorrentes</h1>"):
         assert antigo not in html
 
 
-def test_painel_mostra_saldo_e_limites_antes_dos_graficos(html):
+def test_painel_mostra_saldo_e_limites_antes_do_grafico_e_da_lista(html):
     painel = html.split('id="page-dashboard"')[1].split("</section>")[0]
-    ordem = [painel.index(f'id="{i}"') for i in ("d-saldo", "d-limites", "d-ultimos", "chart-linha")]
+    ordem = [painel.index(f'id="{i}"') for i in ("d-saldo", "d-limites", "chart-linha", "d-ultimos")]
     assert ordem == sorted(ordem)

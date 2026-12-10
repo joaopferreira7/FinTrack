@@ -2,70 +2,72 @@
 <section class="page active" id="page-dashboard" aria-labelledby="titulo-dashboard">
 
   <div class="topbar">
-    <h1 class="page-title" id="titulo-dashboard">Painel</h1>
+    <h1 class="page-title" id="titulo-dashboard">Visão geral</h1>
 
-    {{ seletor_de_periodo("dashboard") }}
+    <div class="topbar-acoes">
+      {{ seletor_de_periodo("dashboard") }}
+      <button class="btn btn-primary" type="button" data-action="ir-para" data-page="registrar">+ Registrar gasto</button>
+    </div>
   </div>
 
-  {# 1 · Quanto sobra, de onde veio e para onde foi. #}
-  <div class="resumo">
-    <div class="resumo__item resumo__item--saldo">
-      <p class="resumo__rotulo">Saldo do mês</p>
-      <p class="resumo__valor" id="d-saldo">R$ 0,00</p>
-      <p class="resumo__nota" id="d-saldo-sub">receitas − gastos</p>
-    </div>
+  {# 1 · O que entrou, o que saiu e o que sobrou. #}
+  <div class="resumo resumo--carregando" id="d-resumo" aria-busy="true">
     <div class="resumo__item">
-      <p class="resumo__rotulo">Receitas</p>
-      <p class="resumo__valor" id="d-receitas">R$ 0,00</p>
+      <p class="resumo__rotulo">Receitas no mês</p>
+      <p class="resumo__valor" id="d-receitas">—</p>
       <p class="resumo__nota variacao" id="d-var-receitas"></p>
     </div>
     <div class="resumo__item">
-      <p class="resumo__rotulo">Gastos</p>
-      <p class="resumo__valor" id="d-total">R$ 0,00</p>
-      <p class="resumo__nota" id="d-qtd">0 lançamentos</p>
+      <p class="resumo__rotulo">Gastos no mês</p>
+      <p class="resumo__valor" id="d-total">—</p>
+      <p class="resumo__nota" id="d-qtd"></p>
       <p class="resumo__nota variacao" id="d-var-gastos"></p>
+    </div>
+    <div class="resumo__item resumo__item--saldo">
+      <p class="resumo__rotulo" id="d-saldo-rotulo">Sobrou este mês</p>
+      <p class="resumo__valor" id="d-saldo">—</p>
+      <p class="resumo__nota" id="d-saldo-sub">receitas − gastos</p>
     </div>
   </div>
 
   {# Mês sem gasto: um convite no lugar de gráficos em branco. #}
   <div class="painel-vazio chart-card u-hidden" id="d-vazio">
     <h2 class="painel-vazio__titulo" id="d-vazio-titulo">Nenhum gasto neste mês</h2>
-    <p>Quando houver um, os limites, os últimos gastos e os gráficos aparecem aqui.</p>
+    <p>Quando houver um, os limites, os gráficos e os últimos lançamentos aparecem aqui.</p>
     <button class="btn btn-primary" type="button" data-action="ir-para" data-page="registrar">Novo gasto</button>
   </div>
 
-  <div id="d-detalhes">
-    {# 2 · O que pede atenção e o que acabou de acontecer. #}
-    <div class="painel-duplo">
-      <div class="chart-card">
-        <div class="bloco-topo">
-          <h2 class="chart-title">Limites do mês</h2>
-          <button class="link-acao" type="button" data-action="ir-para" data-page="categorias">Ajustar limites</button>
-        </div>
-        <p class="bloco-nota" id="d-estourados"></p>
-        <ul class="limites-lista" id="d-limites"></ul>
-        <button class="link-acao u-hidden" type="button" id="d-alertas-link" data-action="ir-para" data-page="alertas"></button>
+  <div id="d-detalhes" class="u-hidden">
+    {# 2 · O que os números querem dizer. Calculado aqui, sem chamar a IA a cada visita. #}
+    <div class="leitura-mes">
+      <div>
+        <h2>Leitura do mês</h2>
+        <p id="d-leitura"></p>
       </div>
-
-      <div class="chart-card">
-        <div class="bloco-topo">
-          <h2 class="chart-title">Últimos gastos</h2>
-          <button class="link-acao" type="button" data-action="ir-para" data-page="gastos">Ver todos</button>
-        </div>
-        <ul class="ultimos-lista" id="d-ultimos"></ul>
-      </div>
+      <button class="btn btn-ghost" type="button" data-action="ir-para" data-page="ia">Perguntar ao FinBot</button>
     </div>
 
-    {# 3 · O desenho do mês. #}
-    <div class="charts-row">
-      <div class="chart-card">
-        <h2 class="chart-title">Gastos por dia</h2>
-        <div class="chart-wrap"><canvas id="chart-linha" aria-label="Gastos por dia do mês" role="img"></canvas></div>
+    {# 3 · O que pede atenção. #}
+    <div class="chart-card">
+      <div class="bloco-topo">
+        <h2 class="chart-title">Limites por categoria</h2>
+        <button class="link-acao" type="button" data-action="ir-para" data-page="categorias">Ajustar limites</button>
       </div>
-      <div class="chart-card">
-        <h2 class="chart-title">Por categoria</h2>
-        <div class="chart-wrap"><canvas id="chart-pizza" aria-label="Gastos por categoria" role="img"></canvas></div>
+      <p class="bloco-nota" id="d-estourados"></p>
+      <ul class="limites-lista" id="d-limites"></ul>
+      <button class="link-acao u-hidden" type="button" id="d-alertas-link" data-action="ir-para" data-page="alertas"></button>
+    </div>
+
+    {# 4 · O desenho do mês e o que acabou de acontecer. #}
+    <div class="chart-card">
+      <h2 class="chart-title">Gastos por dia</h2>
+      <div class="chart-wrap"><canvas id="chart-linha" aria-label="Gastos por dia do mês" role="img"></canvas></div>
+
+      <div class="bloco-topo bloco-topo--lista">
+        <h2 class="chart-title">Últimos lançamentos</h2>
+        <button class="link-acao" type="button" data-action="ir-para" data-page="gastos">Ver todos</button>
       </div>
+      <ul class="ultimos-lista" id="d-ultimos"></ul>
     </div>
   </div>
 

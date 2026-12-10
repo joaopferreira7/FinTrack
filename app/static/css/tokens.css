@@ -11,61 +11,65 @@
 :root {
   color-scheme: light;
 
-  /* ── Superfícies (papel → mais fundo) ──
-     Mesma paleta da landing (/inicio): papel creme, superfícies quase
-     brancas, tinta verde-preta. */
-  --bg:         #f5f1e6;   /* fundo da aplicação */
-  --bg2:        #fbf8f0;   /* cartões, sidebar   */
-  --bg3:        #ece6d6;   /* inputs, hover      */
+  /* ── Superfícies ──
+     Design "Organic", a mesma paleta da landing (/inicio): fundo creme,
+     cartões quase brancos, areia na barra lateral. */
+  --bg:         #f5ead8;   /* fundo da aplicação */
+  --bg2:        #fbf7ef;   /* cartões            */
+  --bg3:        #ebddc5;   /* sidebar, hover     */
   --bg-card:    var(--bg2);
   --bg-hover:   var(--bg3);
-  --border:     #ddd6c4;
-  --border-strong: #c4bca6;
-  --field:         #fffdf9;   /* campo de formulário: mais claro que o cartão */
-  --field-border:  #8c8672;   /* borda do campo, ≥3:1 sobre o cartão (WCAG 1.4.11) */
+  --border:     #e3d6be;
+  --border-strong: #c0b6a5;
+  --field:         #fffdf9;   /* campo de formulário */
+  --field-border:  #8a7f6a;   /* borda do campo, ≥3:1 sobre o cartão (WCAG 1.4.11) */
 
-  /* ── Texto (todos com contraste ≥ 4,5:1 sobre --bg2) ── */
-  --text:           #14231c;
+  /* ── Texto (todos com contraste ≥ 4,5:1 sobre --bg, --bg2 e --bg3) ── */
+  --text:           #201e1d;
   --fg:             var(--text);   /* alias histórico */
-  --text-secondary: #3f4d45;
-  --muted:          #5c6a62;
+  --text-secondary: #474238;
+  --muted:          #5c5449;
+
+  /* ── Ação (terracota) ──
+     --acao é seguro para texto e para fundo de botão com letra creme.
+     --terracota é só preenchimento: barras, gráfico, enfeite. */
+  --terracota:  #c67139;
+  --acao:       #8c491a;
+  --acao-hi:    #643312;   /* hover e foco */
+  --acao-dim:   #ffe1d0;
+  --acao-soft:  color-mix(in srgb, var(--terracota) 12%, transparent);
+  --acao-soft2: color-mix(in srgb, var(--terracota) 28%, transparent);
 
   /* ── Cores semânticas ──
-     --green/--yellow/--red/--blue são as versões seguras para TEXTO e botão
-     sobre o papel claro. As "-vivo" ficam para o que é preenchimento:
-     barras, faixas dos cartões, gráficos. */
-  --green:     #0b7a55;
-  --green-hi:  #09684a;   /* hover, foco, item ativo */
-  --green-dim: #d3e8dc;   /* fundo de item ativo e balão do usuário */
-  --yellow:    #a15207;
-  --red:       #b42318;
-  --blue:      #1d4ed8;
+     --green (sálvia) é o que sobrou ou entrou. As "-vivo" são preenchimento. */
+  --green:      #4b5a33;
+  --green-hi:   #3d472b;
+  --green-dim:  #e1eecc;
+  --green-wash: #f0fae1;   /* leitura do mês e IA */
+  --yellow:     #855300;
+  --red:        #a1281a;
+  --blue:       #2d5a82;
 
-  --green-vivo:  #10b981;
-  --yellow-vivo: #f59e0b;
-  --red-vivo:    #ef4444;
-  --blue-vivo:   #3b82f6;
+  --green-vivo:  #728157;
+  --yellow-vivo: #d4922b;
+  --red-vivo:    #c0452f;
+  --blue-vivo:   #5a86ad;
 
   /* Versões translúcidas — usadas em fundos de destaque.
      color-mix evita ter que manter um rgba() paralelo a cada cor. */
-  --green-soft:  color-mix(in srgb, var(--green-vivo)  14%, transparent);
-  --green-soft2: color-mix(in srgb, var(--green-vivo)  24%, transparent);
+  --green-soft:  color-mix(in srgb, var(--green-vivo)  16%, transparent);
   --red-soft:    color-mix(in srgb, var(--red-vivo)    12%, transparent);
-  --yellow-soft: color-mix(in srgb, var(--yellow-vivo) 14%, transparent);
-  --blue-soft:   color-mix(in srgb, var(--blue-vivo)   12%, transparent);
+  --yellow-soft: color-mix(in srgb, var(--yellow-vivo) 16%, transparent);
+  --blue-soft:   color-mix(in srgb, var(--blue-vivo)   14%, transparent);
 
-  /* O canvas do Chart.js não lê color-mix de forma confiável: o preenchimento
-     do gráfico de linha é um rgba() de verdade. */
-  --chart-fill: rgba(16, 185, 129, .16);
-
-  --overlay:    rgba(20, 35, 28, .5);
+  --overlay:    rgba(32, 30, 29, .5);
 
   /* ── Tipografia ──
-     Mesma dupla da landing: Fraunces nos títulos e números grandes,
-     Instrument Sans no resto. Os números usam tabular-nums (base.css),
+     Mesma dupla da landing: Caprasimo (um peso só) nos títulos e números
+     grandes, Figtree no resto. Os números usam tabular-nums (base.css),
      então --mono deixou de ser uma fonte monoespaçada. */
-  --display: 'Fraunces', Georgia, 'Times New Roman', serif;
-  --sans:    'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --display: 'Caprasimo', Georgia, 'Times New Roman', serif;
+  --sans:    'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono:    var(--sans);
 
   --fs-xs:   12px;
@@ -88,16 +92,16 @@
   --sp-9:  48px;
 
   /* ── Raios ── */
-  --r-sm:   8px;
-  --r-md:   10px;
-  --r-lg:   14px;
-  --r-xl:   20px;
+  --r-sm:   12px;
+  --r-md:   18px;
+  --r-lg:   28px;
+  --r-xl:   32px;
   --r-full: 999px;
 
   /* ── Sombras ── */
-  --shadow-md: 0 8px 24px rgba(20,35,28,.10);
-  --shadow-lg: 0 16px 48px rgba(20,35,28,.14);
-  --shadow-xl: 0 24px 64px rgba(20,35,28,.2);
+  --shadow-md: 0 3px 10px rgba(46,43,37,.12);
+  --shadow-lg: 0 12px 32px rgba(46,43,37,.18);
+  --shadow-xl: 0 24px 64px rgba(46,43,37,.24);
 
   /* ── Movimento ── */
   /* Uma curva só para tudo (ease-out longo), durações curtas. */

@@ -1,7 +1,7 @@
 /** Categorias: carga, selects, listagem, criação, edição e exclusão. */
 
 import { API, apiFetch, apiJson, mensagemErro } from "../core/api.js";
-import { $, comBotaoOcupado, el, emptyState, render, skeleton } from "../core/dom.js";
+import { $, aguardarCarga, comBotaoOcupado, el, emptyState, render } from "../core/dom.js";
 import { abrirModal, falhaAoCarregar, fecharModal, toast } from "../core/ui.js";
 import { fmtMoeda } from "../core/format.js";
 
@@ -45,7 +45,7 @@ function preencherSelects() {
 
 export async function carregarListaCategorias() {
   const lista = $("cats-list");
-  render(lista, skeleton(4));
+  aguardarCarga(lista, 4);
 
   try {
     await carregarCategorias();

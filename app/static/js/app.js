@@ -61,7 +61,7 @@ registrarAcoes({
 
   // Gastos
   "salvar-gasto":       ()    => gastos.registrarGasto($("btn-salvar-gasto")),
-  "abrir-edicao":       (btn) => gastos.abrirEdicao(btn),
+  "abrir-edicao":       (btn) => { gastos.abrirEdicao(btn); alertas.carregarAlertas(); },
   "salvar-edicao":      ()    => gastos.salvarEdicao($("btn-salvar-edicao")),
   "exportar-gastos":    (btn) => gastos.exportarGastos(btn),
 
@@ -119,11 +119,14 @@ registrarAcoes({
 
 /* ── Ligações entre módulos ────────────────────────────── */
 
-// Um gasto alterado muda os totais e pode gerar alerta.
-const recarregarResumo = () => Promise.all([
-  dashboard.carregarDashboard(),
-  alertas.carregarAlertas(),
-]);
+// Um gasto alterado muda os totais e pode gerar alerta. Devolve os alertas novos.
+const recarregarResumo = async () => {
+  const [, novos] = await Promise.all([
+    dashboard.carregarDashboard(),
+    alertas.carregarAlertas(),
+  ]);
+  return novos;
+};
 gastos.aoMudarGastos(recarregarResumo);
 receitas.aoMudarReceitas(() => dashboard.carregarDashboard());
 // Limite, ícone ou exclusão de categoria aparecem no resumo e nos gastos.
@@ -155,8 +158,9 @@ window.addEventListener("unhandledrejection", (ev) => {
 
 // Cada página recarrega os próprios dados ao virar a ativa.
 registrarPagina("dashboard",  dashboard.carregarDashboard);
-// Quem vai anotar um gasto começa já no primeiro campo.
-registrarPagina("registrar",  () => $("f-desc").focus());
+// Quem vai anotar um gasto começa já no primeiro campo. Os alertas são renovados
+// aqui (e ao abrir a edição) para que só o que surgir depois seja atribuído ao gasto.
+registrarPagina("registrar",  () => { $("f-desc").focus(); alertas.carregarAlertas(); });
 registrarPagina("gastos",     gastos.carregarGastos);
 registrarPagina("alertas",    alertas.carregarAlertas);
 registrarPagina("categorias", categorias.carregarListaCategorias);

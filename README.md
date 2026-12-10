@@ -16,7 +16,7 @@ O FinTrack é uma aplicação web de controle financeiro pessoal que permite reg
 
 - **Autenticação segura** com JWT (access token + refresh token)
 - **Multi-usuário** — cada usuário acessa apenas seus próprios dados
-- **Painel** com saldo, receitas e gastos do mês, uso dos limites, últimos gastos e gráficos por dia e por categoria. A variação (▲/▼ %) compara períodos de mesmo tamanho: no mês em andamento, vai só até o dia de hoje do mês anterior
+- **Visão geral** com receitas, gastos e saldo do mês, uma leitura em texto dos números, uso dos limites por categoria, gráfico de gastos por dia e últimos lançamentos. A variação (▲/▼ %) compara períodos de mesmo tamanho: no mês em andamento, vai só até o dia de hoje do mês anterior
 - **Receitas** (salário, freela, vendas) para saber quanto sobrou ou faltou no mês
 - **Lançamentos recorrentes** — aluguel, assinaturas e salário são lançados sozinhos todo mês (o dia 31 vira o último dia de meses mais curtos); dá para editar, pausar e remover
 - **Categorias personalizáveis** — criar, editar (nome, emoji, cor e limite mensal) e excluir
@@ -34,11 +34,11 @@ O FinTrack é uma aplicação web de controle financeiro pessoal que permite reg
 
 <sub>Dados fictícios de uma conta de demonstração.</sub>
 
-**Painel** — saldo, receitas e gastos do mês, limites por categoria, últimos gastos e, abaixo, os gráficos. O botão "Novo gasto" fica sempre à mão no menu.
+**Visão geral** — receitas, gastos e o que sobrou, uma leitura do mês em texto, limites por categoria, gastos por dia e os últimos lançamentos. O botão para registrar um gasto fica sempre à mão.
 
-![Painel do FinTrack](docs/img/dashboard.png)
+![Visão geral do FinTrack](docs/img/dashboard.png)
 
-**Análise com IA** — avaliação do mês considerando renda, receitas, saldo e limites estourados.
+**FinBot (IA)** — avaliação do mês considerando renda, receitas, saldo e limites estourados.
 
 ![Análise do mês gerada pela IA](docs/img/ia.png)
 
@@ -48,15 +48,15 @@ O FinTrack é uma aplicação web de controle financeiro pessoal que permite reg
 
 | Celular | Menu "Mais" |
 |:---:|:---:|
-| <img src="docs/img/mobile-dashboard.png" alt="Painel no celular" width="300"> | <img src="docs/img/mobile-menu.png" alt="Menu Mais no celular" width="300"> |
+| <img src="docs/img/mobile-dashboard.png" alt="Visão geral no celular" width="300"> | <img src="docs/img/mobile-menu.png" alt="Menu Mais no celular" width="300"> |
 
 ### Página de apresentação (`/inicio`)
 
-Apresenta o FinTrack antes do login, em seções: abertura com uma captura do painel, "Como funciona" em três passos, recursos, cuidado com os dados e o convite para criar a conta. O menu do topo leva direto a cada seção. O app continua em `/`.
+Página de vendas antes do login: abertura com uma prévia do painel, o problema, como o FinTrack resolve, benefícios, planos (o Premium aparece como "Em breve", sem venda), objeções, perguntas frequentes e o convite para criar a conta. O menu do topo leva a "Como funciona", "Planos" e "Dúvidas". O app continua em `/`.
 
 - Os números vêm de um mês de demonstração: `scripts/seed_demo.py` é a fonte única e grava `app/static/landing/demo.json` (`python scripts/seed_demo.py`; com `--db sqlite:///demo.db` também popula um banco novo, login `demo@fintrack.dev`). Um teste garante que o JSON versionado acompanha o script. As capturas de `docs/img` saem desse mesmo banco (que também traz as recorrências), com o relógio do servidor e do navegador fixado em 28/11/2026 para o painel abrir em novembro, o mês com dados.
 - O texto do alerta exibido na página é o que o `GastoService` gera.
-- As capturas da abertura (`app/static/landing/painel.png`, 1360×812, e `painel-celular.png`, 780×1240, para telas estreitas) saem do mesmo banco e do mesmo relógio. Refaça quando o painel mudar.
+- A prévia da abertura é desenhada em HTML com esses números. A imagem de compartilhamento (`app/static/landing/og.png`, 1200×630) é uma captura do topo da página; refaça quando ele mudar.
 - A página não usa JavaScript: é HTML e CSS, dentro da CSP do app.
 
 ---

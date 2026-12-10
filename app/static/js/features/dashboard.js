@@ -1,7 +1,7 @@
-/** Painel: resumo do mês, limites, últimos gastos e gráficos. */
+/** Visão geral: resumo do mês, leitura, limites, gastos por dia e últimos lançamentos. */
 
 import { API, apiJson } from "../core/api.js";
-import { $, el, render } from "../core/dom.js";
+import { $, el, menosMovimento, render } from "../core/dom.js";
 import { fmtDate, fmtMesAno, fmtMoeda, fmtNum } from "../core/format.js";
 import { getAno, getMes, queryPeriodo } from "../core/periodo.js";
 import { falhaAoCarregar } from "../core/ui.js";
@@ -12,12 +12,14 @@ const token = (nome) =>
   getComputedStyle(document.documentElement).getPropertyValue(nome).trim();
 
 let chartDias = null;
-let chartPizza = null;
 
 const LIMITE_CRITICO = 100;
 const LIMITE_AVISO   = 80;
 
-const ULTIMOS = 7;
+const ULTIMOS = 4;
+
+// Uso (%) que a pessoa viu por último em cada mês: é de onde cada barra parte.
+const usoVisto = new Map();
 
 // Trocar de mês depressa não pode deixar a resposta antiga vencer a nova.
 let geracao = 0;
@@ -34,10 +36,12 @@ export async function carregarDashboard() {
     ultimos = await apiJson(`${API}/gastos/?${queryPeriodo()}&per_page=${ULTIMOS}`);
   } catch (e) {
     falhaAoCarregar(e, "o painel");
+    if (minha === geracao) encerrarEspera();
     return;
   }
   if (minha !== geracao) return;
 
+  encerrarEspera();
   renderResumo(dados, mes, ano);
   atualizarBadgeAlertas(dados.alertas_pendentes);
 
@@ -45,13 +49,26 @@ export async function carregarDashboard() {
   $("d-vazio").classList.toggle("u-hidden", !vazio);
   $("d-detalhes").classList.toggle("u-hidden", vazio);
   $("d-vazio-titulo").textContent = `Nenhum gasto em ${fmtMesAno(mes, ano)}`;
-  if (vazio) return;
+  const periodo = `${ano}-${mes}`;
+  if (vazio) {
+    if (painelNaTela()) usoVisto.set(periodo, new Map());
+    return;
+  }
 
-  renderLimites(dados);
+  renderLeitura(dados);
+  renderLimites(dados, periodo);
   renderUltimos(ultimos.data);
   renderGraficoDias(dados.por_dia, mes, ano);
-  renderGraficoPizza(dados.por_categoria);
 }
+
+/** Fim do espaço reservado da primeira carga. Sem dados fica um traço, nunca "R$ 0,00". */
+function encerrarEspera() {
+  const resumo = $("d-resumo");
+  resumo.classList.remove("resumo--carregando");
+  resumo.removeAttribute("aria-busy");
+}
+
+const painelNaTela = () => $("page-dashboard").classList.contains("active");
 
 function renderResumo(d, mes, ano) {
   $("d-total").textContent    = fmtMoeda(d.total_mes);
@@ -68,12 +85,12 @@ function renderSaldo(d) {
   const negativo = d.saldo < 0;
   const valor = $("d-saldo");
   valor.textContent = fmtMoeda(d.saldo);
-  valor.classList.toggle("resumo__valor--sobra", d.saldo > 0);
   valor.classList.toggle("resumo__valor--falta", negativo);
 
+  $("d-saldo-rotulo").textContent = negativo ? "Faltou este mês" : "Sobrou este mês";
   $("d-saldo-sub").textContent = !d.receitas_mes
     ? "registre suas receitas para ver o saldo"
-    : negativo ? "gastou mais do que entrou" : "sobrou neste mês";
+    : negativo ? "gastou mais do que entrou" : "receitas − gastos";
 }
 
 /** "1–6 de out." quando o mês atual está em andamento; null para meses completos. */
@@ -117,10 +134,18 @@ export function atualizarBadgeAlertas(quantidade) {
 
 /* ── GRÁFICOS ──────────────────────────────────────────── */
 
-const eixos = () => ({
-  grid:  { color: token("--border") },
-  ticks: { color: token("--muted") },
-});
+/** Cria o gráfico na primeira vez; depois só troca os dados, sem redesenhar do zero. */
+function desenhar(grafico, canvas, config) {
+  if (!grafico) {
+    Chart.defaults.font.family = token("--sans");
+    if (menosMovimento()) config.options.animation = false;
+    return new Chart(canvas.getContext("2d"), config);
+  }
+  grafico.data.labels = config.data.labels;
+  Object.assign(grafico.data.datasets[0], config.data.datasets[0]);
+  grafico.update(menosMovimento() ? "none" : undefined);
+  return grafico;
+}
 
 /**
  * Um valor para cada dia, inclusive os sem gasto. No mês em andamento o eixo
@@ -142,16 +167,16 @@ function renderGraficoDias(porDia, mes, ano) {
   if (!canvas) return;
 
   const serie = serieDiaria(porDia, mes, ano);
-  chartDias?.destroy();
-  chartDias = new Chart(canvas.getContext("2d"), {
+  chartDias = desenhar(chartDias, canvas, {
     type: "bar",
     data: {
       labels: serie.map((d) => d.dia),
       datasets: [{
         label:           "Gastos",
         data:            serie.map((d) => d.total),
-        backgroundColor: token("--green"),
-        borderRadius:    2,
+        backgroundColor: token("--terracota"),
+        borderRadius:    10,
+        maxBarThickness: 64,
       }],
     },
     options: {
@@ -165,39 +190,16 @@ function renderGraficoDias(porDia, mes, ano) {
         } },
       },
       scales: {
-        x: { grid: { display: false }, ticks: { color: token("--muted"), maxRotation: 0, autoSkipPadding: 8 } },
-        y: { ...eixos(), ticks: { color: token("--muted"), callback: (v) => `R$ ${fmtNum(v)}` } },
-      },
-    },
-  });
-}
-
-function renderGraficoPizza(dados) {
-  const canvas = $("chart-pizza");
-  if (!canvas) return;
-
-  chartPizza?.destroy();
-
-  chartPizza = new Chart(canvas.getContext("2d"), {
-    type: "doughnut",
-    data: {
-      labels: dados.map((d) => d.categoria.nome),
-      datasets: [{
-        data:            dados.map((d) => d.total),
-        backgroundColor: dados.map((d) => d.categoria.cor),
-        // A fatia ganha uma borda da cor do cartão: separa categorias de tons parecidos.
-        borderColor:     token("--bg-card"),
-        borderWidth:     2,
-        hoverOffset:     8,
-      }],
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      cutout: "65%",
-      plugins: {
-        legend:  { position: "right", labels: { color: token("--text"), font: { size: 12 }, padding: 16 } },
-        tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${fmtMoeda(ctx.parsed)}` } },
+        x: {
+          grid:   { display: false },
+          border: { display: false },
+          ticks:  { color: token("--muted"), maxRotation: 0, autoSkipPadding: 8 },
+        },
+        y: {
+          grid:   { color: token("--border") },
+          border: { display: false },
+          ticks:  { color: token("--muted"), maxTicksLimit: 4, callback: (v) => `R$ ${fmtNum(v)}` },
+        },
       },
     },
   });
@@ -205,11 +207,43 @@ function renderGraficoPizza(dados) {
 
 /* ── LIMITES E ÚLTIMOS GASTOS ──────────────────────────── */
 
-/* Texto usa a cor segura sobre o papel; a barra usa a versão viva. */
-function coresDoUso(pct) {
-  if (pct >= LIMITE_CRITICO) return { texto: "var(--red)",    barra: "var(--red-vivo)" };
-  if (pct >= LIMITE_AVISO)   return { texto: "var(--yellow)", barra: "var(--yellow-vivo)" };
-  return { texto: "var(--muted)", barra: "var(--green-vivo)" };
+/* Dentro do limite a barra é sálvia e não precisa de legenda; perto ou acima
+   dele, a cor muda e o estado também é escrito. */
+function estadoDoUso(pct) {
+  if (pct >= LIMITE_CRITICO) return { rotulo: "Acima do limite", texto: "var(--acao)", barra: "var(--acao)" };
+  if (pct >= LIMITE_AVISO) {
+    return { rotulo: `${fmtPct(pct)} do limite`, texto: "var(--yellow)", barra: "var(--yellow-vivo)" };
+  }
+  return { rotulo: null, barra: "var(--green-vivo)" };
+}
+
+/** Uma ou duas frases sobre o mês, tiradas dos próprios números. */
+function renderLeitura(d) {
+  const nome = (c) => c.categoria.nome;
+  const excesso = (c) => c.total - c.limite_mensal;
+  const comLimite = d.por_categoria.filter((c) => c.limite_mensal > 0);
+  const estouradas = comLimite
+    .filter((c) => c.total > c.limite_mensal)
+    .sort((a, b) => excesso(b) - excesso(a));
+  const quase = comLimite
+    .filter((c) => c.total <= c.limite_mensal && c.uso_limite_pct >= LIMITE_AVISO)
+    .sort((a, b) => b.uso_limite_pct - a.uso_limite_pct);
+
+  const frases = [];
+  if (estouradas.length) {
+    frases.push(`${nome(estouradas[0])} passou ${fmtMoeda(excesso(estouradas[0]))} do limite.`);
+  } else if (quase.length) {
+    frases.push(`${nome(quase[0])} já usou ${fmtPct(quase[0].uso_limite_pct)} do limite.`);
+  } else if (comLimite.length) {
+    frases.push("Nenhuma categoria chegou perto do limite.");
+  }
+
+  const [maior] = [...d.por_categoria].sort((a, b) => b.total - a.total);
+  if (maior && d.total_mes > 0) {
+    const parte = Math.round((maior.total / d.total_mes) * 100);
+    frases.push(`${nome(maior)} é ${parte}% dos seus gastos no mês.`);
+  }
+  $("d-leitura").textContent = frases.join(" ");
 }
 
 /** Quem tem limite vem primeiro, do mais usado ao menos usado. */
@@ -218,7 +252,7 @@ const porUrgencia = (a, b) =>
   || b.uso_limite_pct - a.uso_limite_pct
   || b.total - a.total;
 
-function renderLimites(d) {
+function renderLimites(d, periodo) {
   const comLimite = d.por_categoria.filter((c) => c.limite_mensal > 0);
   const estourados = comLimite.filter((c) => c.uso_limite_pct >= LIMITE_CRITICO).length;
 
@@ -230,7 +264,7 @@ function renderLimites(d) {
     : `${estourados} categorias acima do limite.`;
   nota.classList.toggle("bloco-nota--alerta", estourados > 0);
 
-  render($("d-limites"), [...d.por_categoria].sort(porUrgencia).map(itemLimite));
+  moverBarras(d.por_categoria, periodo);
 
   const alertas = $("d-alertas-link");
   alertas.textContent = d.alertas_pendentes === 1
@@ -239,36 +273,58 @@ function renderLimites(d) {
   alertas.classList.toggle("u-hidden", d.alertas_pendentes === 0);
 }
 
-function itemLimite(item) {
+/**
+ * A barra anda do valor visto por último até o atual. Com o painel escondido
+ * (gasto salvo em outra tela) ela fica no valor antigo, para andar quando a
+ * pessoa voltar. Na primeira vez de um mês já nasce no lugar.
+ */
+function moverBarras(porCategoria, periodo) {
+  const vistos = usoVisto.get(periodo);
+  const itens = [...porCategoria].sort(porUrgencia);
+  const lista = $("d-limites");
+
+  render(lista, itens.map((c) =>
+    itemLimite(c, vistos ? vistos.get(c.categoria.id) ?? 0 : c.uso_limite_pct)));
+  if (!painelNaTela()) return;
+
+  void lista.offsetWidth;   // fixa o ponto de partida antes de mudar a largura
+  for (const barra of lista.querySelectorAll(".progress-fill")) {
+    barra.style.width = `${barra.dataset.ate}%`;
+  }
+  usoVisto.set(periodo, new Map(itens.map((c) => [c.categoria.id, c.uso_limite_pct])));
+}
+
+function itemLimite(item, partida) {
   const temLimite = item.limite_mensal > 0;
-  const cor = coresDoUso(item.uso_limite_pct);
+  const estado = estadoDoUso(item.uso_limite_pct);
 
   return el("li", { class: "limite-item" },
     el("div", { class: "limite-item__topo" },
       el("span", { class: "limite-item__nome", text: `${item.categoria.icone} ${item.categoria.nome}` }),
-      el("span", { class: "limite-item__valor", text: temLimite
-        ? `${fmtMoeda(item.total)} de ${fmtMoeda(item.limite_mensal)}`
-        : `${fmtMoeda(item.total)} · sem limite` }),
-    ),
-    temLimite ? el("div", { class: "limite-item__uso" },
-      el("div", { class: "progress-bar" },
-        el("div", { class: "progress-fill",
-          style: { width: `${Math.min(item.uso_limite_pct, 100)}%`, background: cor.barra } }),
+      el("span", { class: "limite-item__valor" },
+        el("strong", { text: fmtMoeda(item.total) }),
+        temLimite ? ` de ${fmtMoeda(item.limite_mensal)}` : " · sem limite",
       ),
-      el("span", { class: "limite-item__pct", style: { color: cor.texto }, text: fmtPct(item.uso_limite_pct) }),
+    ),
+    temLimite ? el("div", { class: "progress-bar" },
+      el("div", { class: "progress-fill",
+        data:  { ate: Math.min(item.uso_limite_pct, 100) },
+        style: { width: `${Math.min(partida, 100)}%`, background: estado.barra } }),
     ) : null,
+    temLimite && estado.rotulo
+      ? el("p", { class: "limite-item__estado", style: { color: estado.texto }, text: estado.rotulo })
+      : null,
   );
 }
 
 function renderUltimos(gastos) {
   render($("d-ultimos"), gastos.map((g) =>
     el("li", { class: "ultimo-item" },
-      el("span", { class: "ultimo-item__icone", "aria-hidden": "true", text: g.categoria?.icone || "📦" }),
       el("div", { class: "ultimo-item__info" },
         el("div", { class: "ultimo-item__desc", text: g.descricao }),
         el("div", { class: "ultimo-item__meta", text: `${g.categoria?.nome || "—"} · ${fmtDate(g.data)}` }),
       ),
-      el("span", { class: "ultimo-item__valor", text: `− ${fmtMoeda(g.valor)}` }),
+      el("span", { class: "ultimo-item__valor", text: fmtMoeda(g.valor) }),
     ),
   ));
 }

@@ -25,7 +25,7 @@ def demo():
 
 
 def test_landing_e_uma_pagina_propria_e_nao_o_spa(html):
-    assert "Veja o mês antes que ele acabe." in html
+    assert "Pra onde foi seu dinheiro este mês?" in html
     assert 'id="auth-container"' not in html
     assert 'id="app-container"' not in html
 
@@ -33,14 +33,16 @@ def test_landing_e_uma_pagina_propria_e_nao_o_spa(html):
 def test_convite_para_criar_conta_esta_no_topo_na_abertura_e_no_fim(html):
     topo = html.split('<header class="topo">')[1].split("</header>")[0]
     assert 'href="/#criar-conta"' in topo
-    assert 'href="/"' in topo
-    assert html.count('href="/#criar-conta"') == 3
+    assert 'href="/"' in topo  # quem já tem conta precisa conseguir entrar
+    for secao in ('class="abertura ', 'class="chamada '):
+        trecho = html.split(secao)[1].split("</section>")[0]
+        assert 'href="/#criar-conta"' in trecho
 
 
 def test_menu_do_topo_aponta_para_secoes_que_existem(html):
     menu = re.search(r'<nav class="topo__menu"[^>]*>(.*?)</nav>', html, re.S).group(1)
     ancoras = re.findall(r'href="#([^"]+)"', menu)
-    assert ancoras == ["como-funciona", "recursos", "dados"]
+    assert ancoras == ["como-funciona", "planos", "duvidas"]
     for ancora in ancoras:
         assert f'id="{ancora}"' in html
 
@@ -61,29 +63,37 @@ def test_landing_tem_metadados_de_compartilhamento(html):
 
 def test_imagens_e_favicon_existem(client, html):
     assert 'rel="icon"' in html
-    assert 'src="/static/landing/painel.png"' in html
-    assert 'srcset="/static/landing/painel-celular.png"' in html
-    for caminho in (
-        "/static/landing/painel.png",
-        "/static/landing/painel-celular.png",
-        "/static/landing/og.png",
-        "/static/favicon.svg",
-    ):
+    for caminho in ("/static/landing/og.png", "/static/favicon.svg"):
         assert client.get(caminho).status_code == 200
 
 
-@pytest.mark.parametrize("arquivo", ["painel.png", "painel-celular.png"])
-def test_captura_do_painel_declara_o_tamanho_real(html, arquivo):
-    """width/height certos evitam o salto de layout enquanto a imagem carrega."""
-    cabecalho = (RAIZ / "app" / "static" / "landing" / arquivo).read_bytes()[16:24]
-    largura = int.from_bytes(cabecalho[:4], "big")
-    altura = int.from_bytes(cabecalho[4:], "big")
-    assert f'width="{largura}" height="{altura}"' in html
+def test_imagem_de_compartilhamento_tem_o_tamanho_declarado():
+    cabecalho = (RAIZ / "app" / "static" / "landing" / "og.png").read_bytes()[16:24]
+    assert int.from_bytes(cabecalho[:4], "big") == 1200
+    assert int.from_bytes(cabecalho[4:], "big") == 630
 
 
 def test_numeros_de_exemplo_sao_apresentados_como_demonstracao(html):
+    abertura = html.split('class="abertura ')[1].split("</section>")[0]
     como = html.split('id="como-funciona"')[1].split("</section>")[0]
+    assert "mês de demonstração" in abertura
     assert "mês de demonstração" in como
+
+
+def test_premium_aparece_como_em_breve_e_nao_esta_a_venda(html):
+    planos = html.split('id="planos"')[1].split("</section>")[0]
+    assert "Premium" in planos
+    assert re.search(r"<button[^>]*disabled[^>]*>\s*Em breve\s*</button>", planos)
+    assert "Assinar" not in html
+
+
+@pytest.mark.parametrize("rascunho", ["PENDENTE", "PROPOSTA", "AJUSTAR", "[INSERIR", "[CONFIRMAR", "[DATA]"])
+def test_nenhuma_anotacao_de_rascunho_do_design_foi_publicada(html, rascunho):
+    assert rascunho not in html
+
+
+def test_rodape_nao_tem_link_sem_destino(html):
+    assert 'href="#"' not in html
 
 
 def test_landing_nao_usa_emoji_como_icone_de_categoria(html):

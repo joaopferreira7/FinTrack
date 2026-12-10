@@ -8,7 +8,7 @@
  */
 
 import { API, apiFetch, apiJson, mensagemErro } from "../core/api.js";
-import { $, comBotaoOcupado, el, emptyState, icone, render, skeleton } from "../core/dom.js";
+import { $, aguardarCarga, comBotaoOcupado, el, emptyState, icone, render } from "../core/dom.js";
 import { fmtMoeda } from "../core/format.js";
 import { abrirModal, falhaAoCarregar, fecharModal, toast } from "../core/ui.js";
 import { getCategorias } from "./categorias.js";
@@ -20,7 +20,7 @@ export function aoMudarRecorrencias(fn) { _aposMudanca = fn; }
 export async function carregarRecorrencias() {
   const lista = $("recorrencias-list");
   if (!lista) return;
-  render(lista, skeleton(3));
+  aguardarCarga(lista, 3);
   preencherCategorias();
 
   let recs;

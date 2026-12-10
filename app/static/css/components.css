@@ -5,38 +5,32 @@
 /* ── CARD DE GRÁFICO / PAINEL ── */
 .chart-card {
   background: var(--bg-card);
-  border: 1px solid var(--border);
   border-radius: var(--r-lg);
   padding: var(--sp-6);
 }
 .chart-title {
-  font-size: var(--fs-base);
-  font-weight: 600;
+  font-size: 20px;
   margin-bottom: var(--sp-5);
-  color: var(--text-secondary);
-  font-family: var(--sans);
-  letter-spacing: 0;
 }
 .chart-wrap { position: relative; height: 230px; }
 
 /* ── BARRA DE USO ── */
 .progress-bar {
-  height: 4px;
+  height: 10px;
   background: var(--bg3);
-  border-radius: 2px;
+  border-radius: var(--r-full);
   overflow: hidden;
   margin-top: 5px;
 }
 .progress-fill {
   height: 100%;
-  border-radius: 2px;
+  border-radius: var(--r-full);
   transition: width var(--t-slow);
 }
 
 /* ── FORMULÁRIOS ── */
 .form-card {
   background: var(--bg-card);
-  border: 1px solid var(--border);
   border-radius: var(--r-lg);
   padding: var(--sp-8) 30px;
   max-width: 560px;
@@ -54,9 +48,9 @@
 .form-group select,
 .form-group textarea {
   width: 100%;
-  background: var(--bg3);
-  border: 1px solid var(--border);
-  border-radius: var(--r-sm);
+  background: var(--field);
+  border: 1.5px solid var(--field-border);
+  border-radius: var(--r-full);
   color: var(--text);
   font-family: var(--mono);
   font-size: var(--fs-base);
@@ -65,19 +59,19 @@
   transition: border-color var(--t-fast);
 }
 .form-group input:hover,
-.form-group select:hover  { border-color: var(--border-strong); }
+.form-group select:hover  { border-color: var(--text-secondary); }
 .form-group input:focus,
-.form-group select:focus  { border-color: var(--green); }
+.form-group select:focus  { border-color: var(--acao); }
 .form-group select option { background: var(--bg2); }
 .form-group input[type="color"] { padding: 4px; height: 42px; }
 
 /* ── BOTÕES ── */
 .btn {
   padding: var(--sp-3) var(--sp-6);
-  border-radius: var(--r-sm);
-  font-family: var(--sans);
-  font-weight: 600;
+  border-radius: var(--r-full);
+  font-family: var(--display);
   font-size: var(--fs-base);
+  line-height: 1.2;
   border: 1px solid transparent;
   transition: background var(--t-fast), border-color var(--t-fast), transform var(--t-fast);
   display: inline-flex;
@@ -86,10 +80,10 @@
   gap: var(--sp-2);
 }
 .btn:active:not(:disabled) { transform: scale(.97); }
-.btn-primary { background: var(--green); color: #fff; }
-.btn-primary:hover:not(:disabled) { background: var(--green-hi); }
-.btn-ghost   { background: var(--bg3); color: var(--text); border-color: var(--border); }
-.btn-ghost:hover:not(:disabled) { border-color: var(--green); }
+.btn-primary { background: var(--acao); color: var(--bg); }
+.btn-primary:hover:not(:disabled) { background: var(--acao-hi); }
+.btn-ghost   { background: transparent; color: var(--text); border-color: var(--border-strong); }
+.btn-ghost:hover:not(:disabled) { border-color: var(--acao); }
 .btn-danger  { background: var(--red); color: #fff; }
 .btn-danger:hover:not(:disabled) { background: color-mix(in srgb, var(--red) 85%, #fff); }
 .btn-sm    { padding: 6px var(--sp-3); font-size: var(--fs-sm); }
@@ -101,7 +95,7 @@
 .gastos-list { display: flex; flex-direction: column; gap: var(--sp-2); }
 .gasto-item {
   background: var(--bg-card);
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   border-radius: var(--r-md);
   padding: var(--sp-4) var(--sp-5);
   display: flex;
@@ -140,7 +134,7 @@
   display: inline-block;
   width: 16px; height: 16px;
   border: 2px solid var(--border);
-  border-top-color: var(--green);
+  border-top-color: var(--acao);
   border-radius: 50%;
   animation: spin .7s linear infinite;
   vertical-align: middle;
@@ -161,11 +155,14 @@
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
 .skeleton-row { height: 62px; border-radius: var(--r-md); margin-bottom: var(--sp-2); }
 
+/* Recarregando com conteúdo na tela. O atraso evita esmaecer em cargas rápidas. */
+[aria-busy="true"][inert] { opacity: .6; transition: opacity var(--t-base) .15s; }
+
 /* ── TOAST ── */
 #toast {
   position: fixed;
   bottom: var(--sp-7); right: var(--sp-7);
-  background: var(--bg3);
+  background: var(--green-wash);
   border: 1px solid var(--green);
   color: var(--green);
   padding: var(--sp-3) var(--sp-5);
@@ -180,7 +177,7 @@
   transition: transform var(--t-base), opacity var(--t-base);
 }
 #toast.show  { transform: translateY(0); opacity: 1; }
-#toast.error { border-color: var(--red); color: var(--red); }
+#toast.error { background: var(--bg2); border-color: var(--red); color: var(--red); }
 
 @media (max-width: 620px) {
   #toast { bottom: calc(var(--bottombar-h) + var(--sp-3)); right: var(--sp-3); left: var(--sp-3); }
@@ -206,7 +203,6 @@
 .modal-overlay.open { display: flex; }
 .modal {
   background: var(--bg-card);
-  border: 1px solid var(--border);
   border-radius: var(--r-xl);
   padding: 30px;
   width: 460px;
@@ -216,7 +212,7 @@
   box-shadow: var(--shadow-lg);
   animation: slideUp var(--t-base);
 }
-.modal-title   { font-size: var(--fs-lg); font-weight: 600; margin-bottom: var(--sp-5); }
+.modal-title   { font-size: var(--fs-lg); margin-bottom: var(--sp-5); }
 .modal-actions { display: flex; gap: var(--sp-3); }
 
 @keyframes slideUp {
@@ -236,7 +232,7 @@
   margin: 0 auto var(--sp-4);
 }
 .delete-icon .icone { width: 32px; height: 32px; }
-.delete-title     { font-size: var(--fs-lg); font-weight: 600; margin-bottom: var(--sp-2); }
+.delete-title     { font-size: var(--fs-lg); margin-bottom: var(--sp-2); }
 .delete-subtitle  { font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: var(--sp-2); }
 .delete-item-name {
   font-size: 13px;

@@ -305,6 +305,10 @@ async def categorias_e_alertas(p: Pagina) -> None:
     await p.acao("salvar-gasto")
     p.conferir("registra gasto", await p.esperar(toast("Gasto registrado")))
     p.conferir("90% do limite gera 1 alerta", await p.esperar(f"{badge} === '1'"))
+    p.conferir("o aviso do limite aparece ao salvar", await p.esperar(toast("90% do limite de Alimentação")))
+    await p.ir("gastos")
+    p.conferir("o gasto salvo aparece destacado",
+               await p.esperar("!!document.querySelector('#gastos-list .item-salvo')"))
 
     await p.ir("categorias")
     await p.na_linha("cats-list", "Alimentação", "Editar")

@@ -8,7 +8,7 @@
  */
 
 import { apiJson } from "./api.js";
-import { $, el, emptyState, render, skeleton } from "./dom.js";
+import { $, aguardarCarga, el, emptyState, render } from "./dom.js";
 import { falhaAoCarregar } from "./ui.js";
 
 const POR_PAGINA = 50;
@@ -30,6 +30,8 @@ export function criarListaPaginada(cfg) {
   let carregando = false;
   // Uma busca nova invalida a resposta de uma anterior que ainda esteja em voo.
   let geracao = 0;
+  // Item recém-salvo, à espera de a lista aparecer na tela.
+  let destaque = null;
 
   const termo = () => ($(cfg.busca)?.value || "").trim();
 
@@ -58,11 +60,26 @@ export function criarListaPaginada(cfg) {
     render(rodape, partes);
   }
 
+  /** Na próxima vez que a lista aparecer na tela, este item chama a atenção. */
+  function destacar(id) { destaque = id; }
+
+  function marcarDestaque(lista) {
+    // Escondida, a animação passaria sem ninguém ver.
+    if (destaque == null || !lista.closest(".page")?.classList.contains("active")) return;
+    const linha = lista.querySelector(`[data-item="${destaque}"]`);
+    destaque = null;
+    if (!linha) return;
+    linha.classList.add("item-salvo");
+    linha.addEventListener("animationend", () => linha.classList.remove("item-salvo"), { once: true });
+  }
+
   async function recarregar() {
     const lista = $(cfg.lista);
     if (!lista) return;
-    render(lista, skeleton(5));
-    render($(cfg.rodape));
+    aguardarCarga(lista, 5);
+    // O "Carregar mais" da consulta antiga cancelaria a recarga: fica sem clique até ela chegar.
+    const rodape = $(cfg.rodape);
+    if (rodape) rodape.inert = true;
 
     let dados;
     try {
@@ -70,6 +87,7 @@ export function criarListaPaginada(cfg) {
     } catch (e) {
       falhaAoCarregar(e, cfg.oQue);
       render(lista, emptyState("alerta", `Não foi possível carregar ${cfg.oQue}`));
+      render($(cfg.rodape));
       return;
     }
     if (!dados) return;   // superada por uma busca mais nova
@@ -82,10 +100,13 @@ export function criarListaPaginada(cfg) {
       render(lista, termo()
         ? emptyState("busca", `Nada encontrado para "${termo()}"`)
         : emptyState("caixa", cfg.vazio));
+      render($(cfg.rodape));
+      marcarDestaque(lista);
       return;
     }
     render(lista, itens.map(cfg.linha));
     renderRodape(dados.meta, itens.length);
+    marcarDestaque(lista);
   }
 
   async function carregarMais() {
@@ -116,5 +137,5 @@ export function criarListaPaginada(cfg) {
     });
   }
 
-  return { recarregar, carregarMais, ligarBusca, termo };
+  return { recarregar, carregarMais, ligarBusca, termo, destacar };
 }

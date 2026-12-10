@@ -63,8 +63,10 @@ export function el(tag, props = {}, ...children) {
   return node;
 }
 
-/** Substitui todo o conteúdo de um container. */
+/** Substitui todo o conteúdo de um container (e encerra a recarga, se havia uma). */
 export function render(container, ...children) {
+  container.removeAttribute("aria-busy");
+  container.inert = false;
   container.replaceChildren(...children.flat().filter(Boolean));
 }
 
@@ -72,6 +74,23 @@ export function render(container, ...children) {
 export function skeleton(linhas = 4) {
   return Array.from({ length: linhas }, () => el("div", { class: "skeleton skeleton-row" }));
 }
+
+/**
+ * Antes de buscar de novo: o que já está na tela continua lá, esmaecido e sem
+ * aceitar cliques, em vez de piscar para o esqueleto. `render` encerra o estado.
+ */
+export function aguardarCarga(container, linhas) {
+  const primeiro = container.firstElementChild;
+  if (!primeiro || primeiro.classList.contains("skeleton")) {
+    render(container, skeleton(linhas));
+    return;
+  }
+  container.setAttribute("aria-busy", "true");
+  container.inert = true;
+}
+
+/** A preferência do sistema, para o que o CSS não alcança (canvas, JavaScript). */
+export const menosMovimento = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Estado vazio padrão de listas. */
 export function emptyState(nomeDoIcone, texto) {

@@ -51,7 +51,7 @@ export async function exportarGastos(btn) {
 }
 
 function linhaGasto(gasto) {
-  return el("div", { class: "gasto-item" },
+  return el("div", { class: "gasto-item", data: { item: gasto.id } },
     el("span", { class: "gasto-icone", text: gasto.categoria?.icone || "📦" }),
     el("div", { class: "gasto-info" },
       el("div", { class: "gasto-desc", text: gasto.descricao },
@@ -86,6 +86,15 @@ function linhaGasto(gasto) {
   );
 }
 
+const TEMPO_DO_AVISO_MS = 7000;
+
+/** O gasto cruzou um limite: o alerta que a API gerou aparece junto da confirmação. */
+function avisarLimite(confirmacao, novos) {
+  if (!novos?.length) return;
+  const alerta = novos.find((a) => a.tipo === "critico") || novos[0];
+  toast(`${confirmacao}. ${alerta.mensagem}`, false, TEMPO_DO_AVISO_MS);
+}
+
 /* ── CRIAÇÃO ───────────────────────────────────────────── */
 
 export function prepararFormulario() {
@@ -117,11 +126,14 @@ export async function registrarGasto(btn) {
       return;
     }
 
+    const salvo = await resp.json().catch(() => ({}));
     toast("Gasto registrado");
     $("f-desc").value  = "";
     $("f-valor").value = "";
     $("f-desc").focus();
-    await Promise.all([carregarGastos(), _aposMudanca()]);
+    lista.destacar(salvo.id);
+    const [, novos] = await Promise.all([carregarGastos(), _aposMudanca()]);
+    avisarLimite("Gasto registrado", novos);
   });
 }
 
@@ -159,7 +171,9 @@ export async function salvarEdicao(btn) {
 
     toast("Gasto atualizado");
     fecharModal("modal-edit");
-    await Promise.all([carregarGastos(), _aposMudanca()]);
+    lista.destacar(id);
+    const [, novos] = await Promise.all([carregarGastos(), _aposMudanca()]);
+    avisarLimite("Gasto atualizado", novos);
   });
 }
 

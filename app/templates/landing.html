@@ -3,27 +3,27 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FinTrack — veja o mês antes que ele acabe</title>
-  <meta name="description" content="FinTrack: controle financeiro pessoal que avisa quando uma categoria está chegando no limite, enquanto ainda dá tempo de ajustar, e explica o mês com IA.">
+  <title>FinTrack — pra onde foi seu dinheiro este mês?</title>
+  <meta name="description" content="O FinTrack organiza suas receitas e despesas e usa IA pra dizer onde você está gastando demais e o que dá pra ajustar. Grátis, sem planilha complicada.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:site_name" content="FinTrack">
-  <meta property="og:title" content="FinTrack — veja o mês antes que ele acabe">
+  <meta property="og:title" content="FinTrack — pra onde foi seu dinheiro este mês?">
+  <meta property="og:description" content="Organize receitas e despesas e entenda, em português claro, pra onde seu dinheiro vai.">
   <meta property="og:url" content="{{ url_for('views.landing', _external=True) }}">
   <meta property="og:image" content="{{ url_for('static', filename='landing/og.png', _external=True) }}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Painel do FinTrack com receitas, gastos e saldo de um mês de demonstração">
+  <meta property="og:image:alt" content="FinTrack: pra onde foi seu dinheiro este mês?">
   <meta name="twitter:card" content="summary_large_image">
-  <meta property="og:description" content="Controle financeiro pessoal que avisa quando uma categoria está chegando no limite, enquanto ainda dá tempo de ajustar.">
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#f5f1e6">
+  <meta name="theme-color" content="#f5ead8">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Instrument+Sans:wght@400;500;600&display=swap">
+        href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;600;700&display=swap">
 
   <link rel="stylesheet" href="{{ url_for('static', filename='landing/landing.css') }}">
 </head>
@@ -32,172 +32,285 @@
 
 <header class="topo">
   <div class="caixa topo__linha">
-    <a class="marca" href="/inicio" aria-label="FinTrack">Fin<span>Track</span></a>
+    <a class="marca" href="/inicio"><span class="marca__bolas" aria-hidden="true"></span>FinTrack</a>
     <nav class="topo__menu" aria-label="Nesta página">
       <a href="#como-funciona">Como funciona</a>
-      <a href="#recursos">Recursos</a>
-      <a href="#dados">Seus dados</a>
+      <a href="#planos">Planos</a>
+      <a href="#duvidas">Dúvidas</a>
     </nav>
     <nav class="topo__acoes" aria-label="Acesso">
-      <a class="botao botao--linha" href="/">Entrar</a>
-      <a class="botao" href="/#criar-conta">Criar conta</a>
+      <a class="topo__entrar" href="/">Entrar</a>
+      <a class="botao" href="/#criar-conta">Começar grátis</a>
     </nav>
   </div>
 </header>
 
 <main>
 
-<section class="abertura">
-  <div class="caixa abertura__grade">
-    <div>
-      <h1>Veja o mês antes que ele acabe.</h1>
-      <p class="abertura__texto">
-        O FinTrack junta gastos, receitas e limites num lugar só e avisa quando uma
-        categoria está chegando no teto, enquanto ainda dá tempo de mudar o rumo.
-      </p>
-      <p class="abertura__acoes">
-        <a class="botao botao--grande" href="/#criar-conta">Criar conta grátis</a>
-      </p>
-      <p class="nota">Nome, e-mail e uma senha bastam.</p>
+<section class="abertura caixa">
+  <div class="abertura__texto">
+    <h1>Pra onde foi seu dinheiro este mês?</h1>
+    <p>O FinTrack organiza suas receitas e despesas e usa IA pra dizer onde você está
+      gastando demais e o que dá pra ajustar. Sem planilha complicada e sem precisar
+      entender de finanças.</p>
+    <div class="convite convite--coluna">
+      <a class="botao botao--grande" href="/#criar-conta">Experimente o FinTrack</a>
+      <span class="nota">Cadastro gratuito • Sem cartão de crédito</span>
     </div>
-
-    <figure class="tela">
-      {# Em tela estreita a captura de computador fica ilegível: entra a do celular. #}
-      <picture>
-        <source media="(max-width: 560px)" srcset="{{ url_for('static', filename='landing/painel-celular.png') }}" width="780" height="1240">
-        <img src="{{ url_for('static', filename='landing/painel.png') }}" width="1360" height="812"
-             alt="Painel do FinTrack com receitas, gastos e saldo do mês de demonstração.">
-      </picture>
-      <figcaption class="nota">O painel com um mês de demonstração.</figcaption>
-    </figure>
   </div>
-</section>
 
-<section class="faixa faixa--clara" id="como-funciona" aria-labelledby="titulo-como">
-  <div class="caixa">
-    <header class="faixa__topo">
-      <h2 id="titulo-como">Como funciona</h2>
-      <p>Três passos. Os valores abaixo são de um mês de demonstração.</p>
-    </header>
-
-    <ol class="passos">
-      <li class="passo">
-        <span class="passo__numero" aria-hidden="true">1</span>
-        <h3>Anote o gasto</h3>
-        <p>Descrição, valor e categoria. O lançamento entra no dia certo.</p>
-        <dl class="amostra">
-          <div class="amostra__linha"><dt>Descrição</dt><dd>{{ exemplo.descricao }}</dd></div>
-          <div class="amostra__linha"><dt>Valor</dt><dd>{{ exemplo.valor_txt }}</dd></div>
-          <div class="amostra__linha"><dt>Categoria</dt><dd>{{ exemplo.categoria }}</dd></div>
-        </dl>
-      </li>
-
-      <li class="passo">
-        <span class="passo__numero" aria-hidden="true">2</span>
-        <h3>Acompanhe o mês</h3>
-        <p>O painel soma tudo e mostra quanto ainda sobra.</p>
-        <dl class="amostra">
-          <div class="amostra__linha"><dt>Receitas</dt><dd>{{ receitas_txt }}</dd></div>
-          <div class="amostra__linha"><dt>Gastos</dt><dd>{{ gastos_txt }}</dd></div>
-          <div class="amostra__linha amostra__linha--saldo"><dt>Sobrou</dt><dd>{{ saldo_txt }}</dd></div>
-        </dl>
-      </li>
-
-      <li class="passo">
-        <span class="passo__numero" aria-hidden="true">3</span>
-        <h3>Receba o aviso</h3>
-        <p>Aos 80% do limite de uma categoria, antes de estourar.</p>
-        <div class="amostra amostra--aviso">
-          <p class="amostra__titulo">Alerta no dia {{ alim.dia_aviso }} de {{ demo.dias_no_mes }}</p>
-          <p class="alerta__msg">{{ mensagem_alerta }}</p>
-          <div class="barra" aria-hidden="true"><span style="--pct: {{ alim.percentual / 100 }}"></span></div>
-          <p class="amostra__resto">Ainda há {{ alim.restante_txt }} de limite e {{ alim.dias_restantes }} dias de mês.</p>
+  <figure class="previa">
+    <div class="previa__topo">
+      <span class="previa__saudacao">Bom dia, Ana!</span>
+      <span class="selo">{{ mes_nome }}</span>
+    </div>
+    <div class="previa__grade">
+      <div class="previa__bloco">
+        <span class="previa__rotulo">Gastos do mês</span>
+        <span class="previa__valor">{{ gastos_txt }}</span>
+        <div class="colunas" aria-hidden="true">
+          {% for b in barras %}
+          <div class="colunas__item">
+            <div class="colunas__trilho"><span style="--altura: {{ b.altura }}"></span></div>
+            <span class="colunas__nome">{{ b.nome }}</span>
+          </div>
+          {% endfor %}
         </div>
-      </li>
-    </ol>
+      </div>
+      <div class="previa__bloco previa__bloco--saldo">
+        <svg class="arco" viewBox="0 0 120 70" aria-hidden="true">
+          <path class="arco__1" d="M12 62 A48 48 0 0 1 60 14"/>
+          <path class="arco__2" d="M68 15 A48 48 0 0 1 98 32"/>
+          <path class="arco__3" d="M103 40 A48 48 0 0 1 108 62"/>
+        </svg>
+        <span class="previa__sobra">{{ saldo_txt }}</span>
+        <span class="previa__rotulo">Sobrou de {{ receitas_txt }}</span>
+      </div>
+    </div>
+    <div class="leitura">
+      <span class="leitura__icone" aria-hidden="true"><svg class="icone"><use href="#i-brilho"></use></svg></span>
+      <p><strong>Leitura do mês</strong>
+        {{ estourada.nome }} passou {{ estourada.excesso_txt }} do limite.
+        {{ maior.nome }} é {{ maior.parte }}% de tudo o que saiu no mês.</p>
+    </div>
+    <figcaption class="nota">Exemplo ilustrativo, com um mês de demonstração.</figcaption>
+  </figure>
+</section>
+
+<section class="caixa secao dupla">
+  <h2>O salário cai. As compras acontecem. O Pix some.</h2>
+  <div class="prosa">
+    <p>No fim do mês, você olha o saldo e pensa: “Foi pra onde?”</p>
+    <p>O problema não é falta de disciplina. É falta de clareza.
+      <strong>Ninguém consegue controlar o que não consegue enxergar.</strong></p>
+    <p>O FinTrack mostra o que está acontecendo com o seu dinheiro e explica o que isso
+      significa. Em vez de só ver que você gastou R$ 500 com alimentação, você entende o
+      peso disso no orçamento e vê o que pode fazer a respeito.</p>
   </div>
 </section>
 
-<section class="faixa" id="recursos" aria-labelledby="titulo-recursos">
-  <div class="caixa">
-    <header class="faixa__topo">
-      <h2 id="titulo-recursos">Recursos</h2>
-      <p>O que dá para fazer depois de criar a conta.</p>
-    </header>
+<section class="caixa secao" aria-labelledby="titulo-dor">
+  <h2 id="titulo-dor" class="titulo--estreito">Se você recebe todo mês, mas não sabe quanto realmente sobra, você não está sozinho.</h2>
+  <ul class="dores">
+    <li>Você abre o app do banco e fecha sem entender nada.</li>
+    <li>Já tentou uma planilha e abandonou na segunda semana.</li>
+    <li>Chega no dia 20 e não sabe onde foram os R$ 800 que tinha na conta.</li>
+    <li>Quer economizar, mas não sabe qual gasto cortar.</li>
+    <li>Sente que ganha o suficiente, mas o dinheiro “evapora”.</li>
+    <li>Acha que finanças é coisa pra quem entende de investimento.</li>
+  </ul>
+</section>
 
-    <ul class="recursos">
-      <li>
-        <h3><svg class="icone" aria-hidden="true"><use href="#i-etiqueta"></use></svg>Limites por categoria</h3>
-        <p>Você define o teto de cada uma e recebe aviso aos 80% e aos 100%.</p>
-      </li>
-      <li>
-        <h3><svg class="icone" aria-hidden="true"><use href="#i-carteira"></use></svg>Receitas e saldo</h3>
-        <p>Anote o que entra e veja quanto sobrou em cada mês.</p>
-      </li>
-      <li>
-        <h3><svg class="icone" aria-hidden="true"><use href="#i-repetir"></use></svg>Lançamentos recorrentes</h3>
-        <p>Aluguel, assinaturas e salário entram sozinhos todo mês.</p>
-      </li>
-      <li>
-        <h3><svg class="icone" aria-hidden="true"><use href="#i-conversa"></use></svg>Análise com IA</h3>
-        <p>Peça um resumo do mês ou converse com o FinBot sobre os seus números.</p>
-      </li>
-      <li>
-        <h3><svg class="icone" aria-hidden="true"><use href="#i-busca"></use></svg>Busca e filtros</h3>
-        <p>Ache um gasto pela descrição, pela categoria ou pelo mês.</p>
-      </li>
-      <li>
-        <h3><svg class="icone" aria-hidden="true"><use href="#i-celular"></use></svg>No celular</h3>
-        <p>Abra no navegador do telefone e anote o gasto na hora.</p>
-      </li>
+<section class="caixa secao solucao" id="como-funciona" aria-labelledby="titulo-como">
+  <div class="solucao__texto">
+    <span class="sobretitulo">Conheça o FinTrack</span>
+    <h2 id="titulo-como">O painel que lê o seu dinheiro por você.</h2>
+    <p>Você registra suas receitas e despesas. O FinTrack organiza tudo num painel claro e
+      a IA analisa seus hábitos de consumo. Ela não joga só números na sua tela. Ela
+      interpreta:</p>
+    <ul class="marcados marcados--bolinha">
+      <li><span class="marcados__icone"><svg class="icone" aria-hidden="true"><use href="#i-check"></use></svg></span>onde seus gastos pesam mais no orçamento;</li>
+      <li><span class="marcados__icone"><svg class="icone" aria-hidden="true"><use href="#i-check"></use></svg></span>quais hábitos estão drenando seu dinheiro;</li>
+      <li><span class="marcados__icone"><svg class="icone" aria-hidden="true"><use href="#i-check"></use></svg></span>o que você pode ajustar pra economizar mais.</li>
     </ul>
+    <p class="destaque">É a diferença entre ter os dados e ter a resposta.</p>
+  </div>
+
+  <div class="analise">
+    <div class="analise__topo">
+      <strong>Análise do mês</strong>
+      <span class="selo">Exemplo</span>
+    </div>
+    <div class="analise__item">
+      <div class="analise__linha"><span>Alimentação</span><strong>{{ alim.total_txt }} · {{ alim.parte }}%</strong></div>
+      <div class="barra" aria-hidden="true"><span style="--pct: {{ alim.parte / 100 }}"></span></div>
+      <p class="alerta__msg">{{ mensagem_alerta }}</p>
+      <p>Alerta no dia {{ alim.dia_aviso }} de {{ demo.dias_no_mes }}: ainda havia
+        {{ alim.dias_restantes }} dias de mês para ajustar.</p>
+    </div>
+    <div class="analise__item analise__item--salvia">
+      <div class="analise__linha"><span>{{ maior.nome }}</span><strong>{{ maior.total_txt }} · {{ maior.parte }}%</strong></div>
+      <div class="barra" aria-hidden="true"><span style="--pct: {{ maior.parte / 100 }}"></span></div>
+      <p>É o maior peso do mês e usou {{ maior.uso }}% do limite que foi definido.</p>
+    </div>
+    <p class="nota">Valores de um mês de demonstração.</p>
   </div>
 </section>
 
-<section class="faixa faixa--clara" id="dados" aria-labelledby="titulo-dados">
-  <div class="caixa">
-    <header class="faixa__topo">
-      <h2 id="titulo-dados">Seus dados são seus.</h2>
-      <p>E dá para levar tudo embora quando quiser.</p>
-    </header>
-
-    <ul class="dados">
-      <li>
-        <h3>Exportar quando quiser</h3>
-        <p>Gastos e receitas em CSV, no formato do Excel brasileiro, ou tudo em JSON. É o direito de portabilidade da LGPD (art. 18).</p>
-      </li>
-      <li>
-        <h3>Trocar a senha encerra as outras sessões</h3>
-        <p>Ao mudar a senha, qualquer outro aparelho com a conta aberta é desconectado na hora.</p>
-      </li>
-      <li>
-        <h3>Excluir a conta apaga tudo</h3>
-        <p>Pede a senha para confirmar e remove gastos, receitas, categorias e alertas de uma vez.</p>
-      </li>
-    </ul>
+<section class="caixa secao" aria-labelledby="titulo-beneficios">
+  <h2 id="titulo-beneficios">O que muda quando você enxerga</h2>
+  <ol class="beneficios">
+    <li>Você descobre pra onde seu dinheiro vai, sem decifrar planilha.</li>
+    <li>Vê todas as receitas e despesas em um só painel, em vez de espalhadas por apps.</li>
+    <li>Recebe uma leitura em linguagem simples do seu comportamento financeiro.</li>
+    <li>Identifica gastos desnecessários antes que virem rotina.</li>
+    <li>Sabe quanto realmente consegue guardar no mês.</li>
+    <li>Toma decisões com base em dados, e não em “achismo”.</li>
+    <li>Usa sem entender de finanças: o app explica por você.</li>
+  </ol>
+  <div class="convite">
+    <a class="botao botao--grande" href="/#criar-conta">Experimente o FinTrack</a>
+    <span class="nota">Cadastro gratuito • Sem cartão de crédito</span>
   </div>
 </section>
 
-<section class="faixa fecho" aria-labelledby="titulo-fecho">
-  <div class="caixa fecho__linha">
+<section class="caixa secao" aria-labelledby="titulo-autor">
+  <div class="autor">
+    <div class="autor__retrato" aria-hidden="true">JP</div>
     <div>
-      <h2 id="titulo-fecho">Comece o próximo mês de olho aberto.</h2>
-      <p>É grátis. Nome, e-mail e uma senha bastam para criar a conta.</p>
-    </div>
-    <div class="fecho__acoes">
-      <a class="botao botao--grande" href="/#criar-conta">Criar conta grátis</a>
-      <p class="nota">Já tem conta? <a href="/">Entrar</a></p>
+      <h2 id="titulo-autor" class="sobretitulo">Quem está por trás</h2>
+      <p>O FinTrack foi criado por <strong>João Pedro Ferreira</strong>, estudante de Ciência
+        da Computação. Ele fez pra resolver um problema que ele e os colegas de faculdade
+        viviam. O projeto é de código aberto, e você pode
+        <a href="{{ repo_url }}" rel="noopener">ver como ele é construído no GitHub</a>.</p>
     </div>
   </div>
+</section>
+
+<section class="caixa secao" id="planos" aria-labelledby="titulo-planos">
+  <h2 id="titulo-planos">Comece grátis. Vá além quando quiser.</h2>
+  <div class="planos">
+    <div class="plano">
+      <div>
+        <h3>Gratuito</h3>
+        <p class="plano__preco">R$ 0 · sem prazo, sem cartão</p>
+      </div>
+      <ul class="marcados">
+        <li><svg class="icone" aria-hidden="true"><use href="#i-check"></use></svg>Cadastro de receitas e despesas</li>
+        <li><svg class="icone" aria-hidden="true"><use href="#i-check"></use></svg>Painel financeiro do mês</li>
+        <li><svg class="icone" aria-hidden="true"><use href="#i-check"></use></svg>Limites por categoria, com alertas</li>
+        <li><svg class="icone" aria-hidden="true"><use href="#i-check"></use></svg>Análise com IA e chat com o FinBot</li>
+      </ul>
+      <a class="botao botao--linha botao--bloco" href="/#criar-conta">Criar conta grátis</a>
+    </div>
+    <div class="plano plano--premium">
+      <div>
+        <h3>Premium</h3>
+        <p class="plano__preco">Ainda não está à venda</p>
+      </div>
+      <ul class="marcados">
+        <li><svg class="icone" aria-hidden="true"><use href="#i-check"></use></svg>Tudo do plano gratuito</li>
+        <li><svg class="icone" aria-hidden="true"><use href="#i-check"></use></svg>Análises financeiras aprofundadas com IA</li>
+        <li><svg class="icone" aria-hidden="true"><use href="#i-check"></use></svg>Recomendações personalizadas</li>
+        <li><svg class="icone" aria-hidden="true"><use href="#i-check"></use></svg>Recursos avançados de acompanhamento</li>
+      </ul>
+      <button class="botao botao--bloco" type="button" disabled>Em breve</button>
+    </div>
+  </div>
+  <div class="dupla custo">
+    <h3>Quanto custa continuar sem clareza?</h3>
+    <div class="convite convite--coluna">
+      <p>Cada mês sem entender seus gastos é um mês de dinheiro que escoa sem você ver. O
+        plano gratuito te dá o primeiro passo hoje, sem pagar nada.</p>
+      <a class="botao botao--grande" href="/#criar-conta">Começar pelo plano gratuito</a>
+    </div>
+  </div>
+</section>
+
+<section class="caixa secao" aria-labelledby="titulo-mas">
+  <h2 id="titulo-mas">“Mas…”</h2>
+  <div class="objecoes">
+    <div>
+      <h3>Meus dados financeiros estão seguros?</h3>
+      <p>É a pergunta certa a fazer. O FinTrack não pede acesso ao seu banco, cada conta só
+        enxerga os próprios dados e você pode exportar ou apagar tudo quando quiser.</p>
+    </div>
+    <div>
+      <h3>Já existem Mobills e Organizze. Por que o FinTrack?</h3>
+      <p>Eles são bons em registrar. O FinTrack foi pensado pra ir além: a IA interpreta seus
+        hábitos e diz o que fazer com a informação.</p>
+    </div>
+    <div>
+      <h3>Vou ter que cadastrar tudo na mão?</h3>
+      <p>Você registra receitas e despesas de forma simples, em poucos toques, e o que se
+        repete todo mês é lançado sozinho. O trabalho é pequeno perto do que você ganha em
+        clareza.</p>
+    </div>
+    <div>
+      <h3>A IA realmente ajuda?</h3>
+      <p>Veja o que ela faz: transforma “você gastou R$ 500 com alimentação” em contexto e
+        sugestão.</p>
+    </div>
+    <div>
+      <h3>Eu não entendo de finanças.</h3>
+      <p>Você não precisa. O FinTrack fala em português claro e mostra o essencial, sem termo
+        técnico.</p>
+    </div>
+  </div>
+</section>
+
+<section class="caixa secao" aria-labelledby="titulo-garantia">
+  <div class="garantia dupla">
+    <h2 id="titulo-garantia">Você não precisa apostar nada pra começar.</h2>
+    <p>O plano gratuito não pede cartão e não tem prazo. Teste, use e, quando o Premium
+      chegar, só avance se sentir que vale.</p>
+  </div>
+</section>
+
+<section class="caixa secao faq" id="duvidas" aria-labelledby="titulo-duvidas">
+  <h2 id="titulo-duvidas">Perguntas frequentes</h2>
+  <div class="faq__lista">
+    {% set perguntas = [
+      ("Preciso pagar pra começar?", "Não. O plano gratuito é grátis, sem cartão."),
+      ("Quanto tempo preciso dedicar?", "Poucos minutos por semana pra registrar seus gastos. O resto, o FinTrack organiza e analisa."),
+      ("Serve pra quem nunca controlou o dinheiro?", "Serve. Foi feito pra quem está começando e acha finanças complicado."),
+      ("E se eu não gostar?", "É só parar de usar. Se quiser, você baixa seus dados e exclui a conta, e tudo é apagado."),
+      ("Meus dados ficam seguros?", "Sua senha nunca é guardada em texto aberto, cada conta só acessa os próprios dados e trocar a senha encerra as outras sessões. Quando você usa a IA, um resumo das suas finanças é enviado ao serviço Groq para gerar a resposta."),
+      ("O FinTrack acessa minha conta bancária?", "Não. É você quem registra as receitas e os gastos."),
+      ("Quais as formas de pagamento do Premium?", "O Premium ainda não está à venda, então não há nada a pagar hoje."),
+    ] %}
+    {% for pergunta, resposta in perguntas %}
+    <details>
+      <summary>{{ pergunta }}<svg class="icone" aria-hidden="true"><use href="#i-novo"></use></svg></summary>
+      <p>{{ resposta }}</p>
+    </details>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="chamada caixa">
+  <div class="chamada__bloco">
+    <h2>Daqui a um mês, você pode estar olhando pro seu dinheiro com clareza.</h2>
+    <p>Sabendo quanto entrou, quanto saiu e quanto sobrou. Ou pode continuar se perguntando
+      pra onde ele foi.</p>
+    <div class="convite">
+      <a class="botao botao--grande botao--tinta" href="/#criar-conta">Assuma o controle do seu dinheiro</a>
+      <span class="chamada__nota">Grátis • Sem cartão • Comece agora</span>
+    </div>
+  </div>
+</section>
+
+<section class="caixa posfacio">
+  <p><strong>PS:</strong> O FinTrack não é só um lugar pra anotar despesas. É uma ferramenta que
+    mostra pra onde seu dinheiro vai e o que fazer com isso. O plano gratuito está aberto.
+    <a href="/#criar-conta">Comece hoje, sem pagar nada.</a></p>
 </section>
 
 </main>
 
-<footer class="rodape">
-  <div class="caixa rodape__linha">
-    <span>FinTrack · projeto de João Pedro Ferreira</span>
-    <a href="{{ repo_url }}" rel="noopener">Código no GitHub</a>
-  </div>
+<footer class="rodape caixa">
+  <span>© {{ demo.ano }} FinTrack · Projeto de código aberto</span>
+  <a href="{{ repo_url }}" rel="noopener">GitHub</a>
 </footer>
 </body>
 </html>

@@ -9,7 +9,7 @@ import { $, $$ } from "./dom.js";
 
 let _toastTimer = null;
 
-export function toast(mensagem, erro = false) {
+export function toast(mensagem, erro = false, duracaoMs = 3200) {
   const alvo = $("toast");
   if (!alvo) return;
 
@@ -18,7 +18,7 @@ export function toast(mensagem, erro = false) {
 
   // Um toast novo reinicia a contagem — senão o anterior o apagaria cedo.
   clearTimeout(_toastTimer);
-  _toastTimer = setTimeout(() => { alvo.className = ""; }, 3200);
+  _toastTimer = setTimeout(() => { alvo.className = ""; }, duracaoMs);
 }
 
 /**

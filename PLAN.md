@@ -102,6 +102,26 @@ Levantadas em 29/11/2026 lendo o código das telas, depois que a `main` recebeu 
 
 Verificado em 29/11/2026 num Chromium headless (desktop 1440px e celular 390px), do cadastro à exclusão da conta, passando por recuperação de senha, com a IA sem chave.
 
+## Fase 8 — Frontend em Next.js
+
+Decisão de 09/12/2026: trocar o frontend em Vanilla JS por Next.js + React + TypeScript, mantendo a API Flask. Plano detalhado, com tasks, testes e critérios de pronto: [`docs/superpowers/plans/2026-12-09-migracao-nextjs.md`](docs/superpowers/plans/2026-12-09-migracao-nextjs.md).
+
+- [ ] **8.0 Preparação e provas** (congelar o legado, esqueleto `frontend/` atrás do nginx, prova da CSP).
+- [ ] **8.1 Landing `/inicio` em Next**, com animações em GSAP depois da cena aprovada.
+- [ ] **8.2 Fundação do app** (cliente HTTP, sessão, casca, TanStack Query, Playwright).
+- [ ] **8.3 Telas do app**, com as 66 verificações do `teste_navegador.py` portadas.
+- [ ] **8.4 Virada do nginx e remoção do legado** (Flask só API, CI, documentação).
+- [ ] **8.5 Movimento no app com Motion** (opcional).
+
+Pendentes de aprovação: D4 (landing com JavaScript) e D5 (animação de rolagem volta). Gate G1 (CSP estrita no Next) decide se os tokens saem do `localStorage`.
+
+## Design novo (Claude Design)
+
+- [x] **9.1 Landing e app no design "Organic"** (creme, terracota e sálvia; Caprasimo e Figtree). Landing refeita como página de vendas; a tela inicial virou "Visão geral" (três cartões, leitura do mês, limites, gastos por dia, últimos lançamentos), sem o gráfico por categoria; as demais telas receberam o tema. O plano Premium aparece como "Em breve". Os rascunhos do design (depoimentos, números, preço) não foram publicados.
+  *Verificado em 09/12/2026* com `pytest` (cobertura de 100%), `scripts/teste_navegador.py` e capturas em 1280px, 800px, 390px e 360px.
+- [ ] **9.2 Refazer `docs/img/ia.png`**, que precisa de uma resposta real da IA.
+- [ ] **9.3 Preencher o que falta na landing** quando existir de verdade: depoimentos, política de privacidade, termos de uso e preço do Premium.
+
 ## Riscos aceitos (não mexer sem motivo)
 
 - **Tokens no `localStorage`.** Um XSS conseguiria lê-los, mas a CSP `script-src 'self'` e a ausência de `innerHTML` reduzem bastante esse risco. Migrar para cookie httpOnly exigiria CSRF e mudaria toda a autenticação. Só vale a pena se o app for para usuários reais.
