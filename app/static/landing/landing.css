@@ -130,13 +130,15 @@ a:hover { color: var(--terracota-800); }
 .secao > h2 + * { margin-top: 36px; }
 .dupla { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 32px 72px; align-items: start; }
 .titulo--estreito { max-width: 24ch; }
+.dupla--previa { align-items: center; }
+.dupla--previa h2 { margin-bottom: 14px; }
 .prosa { display: grid; gap: 18px; font-size: 18px; max-width: 56ch; }
 
 /* ── abertura ── */
 .abertura {
   position: relative; isolation: isolate;
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
-  gap: 56px; align-items: center; padding-block: 56px 112px;
+  display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  gap: 24px; align-items: center; padding-block: 40px 104px;
 }
 .abertura::before {
   content: ""; position: absolute; z-index: -1; right: -120px; top: -150px;
@@ -144,6 +146,20 @@ a:hover { color: var(--terracota-800); }
 }
 .abertura__texto { display: grid; gap: 28px; justify-items: start; }
 .abertura__texto > p { font-size: 19px; max-width: 52ch; }
+
+/* Cena em 3D (scripts/cena_moedas.py). Os nomes ficam sob as torres: as posições
+   vêm da câmera, impressas pelo script como "COLUNAS". */
+.cena { min-width: 0; margin-right: -56px; }
+.cena img { display: block; width: 100%; height: auto; }
+.cena__nomes { position: relative; height: 24px; margin-top: -5%; font-size: 14px; font-weight: 600; line-height: 24px; }
+.cena__nomes span { position: absolute; left: var(--x); transform: translateX(-50%); white-space: nowrap; }
+.cena__sobra { color: var(--salvia-700); --x: 19.7%; }
+.cena__nomes span:nth-child(2) { --x: 37%; }
+.cena__nomes span:nth-child(3) { --x: 49%; }
+.cena__nomes span:nth-child(4) { --x: 61.1%; }
+.cena__nomes span:nth-child(5) { --x: 73.1%; }
+.cena__nomes span:nth-child(6) { --x: 85.2%; }
+.cena figcaption { margin: 14px 0 0 9%; max-width: 50ch; }
 
 .previa {
   display: grid; gap: 14px; min-width: 0; padding: 22px;
@@ -282,6 +298,16 @@ a:hover { color: var(--terracota-800); }
 .rodape { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 28px; padding-block: 32px 48px; font-size: 14px; color: var(--suave); }
 
 /* ── telas estreitas ── */
+@media (max-width: 1000px) {
+  /* A cena sobe para logo depois do título: a animação toca uma vez só, ao abrir a página. */
+  .abertura { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .abertura__texto { display: contents; }
+  .abertura h1 { order: -2; }
+  .abertura .convite { justify-self: start; }
+  .cena { order: -1; width: min(100% + 12vw, 720px); margin: -4% 0 8px -6vw; }
+  .cena figcaption { margin-left: 6vw; padding-right: 12vw; max-width: none; }
+}
+
 @media (max-width: 760px) {
   .topo__menu { display: none; }
   .abertura { padding-block: 32px 72px; }
@@ -292,6 +318,7 @@ a:hover { color: var(--terracota-800); }
 }
 
 @media (max-width: 480px) {
+  .cena__nomes { font-size: 11.5px; }
   .previa { padding: 16px; border-radius: 28px; }
   .previa__grade { grid-template-columns: minmax(0, 1fr); }
   .autor { grid-template-columns: minmax(0, 1fr); }
@@ -308,6 +335,7 @@ a:hover { color: var(--terracota-800); }
 
 @media (max-width: 380px) {
   .marca__bolas { display: none; }
+  .cena__nomes { font-size: 10.5px; }
 }
 
 /* ── movimento, só para quem não pediu menos ── */
@@ -326,10 +354,19 @@ a:hover { color: var(--terracota-800); }
       animation-timeline: --barra;
       animation-range: entry 0% cover 25%;
     }
+    /* As colunas da prévia crescem do mesmo jeito, de baixo para cima. */
+    .colunas { view-timeline-name: --colunas; }
+    .colunas__trilho span {
+      transform-origin: bottom;
+      animation: crescer linear both;
+      animation-timeline: --colunas;
+      animation-range: entry 0% cover 30%;
+    }
   }
 }
 @keyframes sombra-topo { to { box-shadow: 0 6px 20px rgb(46 43 37 / 0.12); } }
 @keyframes encher { from { transform: scaleX(0); } }
+@keyframes crescer { from { transform: scaleY(0.08); } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

@@ -94,6 +94,8 @@ Tudo muito redondo: pílula em botões, campos, itens de menu e barras; 18px em 
 
 Uma curva só, `cubic-bezier(0.22, 1, 0.36, 1)`, com 0,15s, 0,22s e 0,4s. Quem pede menos movimento não recebe animação.
 
+**Exceção, só na abertura da landing:** a cena 3D das moedas (cerca de 4 s, feita no Blender) toca uma vez ao abrir a página e para no quadro final. É o único momento encenado do site: responde ao título com os números do mês de demonstração. As barras da landing crescem com a rolagem; nenhuma outra seção tem entrada animada. Barro fosco, terracota para o que saiu e sálvia para o que sobrou, sem brilho.
+
 ## Do's and Don'ts
 
 - **Do** usar os tokens de `tokens.css`; não declarar cor, espaçamento ou raio à mão.

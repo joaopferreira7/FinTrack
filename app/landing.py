@@ -26,6 +26,10 @@ ICONE_DO_AVISO = "🍔"
 
 # Quantas categorias o gráfico da abertura mostra.
 BARRAS_NA_ABERTURA = 4
+# Quantas torres da cena de abertura têm nome (as outras categorias viram "Demais") e quanto
+# vale cada moeda. Os mesmos números estão em scripts/cena_moedas.py, que desenha a cena.
+TORRES_COM_NOME = 4
+VALOR_DA_MOEDA = 100
 # Nomes que não cabem embaixo de uma barra estreita.
 NOMES_CURTOS = {"Alimentação": "Comida", "Transporte": "Transp.", "Educação": "Estudo"}
 
@@ -52,6 +56,9 @@ def contexto_landing() -> dict:
         """Quanto `valor` representa dos gastos do mês, em %."""
         return round(valor / demo["gastos"] * 100)
 
+    def moedas(categorias: list) -> int:
+        return sum(round(c["total"] / VALOR_DA_MOEDA) for _, c in categorias)
+
     mensagem, _tipo = GastoService._montar_alerta(
         SimpleNamespace(icone=ICONE_DO_AVISO, nome=CATEGORIA_DO_AVISO),
         alim["total"], alim["limite"], alim["percentual"],
@@ -66,6 +73,12 @@ def contexto_landing() -> dict:
         "barras": [
             {"nome": NOMES_CURTOS.get(nome, nome), "altura": round(c["total"] / maior["total"], 3)}
             for nome, c in maiores
+        ],
+        "moedas_da_sobra": round(demo["saldo"] / VALOR_DA_MOEDA),
+        "torres": [
+            *({"nome": nome, "curto": NOMES_CURTOS.get(nome, nome), "moedas": moedas([(nome, c)])}
+              for nome, c in por_total[:TORRES_COM_NOME]),
+            {"nome": "demais categorias", "curto": "Demais", "moedas": moedas(por_total[TORRES_COM_NOME:])},
         ],
         "maior": {
             "nome": maior_nome,

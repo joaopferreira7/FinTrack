@@ -63,7 +63,8 @@ def test_landing_tem_metadados_de_compartilhamento(html):
 
 def test_imagens_e_favicon_existem(client, html):
     assert 'rel="icon"' in html
-    for caminho in ("/static/landing/og.png", "/static/favicon.svg"):
+    for caminho in ("/static/landing/og.png", "/static/favicon.svg",
+                    "/static/landing/moedas.avif", "/static/landing/moedas-parada.webp"):
         assert client.get(caminho).status_code == 200
 
 
@@ -78,6 +79,21 @@ def test_numeros_de_exemplo_sao_apresentados_como_demonstracao(html):
     como = html.split('id="como-funciona"')[1].split("</section>")[0]
     assert "mês de demonstração" in abertura
     assert "mês de demonstração" in como
+
+
+def test_cena_das_moedas_soma_o_mes_de_demonstracao(html, demo):
+    """Se o seed mudar, a cena precisa ser renderizada de novo (scripts/cena_moedas.py)."""
+    alt = re.search(r'<img src="[^"]*moedas-parada\.webp"[^>]*alt="([^"]+)"', html, re.S).group(1)
+    assert alt == ("Uma pilha de moedas se divide em torres. Sobram 23; as outras vão para Moradia (14), "
+                   "Alimentação (8), Roupas (3), Lazer (3), demais categorias (6).")
+    assert 14 + 8 + 3 + 3 + 6 == round(demo["gastos"] / 100)
+
+
+def test_cena_animada_so_vai_para_quem_aceita_movimento(html):
+    fontes = re.findall(r"<source[^>]+>", html)
+    assert len(fontes) == 1
+    assert "(prefers-reduced-motion: no-preference)" in fontes[0]
+    assert "moedas.avif" in fontes[0]
 
 
 def test_premium_aparece_como_em_breve_e_nao_esta_a_venda(html):

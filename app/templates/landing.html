@@ -59,6 +59,34 @@
     </div>
   </div>
 
+  <figure class="cena">
+    {# A animação toca uma vez. Quem pede menos movimento recebe só o último quadro. #}
+    <picture>
+      <source media="(prefers-reduced-motion: no-preference)" type="image/avif"
+              srcset="{{ url_for('static', filename='landing/moedas.avif') }}">
+      <img src="{{ url_for('static', filename='landing/moedas-parada.webp') }}" width="1200" height="800"
+           fetchpriority="high"
+           alt="Uma pilha de moedas se divide em torres. Sobram {{ moedas_da_sobra }}; as outras vão para {% for t in torres %}{{ t.nome }} ({{ t.moedas }}){{ ", " if not loop.last }}{% endfor %}.">
+    </picture>
+    <div class="cena__nomes" aria-hidden="true">
+      <span class="cena__sobra">Sobrou</span>
+      {% for t in torres %}<span>{{ t.curto }}</span>{% endfor %}
+    </div>
+    <figcaption class="nota">Cada moeda vale cerca de R$ 100. Entraram {{ receitas_txt }} e
+      sobraram {{ saldo_txt }}, num mês de demonstração.</figcaption>
+  </figure>
+</section>
+
+<section class="caixa secao dupla dupla--previa">
+  <div class="prosa">
+    <h2>O salário cai. As compras acontecem. O Pix some.</h2>
+    <p>No fim do mês, você olha o saldo e pensa: “Foi pra onde?”</p>
+    <p>O problema não é falta de disciplina. É falta de clareza.
+      <strong>Ninguém consegue controlar o que não consegue enxergar.</strong></p>
+    <p>O FinTrack mostra o que está acontecendo com o seu dinheiro e explica o que isso
+      significa. Em vez de só ver que você gastou R$ 500 com alimentação, você entende o
+      peso disso no orçamento e vê o que pode fazer a respeito.</p>
+  </div>
   <figure class="previa">
     <div class="previa__topo">
       <span class="previa__saudacao">Bom dia, Ana!</span>
@@ -95,18 +123,6 @@
     </div>
     <figcaption class="nota">Exemplo ilustrativo, com um mês de demonstração.</figcaption>
   </figure>
-</section>
-
-<section class="caixa secao dupla">
-  <h2>O salário cai. As compras acontecem. O Pix some.</h2>
-  <div class="prosa">
-    <p>No fim do mês, você olha o saldo e pensa: “Foi pra onde?”</p>
-    <p>O problema não é falta de disciplina. É falta de clareza.
-      <strong>Ninguém consegue controlar o que não consegue enxergar.</strong></p>
-    <p>O FinTrack mostra o que está acontecendo com o seu dinheiro e explica o que isso
-      significa. Em vez de só ver que você gastou R$ 500 com alimentação, você entende o
-      peso disso no orçamento e vê o que pode fazer a respeito.</p>
-  </div>
 </section>
 
 <section class="caixa secao" aria-labelledby="titulo-dor">

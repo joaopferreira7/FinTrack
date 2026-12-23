@@ -119,6 +119,7 @@ Pendentes de aprovação: D4 (landing com JavaScript) e D5 (animação de rolage
 
 - [x] **9.1 Landing e app no design "Organic"** (creme, terracota e sálvia; Caprasimo e Figtree). Landing refeita como página de vendas; a tela inicial virou "Visão geral" (três cartões, leitura do mês, limites, gastos por dia, últimos lançamentos), sem o gráfico por categoria; as demais telas receberam o tema. O plano Premium aparece como "Em breve". Os rascunhos do design (depoimentos, números, preço) não foram publicados.
   *Verificado em 09/12/2026* com `pytest` (cobertura de 100%), `scripts/teste_navegador.py` e capturas em 1280px, 800px, 390px e 360px.
+- [x] **9.1b Cena 3D na abertura da landing** (23/12/2026): moedas em Blender que se dividem entre as categorias, com os números do `demo.json`. A prévia do painel desceu para a seção seguinte.
 - [ ] **9.2 Refazer `docs/img/ia.png`**, que precisa de uma resposta real da IA.
 - [ ] **9.3 Preencher o que falta na landing** quando existir de verdade: depoimentos, política de privacidade, termos de uso e preço do Premium.
 
