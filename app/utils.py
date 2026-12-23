@@ -41,9 +41,10 @@ def formatar_moeda(valor) -> str:
     return "R$ " + f"{valor:,.2f}".translate(str.maketrans(",.", ".,"))
 
 
-def intervalo_mes(mes: int, ano: int) -> tuple[date, date]:
+def intervalo_mes(mes: int, ano: int, ate_dia: int | None = None) -> tuple[date, date]:
     """
-    Primeiro e último dia do mês, inclusivos.
+    Primeiro e último dia do mês, inclusivos. Com `ate_dia`, o fim é esse dia
+    (ou o último do mês, se ele for mais curto).
 
     Por que existe: as consultas filtravam com `extract('month', data) == mes`,
     o que aplica uma função sobre a coluna e impede o banco de usar o índice
@@ -51,7 +52,8 @@ def intervalo_mes(mes: int, ano: int) -> tuple[date, date]:
     intervalo de datas (`data BETWEEN inicio AND fim`) o índice volta a ser
     usado, e o resultado é idêntico.
     """
-    return date(ano, mes, 1), date(ano, mes, monthrange(ano, mes)[1])
+    ultimo = monthrange(ano, mes)[1]
+    return date(ano, mes, 1), date(ano, mes, min(ate_dia or ultimo, ultimo))
 
 
 def contem_texto(coluna, texto: str):

@@ -27,11 +27,11 @@ export async function salvarNome(btn) {
   const nome = $("conta-nome").value.trim();
   if (nome.length < 2) { toast("O nome precisa ter pelo menos 2 letras", true); return; }
 
-  await comBotaoOcupado(btn, "⏳ Salvando...", async () => {
+  await comBotaoOcupado(btn, "Salvando…", async () => {
     const { ok, dados } = await enviar(`${API}/conta/`, "PUT", { nome });
     if (!ok) { toast(mensagemErro(dados, "Erro ao salvar"), true); return; }
     $("user-nome").textContent = dados.nome;
-    toast("✔ Nome atualizado!");
+    toast("Nome atualizado");
   });
 }
 
@@ -43,7 +43,7 @@ export async function trocarSenha(btn) {
   if (!senhaAtual || !novaSenha) { toast("Preencha a senha atual e a nova", true); return; }
   if (novaSenha !== confirma)    { toast("A confirmação não confere com a nova senha", true); return; }
 
-  await comBotaoOcupado(btn, "⏳ Trocando...", async () => {
+  await comBotaoOcupado(btn, "Trocando…", async () => {
     const { ok, dados } = await enviar(`${API}/conta/senha`, "POST", {
       senha_atual: senhaAtual,
       nova_senha:  novaSenha,
@@ -53,12 +53,12 @@ export async function trocarSenha(btn) {
     // As outras sessões caíram; esta continua com os tokens novos.
     Auth.setTokens(dados.access_token, dados.refresh_token);
     for (const id of ["conta-senha-atual", "conta-senha-nova", "conta-senha-confirma"]) $(id).value = "";
-    toast("✔ Senha trocada. Outros dispositivos foram desconectados.");
+    toast("Senha trocada. Outros dispositivos foram desconectados.");
   });
 }
 
 export async function exportarDados(btn) {
-  await comBotaoOcupado(btn, "⏳ Gerando...", async () => {
+  await comBotaoOcupado(btn, "Gerando…", async () => {
     try {
       await baixarArquivo(`${API}/conta/exportar`, "fintrack-meus-dados.json");
     } catch (e) {
@@ -76,7 +76,7 @@ export async function confirmarExclusaoConta(btn) {
   const senha = $("excluir-conta-senha").value;
   if (!senha) { toast("Digite sua senha para confirmar", true); return; }
 
-  await comBotaoOcupado(btn, "⏳ Excluindo...", async () => {
+  await comBotaoOcupado(btn, "Excluindo…", async () => {
     const { ok, dados } = await enviar(`${API}/conta/`, "DELETE", { senha });
     if (!ok) { toast(mensagemErro(dados, "Erro ao excluir a conta"), true); return; }
 

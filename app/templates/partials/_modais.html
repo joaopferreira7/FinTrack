@@ -3,19 +3,19 @@
 
 <div class="modal-overlay" id="modal-cat" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-cat">
   <div class="modal">
-    <h2 class="modal-title" id="titulo-modal-cat">Nova Categoria</h2>
+    <h2 class="modal-title" id="titulo-modal-cat">Nova categoria</h2>
     <div class="form-grid">
       <input type="hidden" id="mc-id">
 
       <div class="form-group">
         <label for="mc-nome">Nome</label>
-        <input type="text" id="mc-nome" maxlength="50">
+        <input type="text" id="mc-nome" data-action-enter="salvar-categoria" maxlength="50">
       </div>
 
       <div class="u-grid-2">
         <div class="form-group">
           <label for="mc-icone">Ícone (emoji)</label>
-          <input type="text" id="mc-icone" placeholder="🏷️" maxlength="10">
+          <input type="text" id="mc-icone" data-action-enter="salvar-categoria" placeholder="Emoji (opcional)" maxlength="10">
         </div>
         <div class="form-group">
           <label for="mc-cor">Cor</label>
@@ -24,12 +24,12 @@
       </div>
 
       <div class="form-group">
-        <label for="mc-limite">Limite Mensal (R$)</label>
-        <input type="number" id="mc-limite" step="0.01" min="0" inputmode="decimal" placeholder="0,00">
+        <label for="mc-limite">Limite mensal (R$)</label>
+        <input type="number" id="mc-limite" data-action-enter="salvar-categoria" step="0.01" min="0" inputmode="decimal" placeholder="0,00">
       </div>
 
       <div class="modal-actions">
-        <button type="button" class="btn btn-primary" data-action="salvar-categoria">Salvar</button>
+        <button type="button" class="btn btn-primary" id="btn-salvar-categoria" data-action="salvar-categoria">Salvar</button>
         <button type="button" class="btn btn-ghost" data-action="fechar-modal" data-modal="modal-cat">Cancelar</button>
       </div>
     </div>
@@ -38,23 +38,23 @@
 
 <div class="modal-overlay" id="modal-edit" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-edit">
   <div class="modal">
-    <h2 class="modal-title" id="titulo-modal-edit">Editar Gasto</h2>
+    <h2 class="modal-title" id="titulo-modal-edit">Editar gasto</h2>
     <div class="form-grid">
       <input type="hidden" id="edit-id">
 
       <div class="form-group">
         <label for="edit-desc">Descrição</label>
-        <input type="text" id="edit-desc" maxlength="200">
+        <input type="text" id="edit-desc" data-action-enter="salvar-edicao" maxlength="200">
       </div>
 
       <div class="u-grid-2">
         <div class="form-group">
           <label for="edit-valor">Valor</label>
-          <input type="number" id="edit-valor" step="0.01" min="0" inputmode="decimal">
+          <input type="number" id="edit-valor" data-action-enter="salvar-edicao" step="0.01" min="0" inputmode="decimal">
         </div>
         <div class="form-group">
           <label for="edit-data">Data</label>
-          <input type="date" id="edit-data">
+          <input type="date" id="edit-data" data-action-enter="salvar-edicao">
         </div>
       </div>
 
@@ -64,7 +64,7 @@
       </div>
 
       <div class="modal-actions">
-        <button type="button" class="btn btn-primary" data-action="salvar-edicao">Salvar</button>
+        <button type="button" class="btn btn-primary" id="btn-salvar-edicao" data-action="salvar-edicao">Salvar</button>
         <button type="button" class="btn btn-ghost" data-action="fechar-modal" data-modal="modal-edit">Cancelar</button>
       </div>
     </div>
@@ -73,7 +73,7 @@
 
 <div class="modal-overlay modal-delete" id="modal-delete" role="alertdialog" aria-modal="true" aria-labelledby="delete-title">
   <div class="modal">
-    <div class="delete-icon" aria-hidden="true">🗑️</div>
+    <div class="delete-icon" aria-hidden="true"><svg class="icone"><use href="#i-lixeira"></use></svg></div>
     <h2 class="delete-title" id="delete-title">Remover item?</h2>
     <p class="delete-subtitle" id="delete-subtitle">Essa ação não pode ser desfeita.</p>
     <div class="delete-item-name" id="delete-item-label">—</div>
@@ -112,28 +112,28 @@
 
 <div class="modal-overlay" id="modal-edit-receita" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-edit-receita">
   <div class="modal">
-    <h2 class="modal-title" id="titulo-modal-edit-receita">Editar Receita</h2>
+    <h2 class="modal-title" id="titulo-modal-edit-receita">Editar receita</h2>
     <div class="form-grid">
       <input type="hidden" id="edit-r-id">
 
       <div class="form-group">
         <label for="edit-r-desc">Descrição</label>
-        <input type="text" id="edit-r-desc" maxlength="200">
+        <input type="text" id="edit-r-desc" data-action-enter="salvar-edicao-receita" maxlength="200">
       </div>
 
       <div class="u-grid-2">
         <div class="form-group">
           <label for="edit-r-valor">Valor</label>
-          <input type="number" id="edit-r-valor" step="0.01" min="0" inputmode="decimal">
+          <input type="number" id="edit-r-valor" data-action-enter="salvar-edicao-receita" step="0.01" min="0" inputmode="decimal">
         </div>
         <div class="form-group">
           <label for="edit-r-data">Data</label>
-          <input type="date" id="edit-r-data">
+          <input type="date" id="edit-r-data" data-action-enter="salvar-edicao-receita">
         </div>
       </div>
 
       <div class="modal-actions">
-        <button type="button" class="btn btn-primary" data-action="salvar-edicao-receita">Salvar</button>
+        <button type="button" class="btn btn-primary" id="btn-salvar-edicao-receita" data-action="salvar-edicao-receita">Salvar</button>
         <button type="button" class="btn btn-ghost" data-action="fechar-modal" data-modal="modal-edit-receita">Cancelar</button>
       </div>
     </div>
@@ -142,7 +142,7 @@
 
 <div class="modal-overlay modal-delete" id="modal-excluir-conta" role="alertdialog" aria-modal="true" aria-labelledby="titulo-excluir-conta">
   <div class="modal">
-    <div class="delete-icon" aria-hidden="true">⚠️</div>
+    <div class="delete-icon" aria-hidden="true"><svg class="icone"><use href="#i-alerta"></use></svg></div>
     <h2 class="delete-title" id="titulo-excluir-conta">Excluir sua conta?</h2>
     <p class="delete-subtitle">
       Todos os seus gastos, receitas, categorias e alertas serão apagados para sempre.
@@ -162,24 +162,24 @@
 
 <div class="modal-overlay" id="modal-edit-recorrencia" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-edit-rec">
   <div class="modal">
-    <h2 class="modal-title" id="titulo-modal-edit-rec">Editar Recorrência</h2>
+    <h2 class="modal-title" id="titulo-modal-edit-rec">Editar recorrência</h2>
     <p class="ob-desc">Vale para os próximos lançamentos; os já feitos não mudam.</p>
     <div class="form-grid">
       <input type="hidden" id="edit-rec-id">
 
       <div class="form-group">
         <label for="edit-rec-desc">Descrição</label>
-        <input type="text" id="edit-rec-desc" maxlength="200">
+        <input type="text" id="edit-rec-desc" data-action-enter="salvar-edicao-recorrencia" maxlength="200">
       </div>
 
       <div class="u-grid-2">
         <div class="form-group">
           <label for="edit-rec-valor">Valor (R$)</label>
-          <input type="number" id="edit-rec-valor" step="0.01" min="0" inputmode="decimal">
+          <input type="number" id="edit-rec-valor" data-action-enter="salvar-edicao-recorrencia" step="0.01" min="0" inputmode="decimal">
         </div>
         <div class="form-group">
           <label for="edit-rec-dia">Dia do mês</label>
-          <input type="number" id="edit-rec-dia" min="1" max="31" step="1" inputmode="numeric">
+          <input type="number" id="edit-rec-dia" data-action-enter="salvar-edicao-recorrencia" min="1" max="31" step="1" inputmode="numeric">
         </div>
       </div>
 
@@ -189,7 +189,7 @@
       </div>
 
       <div class="modal-actions">
-        <button type="button" class="btn btn-primary" data-action="salvar-edicao-recorrencia">Salvar</button>
+        <button type="button" class="btn btn-primary" id="btn-salvar-edicao-recorrencia" data-action="salvar-edicao-recorrencia">Salvar</button>
         <button type="button" class="btn btn-ghost" data-action="fechar-modal" data-modal="modal-edit-recorrencia">Cancelar</button>
       </div>
     </div>
@@ -202,22 +202,22 @@
     <h2 class="modal-title" id="titulo-modal-mais">Mais opções</h2>
     <nav class="menu-mais" aria-label="Outras telas">
       <button class="nav-item" type="button" data-action="mostrar-pagina" data-page="receitas">
-        <span class="nav-icon" aria-hidden="true">💰</span><span>Receitas</span>
+        <span class="nav-icon" aria-hidden="true"><svg class="icone"><use href="#i-carteira"></use></svg></span><span>Receitas</span>
       </button>
       <button class="nav-item" type="button" data-action="mostrar-pagina" data-page="recorrencias">
-        <span class="nav-icon" aria-hidden="true">🔁</span><span>Recorrentes</span>
-      </button>
-      <button class="nav-item" type="button" data-action="mostrar-pagina" data-page="alertas">
-        <span class="nav-icon" aria-hidden="true">🔔</span><span>Alertas</span>
+        <span class="nav-icon" aria-hidden="true"><svg class="icone"><use href="#i-repetir"></use></svg></span><span>Recorrentes</span>
       </button>
       <button class="nav-item" type="button" data-action="mostrar-pagina" data-page="categorias">
-        <span class="nav-icon" aria-hidden="true">🏷️</span><span>Categorias</span>
+        <span class="nav-icon" aria-hidden="true"><svg class="icone"><use href="#i-etiqueta"></use></svg></span><span>Categorias</span>
+      </button>
+      <button class="nav-item" type="button" data-action="mostrar-pagina" data-page="alertas">
+        <span class="nav-icon" aria-hidden="true"><svg class="icone"><use href="#i-sino"></use></svg></span><span>Alertas</span>
       </button>
       <button class="nav-item" type="button" data-action="mostrar-pagina" data-page="conta">
-        <span class="nav-icon" aria-hidden="true">👤</span><span>Minha Conta</span>
+        <span class="nav-icon" aria-hidden="true"><svg class="icone"><use href="#i-usuario"></use></svg></span><span>Minha conta</span>
       </button>
       <button class="nav-item nav-item--exit" type="button" data-action="logout">
-        <span class="nav-icon" aria-hidden="true">🚪</span><span>Sair</span>
+        <span class="nav-icon" aria-hidden="true"><svg class="icone"><use href="#i-sair"></use></svg></span><span>Sair</span>
       </button>
     </nav>
   </div>

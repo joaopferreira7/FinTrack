@@ -40,7 +40,7 @@ async function redefinir(btn, token) {
 
   mostrar("");
 
-  await comBotaoOcupado(btn, "⏳ Redefinindo...", async () => {
+  await comBotaoOcupado(btn, "Redefinindo…", async () => {
     try {
       const resp = await fetch(`${API}/auth/redefinir-senha`, {
         method:  "POST",
@@ -54,7 +54,7 @@ async function redefinir(btn, token) {
         return;
       }
 
-      mostrar("✔ Senha redefinida! Redirecionando para o login...", true);
+      mostrar("Senha redefinida. Redirecionando para o login…", true);
       btn.classList.add("u-hidden");
       setTimeout(() => { window.location.href = "/"; }, REDIRECT_MS);
     } catch {

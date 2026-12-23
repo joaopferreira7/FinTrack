@@ -4,7 +4,7 @@ Testes unitários — DashboardService.
 Foco nas agregações (que rodam como GROUP BY no banco, não em Python)
 e no ciclo de vida dos alertas.
 """
-from datetime import date
+from datetime import UTC, date, datetime
 
 import pytest
 
@@ -249,3 +249,54 @@ class TestSaldoEMesAnterior:
         _db.session.commit()
         resumo = DashboardService().resumo_mensal(usuario.id, hoje.month, hoje.year)
         assert resumo["receitas_mes"] == 4000
+
+
+class TestComparacaoDoMesEmAndamento:
+    """No mês atual, a variação compara o mesmo trecho dos dois meses."""
+
+    @staticmethod
+    def _hoje(monkeypatch, ano, mes, dia):
+        monkeypatch.setattr("app.utils._relogio", lambda: datetime(ano, mes, dia, 15, tzinfo=UTC))
+
+    @staticmethod
+    def _gasto(usuario, valor, data):
+        categoria = Categoria.query.filter_by(usuario_id=usuario.id).first()
+        _db.session.add(Gasto(usuario_id=usuario.id, categoria_id=categoria.id,
+                              descricao="g", valor=valor, data=data))
+
+    def test_compara_ate_o_dia_de_hoje(self, db, usuario, monkeypatch):
+        self._hoje(monkeypatch, 2026, 6, 6)
+        self._gasto(usuario, 100, date(2026, 5, 3))
+        self._gasto(usuario, 900, date(2026, 5, 20))
+        self._gasto(usuario, 120, date(2026, 6, 2))
+        self._gasto(usuario, 500, date(2026, 6, 25))
+        _db.session.add(Receita(usuario_id=usuario.id, descricao="r", valor=2000, data=date(2026, 5, 5)))
+        _db.session.add(Receita(usuario_id=usuario.id, descricao="r", valor=1500, data=date(2026, 6, 5)))
+        _db.session.commit()
+
+        resumo = DashboardService().resumo_mensal(usuario.id, 6, 2026)
+
+        assert resumo["comparacao_ate_dia"] == 6
+        assert resumo["variacao_pct"] == {"gastos": 20.0, "receitas": -25.0}
+        # Os totais exibidos continuam sendo os dos meses inteiros.
+        assert resumo["total_mes"] == 620
+        assert resumo["mes_anterior"]["total_mes"] == 1000
+
+    def test_mes_passado_compara_meses_inteiros(self, db, usuario, monkeypatch):
+        self._hoje(monkeypatch, 2026, 8, 6)
+        assert DashboardService().resumo_mensal(usuario.id, 6, 2026)["comparacao_ate_dia"] is None
+
+    def test_no_ultimo_dia_o_mes_ja_esta_completo(self, db, usuario, monkeypatch):
+        self._hoje(monkeypatch, 2026, 6, 30)
+        assert DashboardService().resumo_mensal(usuario.id, 6, 2026)["comparacao_ate_dia"] is None
+
+    def test_mes_anterior_mais_curto_vai_ate_o_ultimo_dia_dele(self, db, usuario, monkeypatch):
+        self._hoje(monkeypatch, 2026, 3, 30)
+        self._gasto(usuario, 100, date(2026, 2, 28))
+        self._gasto(usuario, 100, date(2026, 3, 30))
+        _db.session.commit()
+
+        resumo = DashboardService().resumo_mensal(usuario.id, 3, 2026)
+
+        assert resumo["comparacao_ate_dia"] == 30
+        assert resumo["variacao_pct"]["gastos"] == 0.0

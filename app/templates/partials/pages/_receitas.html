@@ -5,7 +5,7 @@
     <div class="topbar-acoes">
       {{ seletor_de_periodo("receitas") }}
       <button type="button" class="btn btn-ghost btn-sm" data-action="exportar-receitas"
-              title="Baixar as receitas do mês em CSV (abre no Excel)">⬇ CSV</button>
+              title="Baixar as receitas do mês em CSV (abre no Excel)">Exportar CSV</button>
     </div>
   </div>
 
@@ -25,13 +25,13 @@
         <label for="r-data">Data</label>
         <input type="date" id="r-data">
       </div>
-      <button type="button" class="btn btn-primary" id="btn-salvar-receita" data-action="salvar-receita">+ Adicionar</button>
+      <button type="button" class="btn btn-primary" id="btn-salvar-receita" data-action="salvar-receita">Adicionar</button>
     </div>
   </div>
 
   <div class="busca">
     <label class="u-sr-only" for="busca-receitas">Buscar na descrição</label>
-    <input type="search" id="busca-receitas" maxlength="200" placeholder="🔎 Buscar na descrição..." autocomplete="off">
+    <input type="search" id="busca-receitas" maxlength="200" placeholder="Buscar na descrição" autocomplete="off">
   </div>
 
   <div class="gastos-list" id="receitas-list" aria-live="polite"></div>

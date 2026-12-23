@@ -38,4 +38,7 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=15s --retries=3 \
 # "flask db upgrade" roda antes de subir o servidor: o schema é criado/atualizado
 # exclusivamente via migrations, nunca via db.create_all().
 ENV FLASK_APP=run.py
+# A imagem final é de produção mesmo fora do compose: sem isto um `docker run`
+# direto subiria em modo desenvolvimento (debug e chaves conhecidas).
+ENV FLASK_ENV=production
 CMD ["sh", "-c", "flask db upgrade && exec gunicorn -c gunicorn.conf.py run:app"]

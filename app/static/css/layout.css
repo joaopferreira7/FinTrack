@@ -6,37 +6,50 @@
 #auth-container {
   width: 100%; min-height: 100vh;
   background: var(--bg);
-  display: flex; align-items: center; justify-content: center;
-  padding: var(--sp-6);
+  /* Alinhado ao topo, não ao centro: entrar e criar conta têm alturas diferentes, e
+     centralizar faria o cartão pular ao alternar entre os dois. */
+  display: flex; align-items: flex-start; justify-content: center;
+  gap: clamp(48px, 8vw, 128px);
+  padding: max(var(--sp-6), min(12vh, 96px)) var(--sp-6) var(--sp-6);
 }
 
 /* ── SIDEBAR ── */
 .sidebar {
   width: var(--sidebar-w);
-  background: var(--bg2);
-  border-right: 1px solid var(--border);
+  background: var(--bg3);
   display: flex;
   flex-direction: column;
   padding: var(--sp-7) var(--sp-5);
   position: fixed;
   top: 0; left: 0; bottom: 0;
   z-index: 100;
+  overflow-y: auto;
 }
 .logo {
   font-family: var(--display);
   font-size: var(--fs-xl);
-  font-weight: 800;
-  color: var(--green);
-  letter-spacing: -.5px;
+  color: var(--text);
   margin-bottom: var(--sp-1);
+  padding-inline: var(--sp-3);
 }
-.logo span { color: var(--text); }
 .logo-sub {
   font-size: var(--fs-xs);
   color: var(--muted);
   font-family: var(--mono);
-  margin-bottom: var(--sp-8);
+  margin-bottom: var(--sp-5);
+  padding-inline: var(--sp-3);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  flex: none;
+}
+
+.btn-novo { width: 100%; flex: none; margin-bottom: var(--sp-4); }
+/* Na Visão geral o "Registrar gasto" já está no topo da tela. */
+#app-container:has(#page-dashboard.active) .btn-novo { display: none; }
+
+/* Rótulo de grupo do menu: frase normal, discreto. */
+.nav-grupo {
+  font-size: var(--fs-sm); color: var(--muted);
+  padding: var(--sp-4) var(--sp-4) var(--sp-2);
 }
 
 .nav-item {
@@ -44,10 +57,10 @@
   align-items: center;
   gap: var(--sp-3);
   padding: 11px var(--sp-4);
-  border-radius: var(--r-md);
+  border-radius: var(--r-full);
   font-size: var(--fs-base);
   font-weight: 600;
-  color: var(--muted);
+  color: var(--text);
   transition: background var(--t-fast), color var(--t-fast);
   margin-bottom: var(--sp-1);
   border: none;
@@ -55,17 +68,18 @@
   width: 100%;
   text-align: left;
 }
-.nav-item:hover  { background: var(--bg3); color: var(--text); }
-.nav-item.active { background: var(--green-dim); color: var(--green-hi); }
+.nav-item:hover  { background: color-mix(in srgb, var(--text) 8%, transparent); }
+.nav-item.active { background: var(--text); color: var(--bg); }
 .nav-item--exit  { color: var(--muted); }
-.nav-icon { font-size: var(--fs-lg); width: 24px; text-align: center; flex-shrink: 0; }
+.nav-icon { width: 24px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
 
-.sidebar-bottom { margin-top: auto; }
+.sidebar-bottom { margin-top: auto; padding-top: var(--sp-4); }
 
 .alert-badge {
-  background: var(--red);
-  color: #fff;
-  font-size: 10px;
+  background: var(--acao);
+  color: var(--bg);
+  font-size: 11px;
+  font-weight: 700;
   font-family: var(--mono);
   padding: 2px 6px;
   border-radius: var(--r-full);
@@ -96,21 +110,21 @@
 .page-title {
   font-family: var(--display);
   font-size: var(--fs-2xl);
-  font-weight: 800;
-  letter-spacing: -.5px;
 }
 
 .month-picker {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  background: var(--bg2);
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
+  background: var(--green-wash);
+  border: 1px solid transparent;
+  border-radius: var(--r-full);
   padding: var(--sp-2) var(--sp-4);
   transition: border-color var(--t-fast);
 }
-.month-picker:focus-within { border-color: var(--green); }
+.month-picker:focus-within { border-color: var(--acao); }
+.month-picker__icone { display: inline-flex; color: var(--muted); }
+.month-picker__icone .icone { width: 16px; height: 16px; }
 .month-picker select {
   background: none;
   border: none;
@@ -122,27 +136,6 @@
 }
 .month-picker select option { background: var(--bg2); }
 
-/* ── GRADES ── */
-.cards-row {
-  display: grid;
-  /* No máximo três por linha (a coluna nunca é menor que um terço da grade):
-     seis cartões ficam 3+3 em qualquer desktop, sem sobrar um sozinho. Sem
-     espaço para três colunas de 290px, passam a ser duas ou uma. */
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(290px, (100% - 2 * var(--sp-4)) / 3)), 1fr));
-  gap: var(--sp-4);
-  margin-bottom: var(--sp-7);
-}
-.charts-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--sp-5);
-  margin-bottom: var(--sp-7);
-}
-/* Item de grid tem min-width: auto: o canvas do Chart.js, desenhado numa
-   largura maior, impedia o card de encolher ao girar o celular ou estreitar
-   a janela, e o gráfico vazava para fora da tela. */
-.charts-row > * { min-width: 0; }
-
 /* ── BARRA INFERIOR (só no celular) ── */
 .bottombar { display: none; }
 
@@ -151,8 +144,12 @@
 /* Tablet: a sidebar vira trilho de ícones. */
 @media (max-width: 980px) {
   .sidebar { width: var(--sidebar-w-rail); padding: var(--sp-5) var(--sp-2); }
-  .logo, .logo-sub, .nav-item span:not(.nav-icon):not(.alert-badge) { display: none; }
-  .nav-item { justify-content: center; padding: var(--sp-3); }
+  /* Só o trilho esconde os rótulos: a barra inferior e o menu "Mais" usam a mesma .nav-item. */
+  .logo, .logo-sub, .sidebar .nav-item span:not(.nav-icon):not(.alert-badge) { display: none; }
+  .sidebar .nav-item { justify-content: center; padding: var(--sp-3); }
+  /* No trilho, o "Novo gasto" vira só o ícone. */
+  .sidebar .btn-novo { padding: var(--sp-3); }
+  .sidebar .btn-novo span { display: none; }
   .alert-badge {
     margin: 0;
     position: absolute; top: 4px; right: 8px;
@@ -163,7 +160,6 @@
     max-width: calc(100% - var(--sidebar-w-rail));
     padding: var(--sp-6) var(--sp-4);
   }
-  .charts-row { grid-template-columns: 1fr; }
 }
 
 /* Celular: trilho lateral sai, entra barra de abas no rodapé —
@@ -177,7 +173,6 @@
   }
   .page-title { font-size: var(--fs-xl); }
   .topbar { margin-bottom: var(--sp-5); }
-  .cards-row { grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
 
   .bottombar {
     display: flex;
@@ -195,13 +190,23 @@
     justify-content: center;
     margin: 0;
     border-radius: 0;
-    font-size: 10px;
+    padding-inline: 2px;
+    white-space: nowrap;
+    font-size: 11px;
+    color: var(--muted);
     position: relative;
   }
-  .bottombar .nav-item.active { background: none; color: var(--green-hi); }
-  .bottombar .nav-icon { font-size: var(--fs-lg); width: auto; }
-}
-
-@media (max-width: 380px) {
-  .cards-row { grid-template-columns: 1fr; }
+  .bottombar .nav-item.active { background: none; color: var(--acao-hi); }
+  .bottombar .nav-icon { width: auto; }
+  .bottombar__novo {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    background: none; border: none; padding: 0;
+    font-size: 11px; font-weight: 600; color: var(--acao-hi); white-space: nowrap;
+  }
+  .bottombar__mais-gasto {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 40px; height: 28px; border-radius: var(--r-full);
+    background: var(--acao); color: var(--bg);
+  }
+  .bottombar .nav-item { flex: 1; }
 }

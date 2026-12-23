@@ -1,0 +1,171 @@
+{
+  "ano": 2026,
+  "mes": 11,
+  "dias_no_mes": 30,
+  "aviso": "Dados de demonstração: um mês fictício, calculado pelas regras reais do FinTrack.",
+  "receitas": 5750.0,
+  "gastos": 3405.6,
+  "saldo": 2344.4,
+  "transacoes": 16,
+  "lancamentos": [
+    {
+      "dia": 2,
+      "categoria": "Alimentação",
+      "descricao": "Mercado",
+      "valor": 142.3
+    },
+    {
+      "dia": 3,
+      "categoria": "Transporte",
+      "descricao": "Recarga do bilhete único",
+      "valor": 120.0
+    },
+    {
+      "dia": 5,
+      "categoria": "Moradia",
+      "descricao": "Aluguel",
+      "valor": 1200.0
+    },
+    {
+      "dia": 5,
+      "categoria": "Moradia",
+      "descricao": "Condomínio",
+      "valor": 159.9
+    },
+    {
+      "dia": 6,
+      "categoria": "Alimentação",
+      "descricao": "Padaria e feira",
+      "valor": 98.4
+    },
+    {
+      "dia": 8,
+      "categoria": "Saúde",
+      "descricao": "Farmácia",
+      "valor": 189.9
+    },
+    {
+      "dia": 9,
+      "categoria": "Alimentação",
+      "descricao": "Compra do mês",
+      "valor": 187.6
+    },
+    {
+      "dia": 11,
+      "categoria": "Roupas",
+      "descricao": "Tênis",
+      "valor": 349.9
+    },
+    {
+      "dia": 13,
+      "categoria": "Alimentação",
+      "descricao": "Restaurante",
+      "valor": 76.9
+    },
+    {
+      "dia": 14,
+      "categoria": "Lazer",
+      "descricao": "Cinema e lanche",
+      "valor": 150.4
+    },
+    {
+      "dia": 15,
+      "categoria": "Educação",
+      "descricao": "Curso online",
+      "valor": 110.0
+    },
+    {
+      "dia": 17,
+      "categoria": "Alimentação",
+      "descricao": "Mercado",
+      "valor": 112.5
+    },
+    {
+      "dia": 18,
+      "categoria": "Transporte",
+      "descricao": "Combustível",
+      "valor": 172.8
+    },
+    {
+      "dia": 20,
+      "categoria": "Lazer",
+      "descricao": "Show",
+      "valor": 171.0
+    },
+    {
+      "dia": 21,
+      "categoria": "Alimentação",
+      "descricao": "Hortifruti",
+      "valor": 64.0
+    },
+    {
+      "dia": 24,
+      "categoria": "Alimentação",
+      "descricao": "Jantar com a família",
+      "valor": 100.0
+    }
+  ],
+  "entradas": [
+    {
+      "dia": 5,
+      "descricao": "Salário",
+      "valor": 5000.0
+    },
+    {
+      "dia": 19,
+      "descricao": "Freelance",
+      "valor": 750.0
+    }
+  ],
+  "categorias": {
+    "Alimentação": {
+      "limite": 900,
+      "total": 781.7,
+      "percentual": 86.9,
+      "dia_aviso": 24,
+      "dia_critico": null
+    },
+    "Moradia": {
+      "limite": 1800,
+      "total": 1359.9,
+      "percentual": 75.5,
+      "dia_aviso": null,
+      "dia_critico": null
+    },
+    "Transporte": {
+      "limite": 400,
+      "total": 292.8,
+      "percentual": 73.2,
+      "dia_aviso": null,
+      "dia_critico": null
+    },
+    "Lazer": {
+      "limite": 450,
+      "total": 321.4,
+      "percentual": 71.4,
+      "dia_aviso": null,
+      "dia_critico": null
+    },
+    "Roupas": {
+      "limite": 200,
+      "total": 349.9,
+      "percentual": 174.9,
+      "dia_aviso": 11,
+      "dia_critico": 11
+    },
+    "Saúde": {
+      "limite": 300,
+      "total": 189.9,
+      "percentual": 63.3,
+      "dia_aviso": null,
+      "dia_critico": null
+    },
+    "Educação": {
+      "limite": 250,
+      "total": 110.0,
+      "percentual": 44.0,
+      "dia_aviso": null,
+      "dia_critico": null
+    }
+  }
+}

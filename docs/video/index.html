@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>FinTrack em 28 segundos</title>
+<meta name="viewport" content="width=1920, height=1080">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+@font-face{font-family:'Caprasimo';src:url('assets/fonts/caprasimo.woff2') format('woff2');font-weight:400}
+@font-face{font-family:'Figtree';src:url('assets/fonts/figtree.woff2') format('woff2');font-weight:300 900}
+*{box-sizing:border-box}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#f5ead8}
+#root{position:relative;width:1920px;height:1080px;overflow:hidden;color:#201e1d;font-family:'Figtree',sans-serif;font-variant-numeric:tabular-nums;background:#f5ead8}
+.scene,.shot,.shot video{position:absolute;inset:0;width:1920px;height:1080px}
+.big{margin:0;font-family:'Caprasimo',serif;font-weight:400;letter-spacing:-.01em;line-height:1.08}
+.mask{display:block;overflow:hidden;padding-bottom:.2em;margin-bottom:-.2em}
+.mask>span{display:block}
+
+/* 1. o mês: textos no espaço que a câmera deixa acima das moedas */
+.title{position:absolute;left:0;right:0;text-align:center}
+#in .title{top:80px;font-size:116px}
+#ask .title{top:76px;font-size:92px}
+#sum .title{font-size:96px}
+#sum .spent{top:64px}
+#sum .left{top:192px}
+#sum .left>span{display:inline-block;padding:.08em .42em .14em;border-radius:999px;background:#4b5a33;color:#f0fae1}
+.tower{position:absolute;top:956px;width:190px;margin:0 0 0 -95px;text-align:center;font-size:29px;line-height:1.3;font-weight:500}
+.tower b{display:block;font-size:32px;font-weight:700}
+
+.note{position:absolute;left:80px;bottom:64px;padding:.4em .8em .52em;border-radius:999px;background:#201e1d;color:#f5ead8;font-size:58px}
+
+/* 2. o app: fotos das telas de verdade (gravar.py), uma tela de 1280 px em 1,5x */
+.window{position:absolute;inset:0;background:#f5ead8;overflow:hidden}
+.camera{position:absolute;inset:0;transform-origin:0 0}
+.camera img{position:absolute;left:0;top:0;width:1920px;height:auto;display:block}
+#cursor{position:absolute;left:0;top:0;width:58px;height:58px}
+
+/* 3. o limite */
+#limit .text{position:absolute;left:110px;top:372px;width:1080px}
+#limit .big{font-size:124px}
+#limit .sub{margin:34px 0 0;font-size:46px;line-height:1.3;font-weight:500}
+#limit .ring{position:absolute;left:1322px;top:196px;width:400px;margin:0;text-align:center;font-size:36px;font-weight:600}
+
+/* 4. assinatura */
+#end .in{position:absolute;left:110px;top:268px;width:1020px}
+#end .name{font-size:150px;white-space:nowrap}
+#end .claim{margin:26px 0 0;width:860px;font-size:46px;line-height:1.28;font-weight:500}
+#end .cta{display:inline-block;margin-top:44px;padding:24px 42px 26px;border-radius:999px;background:#8c491a;color:#fbf7ef;font-weight:700;font-size:40px}
+#end .made{margin:34px 0 0;font-size:28px}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="28" data-width="1920" data-height="1080">
+
+  <div class="shot" id="shot-month" style="z-index:0"><video id="v-month" class="clip" src="assets/abertura.mp4" muted playsinline data-start="0" data-duration="12" data-track-index="3" data-layout-allow-occlusion></video></div>
+
+  <div id="in" class="clip scene" data-start="2.1" data-duration="2.6" data-track-index="0" style="z-index:1">
+    <p class="big title"><span class="mask"><span>Entraram R$&nbsp;5.750,00.</span></span></p>
+  </div>
+  <div id="ask" class="clip scene" data-start="4.8" data-duration="3.9" data-track-index="0" style="z-index:1">
+    <p class="big title"><span class="mask"><span>Pra onde foi seu dinheiro este mês?</span></span></p>
+  </div>
+  <div id="sum" class="clip scene" data-start="8.8" data-duration="3.1" data-track-index="0" style="z-index:1">
+    <p class="big title spent"><span class="mask"><span>Saíram R$&nbsp;3.405,60.</span></span></p>
+    <p class="big title left"><span>Sobraram R$&nbsp;2.344,40.</span></p>
+  </div>
+  <div id="towers" class="clip scene" data-start="6.6" data-duration="5.4" data-track-index="1" style="z-index:1">
+    <p class="tower" style="left:740px">Moradia<b>R$&nbsp;1.359,90</b></p>
+    <p class="tower" style="left:944px">Alimentação<b>R$&nbsp;781,70</b></p>
+    <p class="tower" style="left:1147px">Roupas<b>R$&nbsp;349,90</b></p>
+    <p class="tower" style="left:1350px">Lazer<b>R$&nbsp;321,40</b></p>
+    <p class="tower" style="left:1554px">Outros<b>R$&nbsp;592,70</b></p>
+    <p class="tower" id="t-left" style="left:450px">Sobrou<b>R$&nbsp;2.344,40</b></p>
+  </div>
+
+  <div class="shot" style="z-index:3"><video id="v-limit" class="clip" src="assets/limite.mp4" muted playsinline data-start="20.4" data-duration="3.6" data-track-index="4" data-layout-allow-occlusion></video></div>
+  <div id="limit" class="clip scene" data-start="20.4" data-duration="3.6" data-track-index="0" style="z-index:4">
+    <p class="ring">limite: R$&nbsp;900,00</p>
+    <div class="text">
+      <p class="big"><span class="mask"><span>Aviso aos 80%</span></span><span class="mask"><span>do limite.</span></span></p>
+      <p class="sub">Alimentação: R$&nbsp;781,70 de R$&nbsp;900,00.</p>
+    </div>
+  </div>
+
+  <div id="app" class="clip scene" data-start="11.3" data-duration="9.7" data-track-index="2" style="z-index:5">
+    <div class="window" id="w-form" data-layout-allow-overflow>
+      <div class="camera" id="cam">
+        <img id="s-before" src="assets/telas/painel-antes.webp" alt="">
+        <img id="s-form-00" src="assets/telas/form-00.webp" alt="">
+        <img id="s-form-02" class="typing" src="assets/telas/form-02.webp" alt="">
+        <img id="s-form-04" class="typing" src="assets/telas/form-04.webp" alt="">
+        <img id="s-form-06" class="typing" src="assets/telas/form-06.webp" alt="">
+        <img id="s-form-08" class="typing" src="assets/telas/form-08.webp" alt="">
+        <img id="s-form-10" class="typing" src="assets/telas/form-10.webp" alt="">
+        <img id="s-form-12" class="typing" src="assets/telas/form-12.webp" alt="">
+        <img id="s-form-14" class="typing" src="assets/telas/form-14.webp" alt="">
+        <img id="s-form-16" class="typing" src="assets/telas/form-16.webp" alt="">
+        <img id="s-form-18" class="typing" src="assets/telas/form-18.webp" alt="">
+        <img id="s-form-20" class="typing" src="assets/telas/form-20.webp" alt="">
+        <img id="s-form-21" class="typing" src="assets/telas/form-21.webp" alt="">
+        <img id="s-form-22" class="typing" src="assets/telas/form-22.webp" alt="">
+        <img id="s-form-23" class="typing" src="assets/telas/form-23.webp" alt="">
+        <img id="s-ready" src="assets/telas/form-pronto.webp" alt="">
+        <img id="s-warn" src="assets/telas/aviso.webp" alt="">
+        <svg id="cursor" viewBox="0 0 24 24" data-layout-ignore><path d="M4 2l15.5 11.2-7 1.1 4 7.3-3 1.6-4-7.4L4 20.6z" fill="#201e1d" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+    <div class="window" id="w-after" data-layout-allow-overflow>
+      <div class="camera" id="cam-after"><img src="assets/telas/painel-depois.webp" alt=""></div>
+    </div>
+  </div>
+  <div id="cap-warn" class="clip scene" data-start="15.9" data-duration="2.4" data-track-index="5" style="z-index:6">
+    <p class="big note">O aviso chega junto com o gasto.</p>
+  </div>
+  <div id="cap-limit" class="clip scene" data-start="18.4" data-duration="2.4" data-track-index="5" style="z-index:6">
+    <p class="big note">Cada categoria com o seu limite.</p>
+  </div>
+
+  <div class="shot" id="shot-end" style="z-index:7"><video id="v-end" class="clip" src="assets/final.mp4" muted playsinline data-start="23.5" data-duration="4.5" data-track-index="3" data-layout-allow-occlusion></video></div>
+  <div id="end" class="clip scene" data-start="24.1" data-duration="3.9" data-track-index="0" style="z-index:8">
+    <div class="in">
+      <div class="big name"><span class="mask"><span>FinTrack</span></span></div>
+      <p class="claim">Controle financeiro pessoal, com limites, alertas e análise por IA.</p>
+      <div class="cta">github.com/joaopferreira7/FinTrack</div>
+      <p class="made">Python e Flask. Mês de demonstração, com dados inventados.</p>
+    </div>
+  </div>
+
+  <audio id="soundtrack" src="assets/trilha.m4a" data-start="0" data-duration="28" data-track-index="6" data-volume="1"></audio>
+</div>
+<script>
+// Os tempos seguem a trilha (trilha.json) e as cenas do Blender (cenas.py). Tudo troca de baixo para cima.
+const tl = gsap.timeline({ paused: true });
+const rise = (sel, at) => tl.fromTo(sel, { yPercent: 125 }, { yPercent: 0, duration: .5, ease: 'expo.out', stagger: .08 }, at);
+const leave = (sel, at) => tl.to(sel, { y: -420, duration: .35, ease: 'power3.in', stagger: .04 }, at);
+const show = (sel, at, stagger = 0) => tl.fromTo(sel, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: .45, ease: 'expo.out', stagger }, at);
+const note = (sel, at, out) => {
+  tl.fromTo(sel, { y: 420 }, { y: 0, duration: .5, ease: 'expo.out' }, at);
+  tl.to(sel, { y: 420, duration: .3, ease: 'power3.in' }, out);
+};
+const click = (at) => tl.to('#cursor', { scale: .82, transformOrigin: '15% 10%', duration: .08, yoyo: true, repeat: 1 }, at);
+
+// 1. o dinheiro entra, a pergunta sai no primeiro salto (4,9 s) e cada torre ganha nome e valor
+rise('#in .mask > span', 2.15);
+leave('#in .title', 4.3);
+// a câmera recua: sem isso as primeiras moedas passariam por trás da pergunta
+tl.fromTo('#shot-month', { scale: 1, transformOrigin: '42% 100%' }, { scale: .8, duration: .75, ease: 'power2.inOut' }, 4.2);
+rise('#ask .mask > span', 4.85);
+// as moedas sobem um pouco e abrem lugar para os nomes
+tl.to('#shot-month', { y: -72, scale: 1, duration: 1.2, ease: 'power2.inOut' }, 6.2);
+show('#towers .tower:not(#t-left)', 6.7, .3);
+leave('#ask .title', 8.3);
+rise('#sum .mask > span', 8.85);
+show('#t-left', 9.5);
+tl.fromTo('#sum .left > span', { autoAlpha: 0, scale: 1.4 }, { autoAlpha: 1, scale: 1, duration: .16, ease: 'power3.in' }, 9.44);
+
+// 2. o app sobe por cima da mesa: registrar um gasto e receber o aviso
+tl.fromTo('#w-form', { y: 1080 }, { y: 0, duration: .55, ease: 'power3.inOut' }, 11.3);
+const shots = gsap.utils.toArray('#cam img');
+shots.forEach((img, i) => tl.set(img, { autoAlpha: i ? 0 : 1 }, 0));
+const cut = (sel, at) => tl.set(sel, { autoAlpha: 1 }, at);       // cada tela cobre a anterior
+tl.fromTo('#cursor', { x: 1980, y: 900 }, { x: 1716, y: 82, duration: .8, ease: 'power3.inOut' }, 12.05);
+click(12.92);
+cut('#s-form-00', 13);
+tl.to('#cursor', { x: 900, y: 690, duration: .7, ease: 'power3.inOut' }, 13.15);
+gsap.utils.toArray('.typing').forEach((img, i) => cut(img, 13.4 + i * .1));
+cut('#s-ready', 15);
+tl.to('#cursor', { x: 838, y: 650, duration: .4, ease: 'power3.inOut' }, 15);
+click(15.52);
+cut('#s-warn', 15.6);
+tl.to('#cursor', { opacity: 0, duration: .15 }, 15.85);
+tl.to('#cam', { x: -2479, y: -1650, scale: 2.2, duration: .65, ease: 'power2.inOut' }, 15.75);
+note('#cap-warn .note', 15.95, 17.95);
+tl.fromTo('#w-after', { y: 1080 }, { y: 0, duration: .5, ease: 'power3.inOut' }, 17.95);
+tl.fromTo('#cam-after', { x: -522, y: -560, scale: 1.3 }, { x: -522, y: -705, scale: 1.3, duration: 1.3, ease: 'power2.out' }, 18.15);
+note('#cap-limit .note', 18.5, 20.35);
+
+// 3. a oitava moeda (21,73 s) passa dos 80% e o aro acende
+tl.to('#w-form, #w-after', { y: -1080, duration: .5, ease: 'power3.inOut' }, 20.4);
+rise('#limit .mask > span', 21.75);
+show('#limit .sub', 22.1);
+
+// 4. assinatura
+tl.fromTo('#shot-end', { y: 1080 }, { y: 0, duration: .5, ease: 'power3.inOut' }, 23.5);
+rise('#end .mask > span', 24.15);
+show('#end .claim', 24.5);
+show('#end .cta', 24.8);
+tl.fromTo('#end .made', { autoAlpha: 0 }, { autoAlpha: 1, duration: .3 }, 25.3);
+
+window.__timelines = window.__timelines || {};
+window.__timelines['main'] = tl;
+</script>
+</body>
+</html>

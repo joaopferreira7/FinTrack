@@ -9,7 +9,7 @@ const TOTAL_PASSOS = 6;
 
 const perfil = { situacao: "", objetivo: "", salario: null };
 
-/* Ao fechar, o dashboard precisa refletir os limites recém-aplicados. */
+/* Ao fechar, o painel precisa refletir os limites recém-aplicados. */
 let _aoConcluir = () => {};
 export function aoConcluirOnboarding(fn) { _aoConcluir = fn; }
 
@@ -58,7 +58,7 @@ export function avancarPasso(btn) {
 export async function gerarLimites(btn) {
   perfil.salario = parseFloat($("ob-salario").value) || null;
 
-  await comBotaoOcupado(btn, "⏳ Consultando IA...", async () => {
+  await comBotaoOcupado(btn, "Consultando IA…", async () => {
     const resp = await apiFetch(`${API}/ia/sugerir-limites`, {
       method: "POST",
       body:   JSON.stringify(perfil),
@@ -119,7 +119,7 @@ export async function aplicarLimites(btn) {
     return;
   }
 
-  await comBotaoOcupado(btn, "⏳ Aplicando...", async () => {
+  await comBotaoOcupado(btn, "Aplicando…", async () => {
     const resp = await apiFetch(`${API}/ia/aplicar-limites`, {
       method: "POST",
       body:   JSON.stringify({ limites, ...perfil }),

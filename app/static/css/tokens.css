@@ -9,51 +9,76 @@
    ═══════════════════════════════════════════════════════════ */
 
 :root {
-  /* ── Superfícies (escuro → claro) ── */
-  --bg:         #080d17;   /* fundo da aplicação */
-  --bg2:        #0e1525;   /* cartões, sidebar   */
-  --bg3:        #141d30;   /* inputs, hover      */
+  color-scheme: light;
+
+  /* ── Superfícies ──
+     Design "Organic", a mesma paleta da landing (/inicio): fundo creme,
+     cartões quase brancos, areia na barra lateral. */
+  --bg:         #f5ead8;   /* fundo da aplicação */
+  --bg2:        #fbf7ef;   /* cartões            */
+  --bg3:        #ebddc5;   /* sidebar, hover     */
   --bg-card:    var(--bg2);
   --bg-hover:   var(--bg3);
-  --border:     #1e2d47;
-  --border-strong: #2b3d5c;
+  --border:     #e3d6be;
+  --border-strong: #c0b6a5;
+  --field:         #fffdf9;   /* campo de formulário */
+  --field-border:  #8a7f6a;   /* borda do campo, ≥3:1 sobre o cartão (WCAG 1.4.11) */
 
-  /* ── Texto ── */
-  --text:           #e2e8f0;
+  /* ── Texto (todos com contraste ≥ 4,5:1 sobre --bg, --bg2 e --bg3) ── */
+  --text:           #201e1d;
   --fg:             var(--text);   /* alias histórico */
-  --text-secondary: #94a3b8;
-  --muted:          #64748b;
+  --text-secondary: #474238;
+  --muted:          #5c5449;
 
-  /* ── Cores semânticas ── */
-  --green:     #10b981;
-  --green-dim: #065f46;
-  --green-hi:  #34d399;
-  --yellow:    #f59e0b;
-  --red:       #ef4444;
-  --blue:      #3b82f6;
+  /* ── Ação (terracota) ──
+     --acao é seguro para texto e para fundo de botão com letra creme.
+     --terracota é só preenchimento: barras, gráfico, enfeite. */
+  --terracota:  #c67139;
+  --acao:       #8c491a;
+  --acao-hi:    #643312;   /* hover e foco */
+  --acao-dim:   #ffe1d0;
+  --acao-soft:  color-mix(in srgb, var(--terracota) 12%, transparent);
+  --acao-soft2: color-mix(in srgb, var(--terracota) 28%, transparent);
+
+  /* ── Cores semânticas ──
+     --green (sálvia) é o que sobrou ou entrou. As "-vivo" são preenchimento. */
+  --green:      #4b5a33;
+  --green-hi:   #3d472b;
+  --green-dim:  #e1eecc;
+  --green-wash: #f0fae1;   /* leitura do mês e IA */
+  --yellow:     #855300;
+  --red:        #a1281a;
+  --blue:       #2d5a82;
+
+  --green-vivo:  #728157;
+  --yellow-vivo: #d4922b;
+  --red-vivo:    #c0452f;
+  --blue-vivo:   #5a86ad;
 
   /* Versões translúcidas — usadas em fundos de destaque.
      color-mix evita ter que manter um rgba() paralelo a cada cor. */
-  --green-soft:  color-mix(in srgb, var(--green)  12%, transparent);
-  --green-soft2: color-mix(in srgb, var(--green)  20%, transparent);
-  --red-soft:    color-mix(in srgb, var(--red)    12%, transparent);
-  --yellow-soft: color-mix(in srgb, var(--yellow) 12%, transparent);
-  --blue-soft:   color-mix(in srgb, var(--blue)   12%, transparent);
+  --green-soft:  color-mix(in srgb, var(--green-vivo)  16%, transparent);
+  --red-soft:    color-mix(in srgb, var(--red-vivo)    12%, transparent);
+  --yellow-soft: color-mix(in srgb, var(--yellow-vivo) 16%, transparent);
+  --blue-soft:   color-mix(in srgb, var(--blue-vivo)   14%, transparent);
+
+  --overlay:    rgba(32, 30, 29, .5);
 
   /* ── Tipografia ──
-     Syne é uma fonte de display: ótima em títulos, cansativa em
-     tabelas de números. Fica nos títulos; o corpo usa Inter. */
-  --display: 'Syne', system-ui, sans-serif;
-  --sans:    'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --mono:    'DM Mono', ui-monospace, 'SF Mono', Consolas, monospace;
+     Mesma dupla da landing: Caprasimo (um peso só) nos títulos e números
+     grandes, Figtree no resto. Os números usam tabular-nums (base.css),
+     então --mono deixou de ser uma fonte monoespaçada. */
+  --display: 'Caprasimo', Georgia, 'Times New Roman', serif;
+  --sans:    'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono:    var(--sans);
 
-  --fs-xs:   11px;
-  --fs-sm:   12px;
-  --fs-base: 14px;
-  --fs-md:   15px;
+  --fs-xs:   12px;
+  --fs-sm:   13px;
+  --fs-base: 15px;
+  --fs-md:   16px;
   --fs-lg:   18px;
-  --fs-xl:   22px;
-  --fs-2xl:  28px;
+  --fs-xl:   24px;
+  --fs-2xl:  32px;
 
   /* ── Espaçamento (escala de 4px) ── */
   --sp-1:  4px;
@@ -67,21 +92,23 @@
   --sp-9:  48px;
 
   /* ── Raios ── */
-  --r-sm:   8px;
-  --r-md:   10px;
-  --r-lg:   14px;
-  --r-xl:   20px;
+  --r-sm:   12px;
+  --r-md:   18px;
+  --r-lg:   28px;
+  --r-xl:   32px;
   --r-full: 999px;
 
   /* ── Sombras ── */
-  --shadow-md: 0 8px 24px rgba(0,0,0,.28);
-  --shadow-lg: 0 16px 48px rgba(0,0,0,.35);
-  --shadow-xl: 0 24px 64px rgba(0,0,0,.5);
+  --shadow-md: 0 3px 10px rgba(46,43,37,.12);
+  --shadow-lg: 0 12px 32px rgba(46,43,37,.18);
+  --shadow-xl: 0 24px 64px rgba(46,43,37,.24);
 
   /* ── Movimento ── */
-  --t-fast: .15s ease;
-  --t-base: .22s ease;
-  --t-slow: .4s ease;
+  /* Uma curva só para tudo (ease-out longo), durações curtas. */
+  --ease:   cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: .15s var(--ease);
+  --t-base: .22s var(--ease);
+  --t-slow: .4s var(--ease);
 
   /* ── Layout ── */
   --sidebar-w:      240px;
