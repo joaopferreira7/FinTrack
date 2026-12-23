@@ -160,6 +160,7 @@
 
 /* ── TOAST ── */
 #toast {
+  text-wrap: balance;              /* não separa "R$" do valor no fim da linha */
   position: fixed;
   bottom: var(--sp-7); right: var(--sp-7);
   background: var(--green-wash);
