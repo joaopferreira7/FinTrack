@@ -1,21 +1,22 @@
 """
-Transforma os quadros de cena_moedas.py nas imagens da abertura da landing.
+Transforma os quadros de cena_moedas.py nas imagens da landing.
 
     python scripts/montar_moedas.py PASTA_DOS_QUADROS
 
-Precisa de Pillow e do ffmpeg no PATH (nenhum dos dois é dependência do app). Grava em
-app/static/landing/: moedas.avif (animação, toca uma vez) e moedas-parada.webp (o último quadro, para
-quem pede menos movimento ou usa um navegador que não lê AVIF).
+Precisa de Pillow 11.3 ou mais novo (não é dependência do app). Grava em app/static/landing/: moedas-folha.avif (quadros
+lado a lado, que o landing.css percorre conforme a rolagem) e moedas-parada.webp (o último quadro, para
+quem pede menos movimento ou usa um navegador sem animação por rolagem).
 """
-import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 DESTINO = Path(__file__).resolve().parents[1] / "app" / "static" / "landing"
-FPS = 24
+# A folha: COLUNAS x LINHAS quadros. O landing.css repete esses números (.cena__folha).
+COLUNAS, LINHAS = 5, 6
+QUADRO = (720, 480)
+PRIMEIRO = 9               # antes disso a pilha ainda está parada
 SOMBRA = (84, 50, 24)      # a sombra do Blender é preta; na página ela é quente
 MARGEM = 70                # em quantos pixels a sombra some antes da borda
 
@@ -40,29 +41,25 @@ def tratar(quadro: Path) -> Image.Image:
     return cor
 
 
+def folha(imagens: list[Image.Image]) -> Image.Image:
+    total = COLUNAS * LINHAS
+    passo = (len(imagens) - 1 - PRIMEIRO) / (total - 1)
+    saida = Image.new("RGBA", (QUADRO[0] * COLUNAS, QUADRO[1] * LINHAS))
+    for i in range(total):
+        quadro = imagens[round(PRIMEIRO + i * passo)].resize(QUADRO, Image.Resampling.LANCZOS)
+        saida.paste(quadro, (i % COLUNAS * QUADRO[0], i // COLUNAS * QUADRO[1]))
+    return saida
+
+
 def main() -> None:
     quadros = sorted(Path(sys.argv[1]).glob("[0-9][0-9][0-9].png"))
     if not quadros:
         sys.exit("Nenhum quadro encontrado.")
     imagens = [tratar(q) for q in quadros]
     imagens[-1].save(DESTINO / "moedas-parada.webp", quality=86, method=6)
+    folha(imagens).save(DESTINO / "moedas-folha.avif", quality=50, speed=4)
 
-    with tempfile.TemporaryDirectory() as pasta:
-        for i, imagem in enumerate(imagens):
-            imagem.save(Path(pasta) / f"{i:03d}.png", compress_level=1)
-        subprocess.run([
-            "ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", f"{pasta}/%03d.png",
-            "-filter_complex", ("[0:v]format=rgba,split[c0][t];[t]alphaextract,format=gray,"
-                                "setparams=range=full:colorspace=bt709[a];"
-                                "[c0]scale=out_color_matrix=bt709:out_range=full,format=yuv420p,"
-                                "setparams=range=full:colorspace=bt709:color_primaries=bt709:"
-                                "color_trc=iec61966-2-1[c]"),
-            "-map", "[c]", "-map", "[a]", "-c:v", "libaom-av1", "-crf", "30", "-cpu-used", "6",
-            "-row-mt", "1", "-loop", "1",
-            str(DESTINO / "moedas.avif"),
-        ], check=True)
-
-    for nome in ("moedas.avif", "moedas-parada.webp"):
+    for nome in ("moedas-folha.avif", "moedas-parada.webp"):
         print(nome, f"{(DESTINO / nome).stat().st_size / 1024:.0f} KB")
 
 

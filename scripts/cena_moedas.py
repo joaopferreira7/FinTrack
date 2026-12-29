@@ -1,5 +1,5 @@
 """
-Cena 3D da abertura da landing: as moedas do mês saem da pilha e vão para as categorias.
+Cena 3D da landing: as moedas do mês saem da pilha e vão para as categorias.
 
 Roda dentro do Blender (feito no 5.3) e grava um PNG transparente por quadro:
 
