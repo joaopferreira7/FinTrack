@@ -24,9 +24,25 @@ REPO_URL = "https://github.com/joaopferreira7/FinTrack"
 CATEGORIA_DO_AVISO = "Alimentação"
 ICONE_DO_AVISO = "🍔"
 
-# Quantas categorias o gráfico da abertura mostra.
-BARRAS_NA_ABERTURA = 4
-# Quantas torres da cena de abertura têm nome (as outras categorias viram "Demais") e quanto
+# Trechos, sem edição, de uma resposta real de POST /ia/analisar (Groq) para este mesmo mês de
+# demonstração: é a que aparece em docs/img/ia.png. Se o seed mudar, peça outra à IA.
+RESPOSTA_DA_IA = {
+    "avaliacao": (
+        "Você conseguiu manter o controle e ainda sobrou R$2.344,40, o que mostra boa disciplina "
+        "financeira. O gasto total representa 59,2% da sua renda, ficando dentro de um patamar "
+        "saudável para um perfil individual."
+    ),
+    "preocupacao": (
+        "O gasto com Roupas ultrapassou o limite, atingindo 174,9%, o que pode comprometer a "
+        "reserva para outros objetivos."
+    ),
+    "dica": (
+        "Defina um limite mais rígido para Alimentação (por exemplo, 80% do atual) e use listas "
+        "de compras para evitar excessos no mercado."
+    ),
+}
+
+# Quantas torres da cena das moedas têm nome (as outras categorias viram "Demais") e quanto
 # vale cada moeda. Os mesmos números estão em scripts/cena_moedas.py, que desenha a cena.
 TORRES_COM_NOME = 4
 VALOR_DA_MOEDA = 100
@@ -46,11 +62,9 @@ def contexto_landing() -> dict:
     demo = _demo()
     alim = demo["categorias"][CATEGORIA_DO_AVISO]
 
-    # Do maior gasto para o menor: o gráfico da abertura e o cartão do "maior peso".
+    # Do maior gasto para o menor: as torres de moedas e o cartão do "maior peso".
     por_total = sorted(demo["categorias"].items(), key=lambda c: c[1]["total"], reverse=True)
-    maiores = por_total[:BARRAS_NA_ABERTURA]
     maior_nome, maior = por_total[0]
-    estourada_nome, estourada = max(demo["categorias"].items(), key=lambda c: c[1]["percentual"])
 
     def parte(valor: float) -> int:
         """Quanto `valor` representa dos gastos do mês, em %."""
@@ -70,10 +84,6 @@ def contexto_landing() -> dict:
         "receitas_txt": formatar_moeda(demo["receitas"]),
         "gastos_txt": formatar_moeda(demo["gastos"]),
         "saldo_txt": formatar_moeda(demo["saldo"]),
-        "barras": [
-            {"nome": NOMES_CURTOS.get(nome, nome), "altura": round(c["total"] / maior["total"], 3)}
-            for nome, c in maiores
-        ],
         "moedas_da_sobra": round(demo["saldo"] / VALOR_DA_MOEDA),
         "torres": [
             *({"nome": nome, "curto": NOMES_CURTOS.get(nome, nome), "moedas": moedas([(nome, c)])}
@@ -86,18 +96,13 @@ def contexto_landing() -> dict:
             "parte": parte(maior["total"]),
             "uso": round(maior["percentual"]),
         },
-        "estourada": {
-            "nome": estourada_nome,
-            "excesso_txt": formatar_moeda(estourada["total"] - estourada["limite"]),
-        },
         "alim": {
             **alim,
             "total_txt": formatar_moeda(alim["total"]),
-            "restante_txt": formatar_moeda(alim["limite"] - alim["total"]),
             "dias_restantes": demo["dias_no_mes"] - alim["dia_aviso"],
-            "parte": parte(alim["total"]),
             "uso": round(alim["percentual"]),
         },
+        "ia": RESPOSTA_DA_IA,
         "mensagem_alerta": mensagem,
         "repo_url": REPO_URL,
     }

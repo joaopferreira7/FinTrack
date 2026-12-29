@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from app.landing import DEMO_JSON
+from app.landing import DEMO_JSON, RESPOSTA_DA_IA
 from app.services.gasto_service import GastoService
 
 RAIZ = Path(__file__).resolve().parents[2]
@@ -63,9 +63,14 @@ def test_landing_tem_metadados_de_compartilhamento(html):
 
 def test_imagens_e_favicon_existem(client, html):
     assert 'rel="icon"' in html
-    for caminho in ("/static/landing/og.png", "/static/favicon.svg",
-                    "/static/landing/moedas.avif", "/static/landing/moedas-parada.webp"):
-        assert client.get(caminho).status_code == 200
+    css = client.get("/static/landing/landing.css").get_data(as_text=True)
+    caminhos = {"/static/landing/og.png", "/static/favicon.svg"}
+    caminhos |= set(re.findall(r'(?:src|srcset)="(/static/[^"]+)"', html))
+    caminhos |= {f"/static/landing/{nome}" for nome in re.findall(r'url\("([^"]+)"\)', css)}
+    assert "/static/landing/painel-pc.webp" in caminhos
+    assert "/static/landing/moedas-folha.avif" in caminhos
+    for caminho in caminhos:
+        assert client.get(caminho).status_code == 200, caminho
 
 
 def test_imagem_de_compartilhamento_tem_o_tamanho_declarado():
@@ -89,11 +94,28 @@ def test_cena_das_moedas_soma_o_mes_de_demonstracao(html, demo):
     assert 14 + 8 + 3 + 3 + 6 == round(demo["gastos"] / 100)
 
 
-def test_cena_animada_so_vai_para_quem_aceita_movimento(html):
-    fontes = re.findall(r"<source[^>]+>", html)
-    assert len(fontes) == 1
-    assert "(prefers-reduced-motion: no-preference)" in fontes[0]
-    assert "moedas.avif" in fontes[0]
+def test_cena_animada_so_vai_para_quem_aceita_movimento(client, html):
+    """A folha de quadros só é pedida pelo CSS de quem aceita movimento; a imagem parada está no HTML."""
+    assert "moedas-folha" not in html
+    css = client.get("/static/landing/landing.css").get_data(as_text=True)
+    antes, depois = css.split("@media (prefers-reduced-motion: no-preference)", 1)
+    assert "moedas-folha" not in antes
+    assert "moedas-folha" in depois
+
+
+def test_resposta_da_ia_fala_do_mes_de_demonstracao(html, demo):
+    """O texto é uma resposta real da IA, guardada em app/landing.py: se o seed mudar, peça outra."""
+    for trecho in RESPOSTA_DA_IA.values():
+        assert trecho in html
+    renda = f"{demo['gastos'] / demo['receitas'] * 100:.1f}%".replace(".", ",")
+    assert renda in RESPOSTA_DA_IA["avaliacao"]
+    assert "2.344,40" in RESPOSTA_DA_IA["avaliacao"]
+    assert f"{demo['categorias']['Roupas']['percentual']}%".replace(".", ",") in RESPOSTA_DA_IA["preocupacao"]
+
+
+def test_exemplo_da_api_usa_uma_rota_que_existe(client, html):
+    assert "<strong>POST</strong> /api/v1/ia/analisar" in html
+    assert client.post("/api/v1/ia/analisar", json={}).status_code == 401   # existe e pede login
 
 
 def test_premium_aparece_como_em_breve_e_nao_esta_a_venda(html):
