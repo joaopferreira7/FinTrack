@@ -54,7 +54,7 @@ A fonte normativa dos valores do app é `app/static/css/tokens.css`. A landing (
 
 - **Creme** (`bg`): fundo. **Quase branco** (`bg2`): cartões. **Areia** (`bg3`): barra lateral, trilho das barras e blocos da landing.
 - **Terracota escuro** (`acao`): botão principal, links e limite estourado. `acao-hi` é o hover e o foco.
-- **Terracota** (`terracota`): só preenchimento (gráfico, enfeites, bloco final da landing com letra escura). Não usar como fundo de letra creme: o contraste fica abaixo de 4,5:1.
+- **Terracota** (`terracota`): só preenchimento (gráfico, enfeites, bloco final da landing com letra escura) e o nome gigante da landing, que é decorativo. Não usar como fundo de letra creme: o contraste fica abaixo de 4,5:1.
 - **Sálvia** (`green`, `green-dim`, `green-wash`): o que sobrou ou entrou, a leitura do mês e a IA.
 - **Âmbar** (`yellow`): categoria a partir de 80% do limite. **Vermelho** (`red`): saldo negativo, erro e exclusão. **Azul** (`blue`): só o alerta informativo.
 
@@ -76,11 +76,11 @@ Barra lateral de 240px em areia e área principal fluida. A Visão geral tem no 
 
 ## Elevation & Depth
 
-Cartão em repouso não tem sombra nem borda: separa-se pelo tom. Sombra só no que está por cima da página (modais, login, onboarding) e na prévia da abertura da landing.
+Cartão em repouso não tem sombra nem borda: separa-se pelo tom. Sombra só no que está por cima da página (modais, login, onboarding) e, na landing, na tela do app e nas peças que se soltam dela.
 
 ## Shapes
 
-Tudo muito redondo: pílula em botões, campos, itens de menu e barras; 18px em itens de lista; 28px em cartões; 32px em modais. A landing usa círculos grandes como enfeite.
+Tudo muito redondo: pílula em botões, campos, itens de menu e barras; 18px em itens de lista; 28px em cartões; 32px em modais. A landing usa folhas de canto muito redondo que cobrem a seção anterior.
 
 ## Components
 
@@ -94,7 +94,14 @@ Tudo muito redondo: pílula em botões, campos, itens de menu e barras; 18px em 
 
 Uma curva só, `cubic-bezier(0.22, 1, 0.36, 1)`, com 0,15s, 0,22s e 0,4s. Quem pede menos movimento não recebe animação.
 
-**Exceção, só na abertura da landing:** a cena 3D das moedas (cerca de 4 s, feita no Blender) toca uma vez ao abrir a página e para no quadro final. É o único momento encenado do site: responde ao título com os números do mês de demonstração. As barras da landing crescem com a rolagem; nenhuma outra seção tem entrada animada. Barro fosco, terracota para o que saiu e sálvia para o que sobrou, sem brilho.
+**Exceção, só na landing:** o movimento acompanha a rolagem e sempre diz algo sobre o produto.
+
+- **Cena principal:** a tela real do app sai da frente do nome gigante, endireita, e três peças dela pousam na resposta do FinBot. É o único momento em que algo atravessa a página.
+- **Moedas:** a pilha do mês se divide em torres. Barro fosco, terracota para o que saiu e sálvia para o que sobrou, sem brilho.
+- **Passagens:** a folha escura cobre a cena das moedas, a clara cobre a escura, e a chamada final cresce até a largura da tela.
+- **Texto:** as dores acendem linha a linha e os benefícios clareiam ao entrar. O texto nunca depende da animação para existir.
+
+Tudo em CSS, sem JavaScript. Com menos movimento, ou sem suporte do navegador, a página fica parada e completa.
 
 ## Do's and Don'ts
 

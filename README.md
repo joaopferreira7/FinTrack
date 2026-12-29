@@ -52,18 +52,21 @@ O FinTrack é uma aplicação web de controle financeiro pessoal que permite reg
 
 ### Página de apresentação (`/inicio`)
 
-Página de vendas antes do login: abertura com uma prévia do painel, o problema, como o FinTrack resolve, benefícios, planos (o Premium aparece como "Em breve", sem venda), objeções, perguntas frequentes e o convite para criar a conta. O menu do topo leva a "Como funciona", "Planos" e "Dúvidas". O app continua em `/`.
+Página de vendas antes do login. Na cena principal, o nome aparece gigante com a tela real do app na frente; ao rolar, a tela desce e três peças dela (Roupas, Alimentação e Sobrou) se soltam e pousam na resposta do FinBot, cada uma ao lado da frase que a explica. Depois vêm o problema (as moedas do mês se dividem conforme a rolagem), benefícios, quem fez e um exemplo da API, planos (o Premium aparece como "Em breve", sem venda), objeções, perguntas frequentes e o convite para criar a conta. O menu do topo leva a "Como funciona", "Planos" e "Dúvidas". O app continua em `/`.
 
 - Os números vêm de um mês de demonstração: `scripts/seed_demo.py` é a fonte única e grava `app/static/landing/demo.json` (`python scripts/seed_demo.py`; com `--db sqlite:///demo.db` também popula um banco novo, login `demo@fintrack.dev`). Um teste garante que o JSON versionado acompanha o script. As capturas de `docs/img` saem desse mesmo banco (que também traz as recorrências), com o relógio do servidor e do navegador fixado em 28/11/2026 para o painel abrir em novembro, o mês com dados.
 - O texto do alerta exibido na página é o que o `GastoService` gera.
-- A abertura mostra uma cena 3D feita no Blender: a pilha de moedas do mês se divide entre as categorias (cada moeda vale cerca de R$ 100, contada do `demo.json`). A animação é um AVIF que toca uma vez, sem JavaScript; quem pede menos movimento recebe a imagem parada. Se o seed mudar, refaça a cena (precisa do Blender 5.3, do ffmpeg e do Pillow, que não são dependências do app):
+- O texto do FinBot é uma resposta real da IA (Groq) para esse mesmo mês, guardada em `app/landing.py`. A página não chama a IA.
+- A tela do app e as peças são capturas da conta de demonstração, feitas por `python scripts/telas_landing.py`. Os recortes têm as mesmas medidas no script e no `landing.css`: se o painel mudar, ajuste os dois.
+- As moedas são uma cena 3D feita no Blender: a pilha do mês se divide entre as categorias (cada moeda vale cerca de R$ 100, contada do `demo.json`). Os quadros ficam numa folha AVIF que o CSS percorre com a rolagem; quem pede menos movimento recebe a imagem parada. Se o seed mudar, refaça a cena (precisa do Blender 5.3 e do Pillow, que não são dependências do app):
 
   ```bash
   blender -b --factory-startup --python scripts/cena_moedas.py -- quadros/
   python scripts/montar_moedas.py quadros/
   ```
 
-- A prévia do painel, logo abaixo da abertura, é desenhada em HTML com esses números. A imagem de compartilhamento (`app/static/landing/og.png`, 1200×630) é uma captura do topo da página; refaça quando ele mudar.
+- A imagem de compartilhamento (`app/static/landing/og.png`, 1200×630) é uma captura do topo da página; refaça quando ele mudar.
+- O movimento usa animações do CSS ligadas à rolagem (`animation-timeline`). No celular as peças se encaixam sem atravessar a página. Navegador sem esse recurso, ou quem pede menos movimento, vê a mesma página parada e completa.
 - A página não usa JavaScript: é HTML e CSS, dentro da CSP do app.
 
 ---
