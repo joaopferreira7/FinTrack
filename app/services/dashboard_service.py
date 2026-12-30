@@ -6,14 +6,30 @@ Consultas pesadas são delegadas aos repositories (que usam GROUP BY no SQL).
 """
 from __future__ import annotations
 
+from calendar import monthrange
+
 from app.exceptions import NotFoundError
 from app.repositories.alerta import AlertaRepository
 from app.repositories.gasto import GastoRepository
 from app.repositories.receita import ReceitaRepository
+from app.utils import hoje_local
 
 
 def mes_anterior(mes: int, ano: int) -> tuple[int, int]:
     return (12, ano - 1) if mes == 1 else (mes - 1, ano)
+
+
+def dia_de_corte(mes: int, ano: int) -> int | None:
+    """
+    Até que dia comparar com o mês anterior.
+
+    Só o mês em andamento tem corte (hoje): comparar seis dias com um mês
+    inteiro mostrava "▼ 80%" para quem gastava o mesmo de sempre.
+    """
+    hoje = hoje_local()
+    if (mes, ano) != (hoje.month, hoje.year) or hoje.day == monthrange(ano, mes)[1]:
+        return None
+    return hoje.day
 
 
 def variacao_pct(atual: float, anterior: float) -> float | None:
@@ -30,9 +46,9 @@ class DashboardService:
         self._alertas = AlertaRepository()
         self._receitas = ReceitaRepository()
 
-    def _totais(self, usuario_id: int, mes: int, ano: int) -> dict:
-        gastos, qtd = self._gastos.total_e_quantidade(usuario_id, mes, ano)
-        receitas = self._receitas.total_no_periodo(usuario_id, mes, ano)
+    def _totais(self, usuario_id: int, mes: int, ano: int, ate_dia: int | None = None) -> dict:
+        gastos, qtd = self._gastos.total_e_quantidade(usuario_id, mes, ano, ate_dia)
+        receitas = self._receitas.total_no_periodo(usuario_id, mes, ano, ate_dia)
         return {
             "mes": mes, "ano": ano,
             "total_mes": gastos, "quantidade_gastos": qtd,
@@ -49,13 +65,21 @@ class DashboardService:
         anterior = self._totais(usuario_id, *mes_anterior(mes, ano))
         anterior.pop("quantidade_gastos")
 
+        # A variação compara períodos do mesmo tamanho; os totais exibidos são os do mês.
+        corte = dia_de_corte(mes, ano)
+        base_atual, base_anterior = atual, anterior
+        if corte:
+            base_atual    = self._totais(usuario_id, mes, ano, corte)
+            base_anterior = self._totais(usuario_id, *mes_anterior(mes, ano), corte)
+
         return {
             **atual,
             "mes_anterior":      anterior,
             "variacao_pct": {
-                "gastos":   variacao_pct(atual["total_mes"], anterior["total_mes"]),
-                "receitas": variacao_pct(atual["receitas_mes"], anterior["receitas_mes"]),
+                "gastos":   variacao_pct(base_atual["total_mes"], base_anterior["total_mes"]),
+                "receitas": variacao_pct(base_atual["receitas_mes"], base_anterior["receitas_mes"]),
             },
+            "comparacao_ate_dia": corte,
             # GROUP BY no banco — nunca carrega os gastos em memória
             "por_categoria":     self._gastos.resumo_por_categoria(usuario_id, mes, ano),
             "por_dia":           self._gastos.evolucao_diaria(usuario_id, mes, ano),

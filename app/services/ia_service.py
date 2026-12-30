@@ -49,7 +49,7 @@ class IAService:
     def _chamar_groq(self, messages: list[dict], max_tokens: int) -> str:
         api_key = current_app.config.get("GROQ_API_KEY", "")
         if not api_key:
-            return "⚠️ Configure GROQ_API_KEY no arquivo .env para usar análises com IA."
+            return "A análise com IA não está configurada. Defina GROQ_API_KEY no arquivo .env."
 
         try:
             resp = requests.post(
@@ -78,26 +78,26 @@ class IAService:
         except requests.HTTPError as e:
             status = getattr(e.response, "status_code", "?")
             if status == 401:
-                return "❌ Chave de API inválida. Verifique GROQ_API_KEY no .env."
+                return "Chave de API inválida. Avise o administrador."
             if status == 429:
-                return "⏳ Limite de requisições atingido. Tente novamente em instantes."
+                return "Limite de requisições atingido. Tente novamente em instantes."
             if status == 404:
                 # Quase sempre é modelo descontinuado pelo Groq.
                 current_app.logger.error(
                     "Groq 404: o modelo %r não existe mais? Ajuste GROQ_MODEL.",
                     current_app.config["GROQ_MODEL"],
                 )
-                return "❌ O modelo de IA configurado não está disponível. Avise o administrador."
+                return "O modelo de IA configurado não está disponível. Avise o administrador."
             # Não expõe e.response.text — pode conter dados sensíveis
             current_app.logger.error("Groq HTTPError %s", status)
-            return f"❌ Erro na IA (código {status}). Tente novamente."
+            return f"Erro na IA (código {status}). Tente novamente."
 
         except requests.Timeout:
-            return "⏱️ A IA demorou demais para responder. Tente novamente."
+            return "A IA demorou demais para responder. Tente novamente."
 
         except Exception as e:
             current_app.logger.exception("Groq unexpected error: %s", e)
-            return "❌ Não foi possível conectar à IA."
+            return "Não foi possível conectar à IA."
 
     # ── Contexto financeiro ───────────────────────────────
 

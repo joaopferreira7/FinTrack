@@ -1,7 +1,7 @@
 /**
  * Mês/ano de referência.
  *
- * Dashboard, gastos, receitas e IA têm cada um o seu seletor no topo, todos
+ * Painel, gastos, receitas e IA têm cada um o seu seletor no topo, todos
  * mostrando o mesmo período: trocar em um troca em todos e recarrega o que
  * depende dele. Quem se interessa se inscreve em `aoMudarPeriodo`.
  */

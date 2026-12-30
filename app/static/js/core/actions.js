@@ -40,7 +40,8 @@ export function iniciarRoteadorDeAcoes(raiz = document) {
   });
 
   raiz.addEventListener("keydown", (ev) => {
-    if (ev.key !== "Enter" || ev.shiftKey) return;
+    // Tecla presa repete o evento: um Enter, uma ação.
+    if (ev.key !== "Enter" || ev.shiftKey || ev.repeat) return;
     const alvo = ev.target.closest("[data-action-enter]");
     if (alvo) executar(alvo.dataset.actionEnter, alvo, ev);
   });

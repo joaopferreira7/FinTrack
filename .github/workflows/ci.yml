@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: ["main"]
 
+# O token do workflow só precisa ler o código.
+permissions:
+  contents: read
+
 jobs:
   lint:
     runs-on: ubuntu-latest

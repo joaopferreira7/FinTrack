@@ -1,6 +1,6 @@
 <section class="page" id="page-recorrencias" aria-labelledby="titulo-recorrencias">
   <div class="topbar">
-    <h1 class="page-title" id="titulo-recorrencias">Lançamentos Recorrentes</h1>
+    <h1 class="page-title" id="titulo-recorrencias">Recorrentes</h1>
   </div>
 
   <div class="form-card">
@@ -19,18 +19,18 @@
         </div>
         <div class="form-group">
           <label for="rec-desc">Descrição</label>
-          <input type="text" id="rec-desc" maxlength="200" placeholder="Ex: Aluguel">
+          <input type="text" id="rec-desc" data-action-enter="salvar-recorrencia" maxlength="200" placeholder="Ex: Aluguel">
         </div>
       </div>
 
       <div class="u-grid-2">
         <div class="form-group">
           <label for="rec-valor">Valor (R$)</label>
-          <input type="number" id="rec-valor" step="0.01" min="0" inputmode="decimal" placeholder="0,00">
+          <input type="number" id="rec-valor" data-action-enter="salvar-recorrencia" step="0.01" min="0" inputmode="decimal" placeholder="0,00">
         </div>
         <div class="form-group">
           <label for="rec-dia">Dia do mês</label>
-          <input type="number" id="rec-dia" min="1" max="31" step="1" inputmode="numeric" value="5">
+          <input type="number" id="rec-dia" data-action-enter="salvar-recorrencia" min="1" max="31" step="1" inputmode="numeric" value="5">
         </div>
       </div>
 
@@ -39,7 +39,7 @@
         <select id="rec-cat"></select>
       </div>
 
-      <button type="button" class="btn btn-primary" data-action="salvar-recorrencia">✔ Salvar Recorrência</button>
+      <button type="button" class="btn btn-primary" id="btn-salvar-recorrencia" data-action="salvar-recorrencia">Salvar recorrência</button>
     </div>
   </div>
 

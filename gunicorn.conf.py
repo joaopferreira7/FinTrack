@@ -26,5 +26,8 @@ max_requests = 1000
 max_requests_jitter = 100
 
 accesslog = "-"
+# Caminho sem a query string (%(U)s) e sem Referer: o link de redefinição de
+# senha leva o token na URL, e ele não pode ficar gravado em log.
+access_log_format = '%(h)s %(l)s %(u)s %(t)s "%(m)s %(U)s %(H)s" %(s)s %(b)s "%(a)s"'
 errorlog = "-"
 loglevel = os.environ.get("GUNICORN_LOG_LEVEL", "info")

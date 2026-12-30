@@ -14,17 +14,13 @@
 .auth-brand   { text-align: center; }
 .auth-logo    {
   font-family: var(--display);
-  font-size: 36px;
-  font-weight: 800;
-  letter-spacing: -1px;
+  font-size: 40px;
 }
-.auth-logo span { color: var(--green); }
 .auth-tagline { color: var(--muted); font-size: var(--fs-base); margin-top: var(--sp-1); }
 
 .auth-card {
   width: 100%;
   background: var(--bg-card);
-  border: 1px solid var(--border);
   border-radius: var(--r-xl);
   padding: var(--sp-8) var(--sp-7);
   display: flex;
@@ -33,44 +29,118 @@
   box-shadow: var(--shadow-lg);
   animation: slideUp var(--t-base);
 }
-.auth-title  { font-size: var(--fs-xl); font-weight: 700; text-align: center; }
-.auth-erro   { color: var(--red); font-size: 13px; text-align: center; min-height: 18px; }
+.auth-title  { font-size: var(--fs-xl); text-align: center; text-wrap: balance; }
+/* Erro geral (rede, credenciais). Vazio, não deixa o vão de uma linha entre o
+   título e os campos: o -gap cancela o espaço que o flex reservaria. */
+.auth-erro   { color: var(--red); font-size: var(--fs-sm); text-align: center; }
+.auth-erro:empty { margin-top: calc(var(--sp-5) * -1); }
 .auth-sucesso { color: var(--green); }
-.auth-field  { display: flex; flex-direction: column; gap: var(--sp-1); }
-.auth-field label { font-size: 13px; color: var(--muted); }
+.auth-field  { display: flex; flex-direction: column; gap: var(--sp-2); }
+.auth-field label { font-size: var(--fs-base); font-weight: 500; color: var(--text-secondary); }
 .auth-field input {
+  width: 100%;
   padding: var(--sp-3) var(--sp-4);
-  background: var(--bg-hover);
-  border: 1.5px solid var(--border);
-  border-radius: var(--r-md);
-  font-size: var(--fs-base);
-  transition: border-color var(--t-fast);
+  background: var(--field);
+  border: 1.5px solid var(--field-border);
+  border-radius: var(--r-full);
+  font-size: var(--fs-md);   /* 16px: o iOS não dá zoom ao focar */
+  transition: border-color var(--t-fast), box-shadow var(--t-fast);
 }
-.auth-field input:focus { outline: none; border-color: var(--green); }
-.auth-switch { text-align: center; font-size: 13px; color: var(--muted); }
+.auth-field input::placeholder { color: var(--muted); }
+.auth-field input:focus { outline: none; border-color: var(--acao); box-shadow: 0 0 0 3px var(--acao-soft2); }
+.auth-field input[aria-invalid="true"] { border-color: var(--red); }
+.auth-field input[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px var(--red-soft); }
+
+/* Mensagem do campo: some quando vazia, então não ocupa espaço. */
+.auth-campo-erro { color: var(--red); font-size: 14px; line-height: 1.4; }
+.auth-campo-erro:empty { display: none; }
+
+/* Senha com botão de mostrar/ocultar dentro do campo. */
+.auth-senha-linha { position: relative; }
+.auth-senha-linha input { padding-right: 88px; }
+.auth-olho {
+  position: absolute; inset-block: 0; right: 0;
+  min-width: 80px;
+  background: none; border: none;
+  color: var(--acao); font-size: var(--fs-sm); font-weight: 600;
+  border-radius: 0 var(--r-full) var(--r-full) 0;
+}
+.auth-olho:hover { color: var(--acao-hi); }
+.auth-olho:focus-visible { outline: 2px solid var(--acao); outline-offset: -4px; }
+
+/* Requisitos da senha: a lista marca cada um enquanto a pessoa digita. O
+   estado não depende só de cor — o círculo preenchido ganha um visto. */
+.auth-regras { list-style: none; display: flex; flex-wrap: wrap; gap: var(--sp-1) 10px; font-size: 14px; color: var(--muted); }
+.auth-regras li { position: relative; padding-left: 20px; }
+.auth-regras li::before {
+  content: ""; position: absolute; left: 0; top: 50%;
+  width: 14px; height: 14px; margin-top: -7px;
+  border: 1.5px solid var(--field-border); border-radius: 50%;
+  transition: background var(--t-fast), border-color var(--t-fast);
+}
+.auth-regras li[data-ok="true"] { color: var(--text); }
+.auth-regras li[data-ok="true"]::before { background: var(--acao); border-color: var(--acao); }
+.auth-regras li[data-ok="true"]::after {
+  content: ""; position: absolute; left: 5px; top: 50%;
+  width: 4px; height: 8px; margin-top: -6px;
+  border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+
+/* Texto de apoio do cadastro em 14px (o --fs-sm de 13px fica para o resto do app):
+   é onde a pessoa decide entregar o e-mail, e a promessa de privacidade tem de ser legível. */
+.auth-nota { text-align: center; font-size: 14px; color: var(--text-secondary); margin-top: calc(var(--sp-2) * -1); text-wrap: balance; }
+.auth-switch { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 var(--sp-1); font-size: 14px; color: var(--muted); }
 .auth-link {
   background: none;
   border: none;
-  color: var(--green);
-  font-size: 13px;
+  color: var(--acao);
+  font-size: 14px;
   text-decoration: underline;
-  padding: 2px;
+  text-underline-offset: 3px;
+  padding: 0 var(--sp-2);
+  display: inline-flex; align-items: center;
+  min-height: 44px;           /* alvo de toque confortável no celular */
 }
-.auth-link:hover { color: var(--green-hi); }
-.auth-forgot { align-self: flex-end; margin-top: calc(var(--sp-2) * -1); }
+.auth-link:hover { color: var(--acao-hi); }
+.auth-forgot { align-self: flex-end; margin-top: calc(var(--sp-4) * -1); margin-bottom: calc(var(--sp-3) * -1); }
+.auth-volta {
+  display: inline-flex; align-items: center; min-height: 44px;
+  color: var(--acao); font-size: 14px; font-weight: 600; text-underline-offset: 4px;
+}
+.auth-volta:hover { color: var(--acao-hi); }
+
+/* Lado esquerdo (só no app, telas largas): a promessa da página /inicio. */
+.auth-lado { display: none; }
+@media (min-width: 1000px) {
+  .auth-lado {
+    display: flex; flex-direction: column; gap: var(--sp-6);
+    width: 100%; max-width: 440px;
+  }
+  .auth-lado-logo { font-family: var(--display); font-size: var(--fs-xl); color: var(--text); text-decoration: none; }
+  .auth-lado-titulo {
+    font-family: var(--display);
+    font-size: clamp(2.5rem, 4.4vw, 3.5rem); line-height: 1.08; text-wrap: balance;
+  }
+  .auth-lado-lista { list-style: none; border-top: 1px solid var(--border); }
+  .auth-lado-lista li { padding: var(--sp-4) 0; border-bottom: 1px solid var(--border); color: var(--text-secondary); font-size: var(--fs-md); line-height: 1.45; }
+  .auth-lado-link { align-self: flex-start; color: var(--acao); font-weight: 600; text-underline-offset: 4px; }
+  .auth-lado-link:hover { color: var(--acao-hi); }
+  .auth-volta { display: none; }
+  /* Com o lado esquerdo, a marca e o slogan do topo do formulário são redundantes. */
+  .auth-lado ~ .auth-wrapper .auth-brand { display: none; }
+}
 
 /* ── PÁGINA DE IA ── */
 .ia-box {
-  background: var(--bg-card);
-  border: 1px solid var(--green-dim);
+  background: var(--green-wash);
   border-radius: var(--r-lg);
   padding: var(--sp-7);
 }
 .ia-box + .ia-box { margin-top: var(--sp-5); }
 .ia-intro { color: var(--muted); font-size: var(--fs-base); line-height: 1.6; margin-bottom: var(--sp-4); }
-.ia-intro strong { color: var(--green); }
+.ia-intro strong { color: var(--acao); }
 .ia-response {
-  background: var(--bg3);
+  background: var(--bg2);
   border-radius: var(--r-md);
   padding: var(--sp-5);
   font-size: var(--fs-md);
@@ -86,7 +156,7 @@
   display: flex;
   flex-direction: column;
   margin-top: var(--sp-6);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: var(--r-lg);
   overflow: hidden;
 }
@@ -122,7 +192,7 @@
 }
 .chat-user {
   align-self: flex-end;
-  background: var(--green-dim);
+  background: var(--acao-dim);
   color: var(--text);
   border-bottom-right-radius: 2px;
 }
@@ -143,15 +213,15 @@
 .chat-input-row input {
   flex: 1;
   min-width: 0;
-  background: var(--bg2);
-  border: 1px solid var(--border);
-  border-radius: var(--r-sm);
-  padding: 9px 13px;
+  background: var(--field);
+  border: 1.5px solid var(--field-border);
+  border-radius: var(--r-full);
+  padding: 9px var(--sp-4);
   font-size: var(--fs-base);
   outline: none;
   transition: border-color var(--t-fast);
 }
-.chat-input-row input:focus { border-color: var(--green); }
+.chat-input-row input:focus { border-color: var(--acao); }
 .chat-input-row input:disabled { opacity: .5; }
 
 /* ── ALERTAS ── */
@@ -162,12 +232,13 @@
   align-items: flex-start;
   padding: var(--sp-4) var(--sp-5);
   border-radius: var(--r-md);
-  border-left: 4px solid var(--muted);
+  /* A gravidade vem da borda inteira e do tom do fundo, não de uma barra lateral. */
+  border: 1px solid var(--border-strong);
   background: var(--bg-card);
 }
-.alerta-item.critico { border-left-color: var(--red); }
-.alerta-item.aviso   { border-left-color: var(--yellow); }
-.alerta-item.info    { border-left-color: var(--blue); }
+.alerta-item.critico { border-color: var(--red);    background: var(--red-soft); }
+.alerta-item.aviso   { border-color: var(--yellow); background: var(--yellow-soft); }
+.alerta-item.info    { border-color: var(--blue);   background: var(--blue-soft); }
 .alerta-item.lido    { opacity: .45; }
 .alerta-body { flex: 1; min-width: 0; }
 .alerta-msg  { font-size: var(--fs-base); overflow-wrap: anywhere; }
@@ -176,8 +247,7 @@
 /* ── ONBOARDING ── */
 .onboarding-overlay {
   z-index: 1000;
-  background: rgba(0,0,0,.75);
-  backdrop-filter: blur(6px);
+  background: var(--overlay);
 }
 .onboarding-modal {
   width: 100%;
@@ -196,24 +266,20 @@
 }
 .ob-progress-fill {
   height: 100%;
-  background: var(--green);
+  background: var(--acao);
   border-radius: var(--r-full);
   transition: width var(--t-slow);
 }
-.ob-icon  { font-size: 48px; margin-bottom: var(--sp-3); }
-.ob-icon-lg { font-size: 56px; }
-.ob-title { font-size: var(--fs-xl); font-weight: 700; margin-bottom: var(--sp-3); }
+.ob-title { font-size: var(--fs-xl); margin-bottom: var(--sp-3); }
 .ob-desc  { font-size: var(--fs-base); color: var(--text-secondary); line-height: 1.6; margin-bottom: var(--sp-2); }
 .ob-desc-sm { font-size: 13px; color: var(--muted); }
-.ob-desc-italic { font-style: italic; color: var(--muted); }
+.ob-desc-italic { color: var(--muted); }
 
 .ob-options { display: flex; flex-direction: column; gap: var(--sp-3); margin: var(--sp-5) 0; }
 .ob-option {
   display: grid;
-  grid-template-columns: auto 1fr;
-  grid-template-rows: auto auto;
-  column-gap: var(--sp-4);
-  align-items: center;
+  grid-template-columns: 1fr;
+  row-gap: 2px;
   padding: var(--sp-4);
   background: var(--bg-hover);
   border: 1.5px solid var(--border);
@@ -222,9 +288,8 @@
   transition: border-color var(--t-fast), background var(--t-fast);
   width: 100%;
 }
-.ob-option:hover           { border-color: var(--green); background: var(--green-soft); }
-.ob-option.selected        { border-color: var(--green); background: var(--green-soft2); }
-.ob-opt-icon  { grid-row: 1 / 3; font-size: var(--fs-xl); flex-shrink: 0; }
+.ob-option:hover           { border-color: var(--acao); background: var(--acao-soft); }
+.ob-option.selected        { border-color: var(--acao); background: var(--acao-soft2); }
 .ob-opt-label { font-weight: 600; color: var(--text); font-size: var(--fs-base); }
 .ob-opt-desc  { font-size: var(--fs-sm); color: var(--muted); margin-top: 2px; }
 
@@ -244,16 +309,16 @@
   flex: 1;
   min-width: 0;
   padding: var(--sp-3) var(--sp-4);
-  border-radius: var(--r-md);
-  border: 1.5px solid var(--border);
-  background: var(--bg-card);
+  border-radius: var(--r-full);
+  border: 1.5px solid var(--field-border);
+  background: var(--field);
   color: var(--text);
   font-size: 16px;
   font-family: var(--mono);
   outline: none;
   transition: border-color var(--t-fast);
 }
-.ob-salario-input:focus { border-color: var(--green); }
+.ob-salario-input:focus { border-color: var(--acao); }
 .ob-hint { font-size: var(--fs-sm); color: var(--muted); margin-top: var(--sp-2); }
 
 .ob-preview {
@@ -277,16 +342,16 @@
 .ob-limit-row input {
   width: 110px;
   padding: 6px var(--sp-3);
-  border-radius: var(--r-sm);
-  border: 1px solid var(--border);
-  background: var(--bg-card);
+  border-radius: var(--r-full);
+  border: 1.5px solid var(--field-border);
+  background: var(--field);
   color: var(--text);
   font-family: var(--mono);
   font-size: 13px;
   text-align: right;
   outline: none;
 }
-.ob-limit-row input:focus { border-color: var(--green); }
+.ob-limit-row input:focus { border-color: var(--acao); }
 
 @media (max-width: 620px) {
   .onboarding-modal { padding: var(--sp-6) var(--sp-5); }
@@ -301,9 +366,9 @@
 .busca input {
   width: 100%;
   max-width: 420px;
-  background: var(--bg3);
-  border: 1px solid var(--border);
-  border-radius: var(--r-sm);
+  background: var(--field);
+  border: 1.5px solid var(--field-border);
+  border-radius: var(--r-full);
   color: var(--text);
   font-family: var(--sans);
   font-size: var(--fs-base);
@@ -311,7 +376,7 @@
   outline: none;
   transition: border-color var(--t-fast);
 }
-.busca input:focus { border-color: var(--green); }
+.busca input:focus { border-color: var(--acao); }
 
 .lista-rodape {
   display: flex;
@@ -323,7 +388,8 @@
 .lista-rodape:empty { display: none; }
 .lista-contagem { font-size: var(--fs-sm); color: var(--muted); font-family: var(--mono); }
 
-.tag-recorrente { margin-left: var(--sp-2); font-size: var(--fs-sm); cursor: help; }
+.tag-recorrente { margin-left: var(--sp-2); cursor: help; color: var(--muted); display: inline-flex; vertical-align: middle; }
+.tag-recorrente .icone { width: 14px; height: 14px; }
 .gasto-valor.receita-valor { color: var(--green); }
 .item-pausado { opacity: .5; }
 
@@ -352,10 +418,84 @@
 }
 .conta-grid .form-card { max-width: none; }
 .conta-grid input[readonly] { opacity: .6; cursor: not-allowed; }
-.zona-perigo { border-color: color-mix(in srgb, var(--red) 45%, var(--border)); }
+.zona-perigo { border: 1.5px solid color-mix(in srgb, var(--red) 45%, var(--border)); }
 .zona-perigo .chart-title,
 .zona-perigo strong { color: var(--red); }
 #modal-excluir-conta .form-group { text-align: left; margin-bottom: var(--sp-5); }
+
+/* ═══ VISÃO GERAL ═══ */
+#page-dashboard { max-width: 1040px; }
+
+/* Três cartões: o que entrou, o que saiu e o que sobrou (em sálvia). */
+.resumo {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-4);
+}
+.resumo__item { min-width: 0; padding: var(--sp-5) var(--sp-6); background: var(--bg-card); border-radius: var(--r-lg); }
+.resumo__item--saldo { background: var(--green-dim); }
+.resumo__item--saldo:has(.resumo__valor--falta) { background: var(--acao-dim); }
+.resumo__rotulo { font-size: var(--fs-sm); color: var(--muted); font-weight: 500; margin-bottom: var(--sp-2); }
+.resumo__valor { font-family: var(--display); font-size: clamp(22px, 2.6vw, 32px); line-height: 1.2; overflow-wrap: anywhere; }
+.resumo__valor--falta { color: var(--red); }
+/* Antes da primeira resposta: blocos parados (sem loop) no lugar dos valores. */
+.resumo--carregando .resumo__valor { width: 7ch; color: transparent; background: var(--bg3); border-radius: var(--r-sm); }
+.resumo--carregando .resumo__nota  { visibility: hidden; }
+.resumo__nota { font-size: var(--fs-sm); color: var(--muted); margin-top: var(--sp-1); }
+
+.painel-vazio { text-align: center; padding: var(--sp-9) var(--sp-5); }
+.painel-vazio p { color: var(--muted); margin: var(--sp-2) 0 var(--sp-5); }
+.painel-vazio__titulo { font-size: var(--fs-lg); }
+
+/* Leitura do mês: o que os números querem dizer, em uma frase. */
+.leitura-mes {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-4);
+  padding: var(--sp-5) var(--sp-6); margin-bottom: var(--sp-4);
+  background: var(--green-wash); border-radius: var(--r-lg);
+}
+.leitura-mes > div { flex: 1 1 320px; }
+.leitura-mes h2 { font-family: var(--sans); font-size: var(--fs-base); font-weight: 700; margin-bottom: var(--sp-1); }
+
+#d-detalhes > .chart-card + .chart-card { margin-top: var(--sp-4); }
+.bloco-topo { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); }
+.bloco-topo .chart-title { margin-bottom: var(--sp-3); }
+.bloco-nota { font-size: var(--fs-sm); color: var(--muted); margin-bottom: var(--sp-2); }
+.bloco-nota--alerta { color: var(--acao); font-weight: 600; }
+.link-acao {
+  background: none; border: none; padding: var(--sp-1) 0;
+  color: var(--acao); font-size: var(--fs-sm); font-weight: 600;
+  text-decoration: underline; text-underline-offset: 3px; white-space: nowrap;
+}
+.link-acao:hover { color: var(--acao-hi); }
+
+.limites-lista, .ultimos-lista { list-style: none; }
+.limite-item { padding: var(--sp-3) 0; }
+.limite-item__topo { display: flex; justify-content: space-between; gap: var(--sp-3); flex-wrap: wrap; margin-bottom: var(--sp-2); }
+.limite-item__valor { font-size: var(--fs-sm); color: var(--muted); }
+.limite-item__valor strong { color: var(--text); }
+.limite-item .progress-bar { margin-top: 0; }
+.limite-item__estado { font-size: var(--fs-sm); font-weight: 700; margin-top: var(--sp-1); }
+
+.bloco-topo--lista { margin-top: var(--sp-6); }
+.ultimo-item { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3) 0; border-bottom: 1px solid var(--border); }
+.ultimo-item:last-child { border-bottom: 0; }
+.ultimo-item__info { flex: 1; min-width: 0; }
+.ultimo-item__desc { font-weight: 600; overflow-wrap: anywhere; }
+.ultimo-item__meta { font-size: var(--fs-sm); color: var(--muted); }
+.ultimo-item__valor { font-weight: 600; white-space: nowrap; }
+
+@media (max-width: 760px) {
+  .resumo { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
+  .resumo__item { padding: var(--sp-4); }
+  .resumo__item--saldo { grid-column: 1 / -1; }
+  .leitura-mes, #d-detalhes .chart-card { padding: var(--sp-5) var(--sp-4); }
+}
+/* Dois cartões lado a lado numa tela estreita: o valor encolhe para não quebrar no meio. */
+@media (max-width: 420px) {
+  .resumo__item { padding: var(--sp-4) var(--sp-3); }
+  .resumo__valor { font-size: clamp(16px, 4.9vw, 20px); }
+}
 
 /* ═══ MENU "MAIS" (celular) ═══ */
 .menu-mais { display: flex; flex-direction: column; gap: var(--sp-1); }
@@ -375,6 +515,17 @@
   .menu-mais .nav-item span:not(.nav-icon) { display: inline; }
 }
 
+/* O item que acabou de ser salvo: um realce que se apaga sozinho. */
+.gasto-item.item-salvo { animation: item-salvo 2.4s var(--ease); }
+@keyframes item-salvo { 0%, 40% { background: var(--acao-dim); border-color: var(--acao); } }
+/* Sem movimento o realce fica parado até a próxima recarga da lista. */
+@media (prefers-reduced-motion: reduce) {
+  .gasto-item.item-salvo { animation: none; background: var(--acao-dim); border-color: var(--acao); }
+}
+
 /* Negrito vindo da IA (core/dom.js → textoFormatado). */
 .ia-response strong,
-.chat-assistant strong { color: var(--green-hi); font-weight: 700; }
+.chat-assistant strong { color: var(--acao-hi); font-weight: 700; }
+
+/* Amostra da cor de uma categoria (lista de categorias). */
+.cat-cor { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: var(--sp-2); vertical-align: baseline; }

@@ -1,7 +1,7 @@
 {# Mês/ano de referência. Cada tela que depende dele tem o seu; core/periodo.js os mantém iguais. #}
 {% macro seletor_de_periodo(pagina) -%}
 <div class="month-picker">
-      <span aria-hidden="true">📅</span>
+      <span class="month-picker__icone" aria-hidden="true"><svg class="icone"><use href="#i-calendario"></use></svg></span>
       <label class="u-sr-only" for="sel-mes-{{ pagina }}">Mês</label>
       <select id="sel-mes-{{ pagina }}" data-periodo="mes">
         {%- for nome in ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",

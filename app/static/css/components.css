@@ -2,110 +2,35 @@
    COMPONENTES — peças reutilizáveis em mais de uma página.
    ═══════════════════════════════════════════════════════════ */
 
-/* ── CARD DE INDICADOR ── */
-.card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--r-lg);
-  padding: var(--sp-6) var(--sp-5);
-  position: relative;
-  overflow: hidden;
-  transition: border-color var(--t-fast), transform var(--t-fast);
-}
-.card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
-.card::before {
-  content: "";
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 3px;
-  background: var(--muted);
-}
-.card.green::before  { background: var(--green); }
-.card.yellow::before { background: var(--yellow); }
-.card.red::before    { background: var(--red); }
-.card.blue::before   { background: var(--blue); }
-
-.card-label {
-  font-size: var(--fs-xs);
-  color: var(--muted);
-  font-family: var(--mono);
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  margin-bottom: var(--sp-3);
-}
-.card-value {
-  font-size: var(--fs-2xl);
-  font-weight: 800;
-  font-family: var(--mono);
-  letter-spacing: -1px;
-  /* Números longos não podem estourar o cartão. */
-  overflow-wrap: anywhere;
-}
-.card-value.green  { color: var(--green); }
-.card-value.yellow { color: var(--yellow); }
-.card-value.red    { color: var(--red); }
-.card-value.blue   { color: var(--blue); }
-.card-sub { font-size: var(--fs-sm); color: var(--muted); margin-top: var(--sp-1); }
-
 /* ── CARD DE GRÁFICO / PAINEL ── */
 .chart-card {
   background: var(--bg-card);
-  border: 1px solid var(--border);
   border-radius: var(--r-lg);
   padding: var(--sp-6);
 }
 .chart-title {
-  font-size: var(--fs-base);
-  font-weight: 700;
+  font-size: 20px;
   margin-bottom: var(--sp-5);
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  font-family: var(--mono);
 }
 .chart-wrap { position: relative; height: 230px; }
 
-/* ── TABELA DE CATEGORIAS ── */
-.table-scroll { overflow-x: auto; }
-.cat-table { width: 100%; border-collapse: collapse; min-width: 460px; }
-.cat-table th {
-  font-size: var(--fs-xs);
-  color: var(--muted);
-  font-family: var(--mono);
-  text-align: left;
-  padding: 0 var(--sp-3) var(--sp-3);
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
-.cat-table td {
-  padding: var(--sp-3);
-  border-top: 1px solid var(--border);
-  font-size: var(--fs-base);
-  vertical-align: middle;
-}
-.cat-row:hover td { background: var(--bg3); }
-/* Largura fixa: sem isso a coluna absorve toda a sobra e a barra de
-   progresso se estica por meia tela. */
-.cat-uso   { width: 180px; }
-.cat-valor { font-family: var(--mono); }
-
+/* ── BARRA DE USO ── */
 .progress-bar {
-  height: 4px;
+  height: 10px;
   background: var(--bg3);
-  border-radius: 2px;
+  border-radius: var(--r-full);
   overflow: hidden;
   margin-top: 5px;
 }
 .progress-fill {
   height: 100%;
-  border-radius: 2px;
+  border-radius: var(--r-full);
   transition: width var(--t-slow);
 }
 
 /* ── FORMULÁRIOS ── */
 .form-card {
   background: var(--bg-card);
-  border: 1px solid var(--border);
   border-radius: var(--r-lg);
   padding: var(--sp-8) 30px;
   max-width: 560px;
@@ -116,17 +41,16 @@
   font-size: var(--fs-sm);
   color: var(--muted);
   font-family: var(--mono);
-  text-transform: uppercase;
-  letter-spacing: 1px;
+  font-weight: 500;
   margin-bottom: var(--sp-2);
 }
 .form-group input,
 .form-group select,
 .form-group textarea {
   width: 100%;
-  background: var(--bg3);
-  border: 1px solid var(--border);
-  border-radius: var(--r-sm);
+  background: var(--field);
+  border: 1.5px solid var(--field-border);
+  border-radius: var(--r-full);
   color: var(--text);
   font-family: var(--mono);
   font-size: var(--fs-base);
@@ -135,19 +59,19 @@
   transition: border-color var(--t-fast);
 }
 .form-group input:hover,
-.form-group select:hover  { border-color: var(--border-strong); }
+.form-group select:hover  { border-color: var(--text-secondary); }
 .form-group input:focus,
-.form-group select:focus  { border-color: var(--green); }
+.form-group select:focus  { border-color: var(--acao); }
 .form-group select option { background: var(--bg2); }
 .form-group input[type="color"] { padding: 4px; height: 42px; }
 
 /* ── BOTÕES ── */
 .btn {
   padding: var(--sp-3) var(--sp-6);
-  border-radius: var(--r-sm);
-  font-family: var(--sans);
-  font-weight: 700;
+  border-radius: var(--r-full);
+  font-family: var(--display);
   font-size: var(--fs-base);
+  line-height: 1.2;
   border: 1px solid transparent;
   transition: background var(--t-fast), border-color var(--t-fast), transform var(--t-fast);
   display: inline-flex;
@@ -155,11 +79,11 @@
   justify-content: center;
   gap: var(--sp-2);
 }
-.btn:active:not(:disabled) { transform: scale(.98); }
-.btn-primary { background: var(--green); color: #04120c; }
-.btn-primary:hover:not(:disabled) { background: var(--green-hi); }
-.btn-ghost   { background: var(--bg3); color: var(--text); border-color: var(--border); }
-.btn-ghost:hover:not(:disabled) { border-color: var(--green); }
+.btn:active:not(:disabled) { transform: scale(.97); }
+.btn-primary { background: var(--acao); color: var(--bg); }
+.btn-primary:hover:not(:disabled) { background: var(--acao-hi); }
+.btn-ghost   { background: transparent; color: var(--text); border-color: var(--border-strong); }
+.btn-ghost:hover:not(:disabled) { border-color: var(--acao); }
 .btn-danger  { background: var(--red); color: #fff; }
 .btn-danger:hover:not(:disabled) { background: color-mix(in srgb, var(--red) 85%, #fff); }
 .btn-sm    { padding: 6px var(--sp-3); font-size: var(--fs-sm); }
@@ -171,7 +95,7 @@
 .gastos-list { display: flex; flex-direction: column; gap: var(--sp-2); }
 .gasto-item {
   background: var(--bg-card);
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   border-radius: var(--r-md);
   padding: var(--sp-4) var(--sp-5);
   display: flex;
@@ -180,34 +104,29 @@
   transition: border-color var(--t-fast);
 }
 .gasto-item:hover { border-color: var(--border-strong); }
-.gasto-icone { font-size: var(--fs-xl); min-width: 36px; text-align: center; }
+.gasto-icone { font-size: var(--fs-xl); min-width: 36px; text-align: center; display: inline-flex; align-items: center; justify-content: center; }
+.gasto-icone .icone { width: 22px; height: 22px; color: var(--muted); }
 .gasto-info  { flex: 1; min-width: 0; }
 .gasto-desc  { font-size: var(--fs-md); font-weight: 600; overflow-wrap: anywhere; }
 .gasto-meta  { font-size: var(--fs-sm); color: var(--muted); font-family: var(--mono); margin-top: 2px; }
 .gasto-valor {
   font-family: var(--mono);
   font-size: 16px;
-  font-weight: 700;
-  color: var(--red);
+  font-weight: 600;
+  color: var(--text);
   white-space: nowrap;
 }
 .gasto-actions {
   display: flex;
   gap: var(--sp-1);
-  opacity: 0;
-  transition: opacity var(--t-fast);
 }
-.gasto-item:hover .gasto-actions,
-.gasto-item:focus-within .gasto-actions { opacity: 1; }
-
-/* No toque não existe hover: as ações ficam sempre visíveis. */
-@media (hover: none) {
-  .gasto-actions { opacity: 1; }
-}
+/* Remover é discreto na lista; o vermelho aparece ao apontar e na confirmação. */
+.btn-remover:hover:not(:disabled) { border-color: var(--red); color: var(--red); }
 
 /* ── ESTADO VAZIO ── */
 .empty { text-align: center; padding: var(--sp-9) var(--sp-5); color: var(--muted); }
-.empty-icon { font-size: 48px; margin-bottom: var(--sp-3); }
+.empty-icon { margin-bottom: var(--sp-3); }
+.empty-icon .icone { width: 32px; height: 32px; }
 .empty-text { font-size: var(--fs-md); }
 
 /* ── CARREGANDO ── */
@@ -215,7 +134,7 @@
   display: inline-block;
   width: 16px; height: 16px;
   border: 2px solid var(--border);
-  border-top-color: var(--green);
+  border-top-color: var(--acao);
   border-radius: 50%;
   animation: spin .7s linear infinite;
   vertical-align: middle;
@@ -236,11 +155,15 @@
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
 .skeleton-row { height: 62px; border-radius: var(--r-md); margin-bottom: var(--sp-2); }
 
+/* Recarregando com conteúdo na tela. O atraso evita esmaecer em cargas rápidas. */
+[aria-busy="true"][inert] { opacity: .6; transition: opacity var(--t-base) .15s; }
+
 /* ── TOAST ── */
 #toast {
+  text-wrap: balance;              /* não separa "R$" do valor no fim da linha */
   position: fixed;
   bottom: var(--sp-7); right: var(--sp-7);
-  background: var(--bg3);
+  background: var(--green-wash);
   border: 1px solid var(--green);
   color: var(--green);
   padding: var(--sp-3) var(--sp-5);
@@ -255,28 +178,24 @@
   transition: transform var(--t-base), opacity var(--t-base);
 }
 #toast.show  { transform: translateY(0); opacity: 1; }
-#toast.error { border-color: var(--red); color: var(--red); }
+#toast.error { background: var(--bg2); border-color: var(--red); color: var(--red); }
 
 @media (max-width: 620px) {
   #toast { bottom: calc(var(--bottombar-h) + var(--sp-3)); right: var(--sp-3); left: var(--sp-3); }
-
-  /* Dois cartões por linha: o valor em 28px quebrava no meio ("R$ 3.500 / ,00"). */
-  .card { padding: var(--sp-4); }
-  .card-value { font-size: var(--fs-lg); letter-spacing: -.5px; overflow-wrap: break-word; }
 
   /* Item em duas linhas: descrição inteira em cima, valor e ações embaixo.
      Numa linha só a descrição ficava espremida até quebrar sílaba a sílaba. */
   .gasto-item { flex-wrap: wrap; row-gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); }
   .gasto-info { flex: 1 1 calc(100% - 56px); }
   .gasto-valor { margin-left: 52px; font-size: var(--fs-md); }
-  .gasto-actions { margin-left: auto; opacity: 1; }
+  .gasto-actions { margin-left: auto; }
 }
 
 /* ── MODAIS ── */
 .modal-overlay {
   display: none;
   position: fixed; inset: 0;
-  background: rgba(0,0,0,.7);
+  background: var(--overlay);
   z-index: 500;
   align-items: center;
   justify-content: center;
@@ -285,7 +204,6 @@
 .modal-overlay.open { display: flex; }
 .modal {
   background: var(--bg-card);
-  border: 1px solid var(--border);
   border-radius: var(--r-xl);
   padding: 30px;
   width: 460px;
@@ -295,11 +213,11 @@
   box-shadow: var(--shadow-lg);
   animation: slideUp var(--t-base);
 }
-.modal-title   { font-size: var(--fs-lg); font-weight: 700; margin-bottom: var(--sp-5); }
+.modal-title   { font-size: var(--fs-lg); margin-bottom: var(--sp-5); }
 .modal-actions { display: flex; gap: var(--sp-3); }
 
 @keyframes slideUp {
-  from { opacity: 0; transform: translateY(24px); }
+  from { opacity: 0; transform: translateY(8px); }
   to   { opacity: 1; transform: none; }
 }
 
@@ -310,15 +228,12 @@
   padding: var(--sp-8) 30px var(--sp-7);
 }
 .delete-icon {
-  width: 64px; height: 64px;
-  border-radius: 50%;
-  background: var(--red-soft);
-  border: 2px solid color-mix(in srgb, var(--red) 30%, transparent);
   display: flex; align-items: center; justify-content: center;
-  font-size: var(--sp-7);
-  margin: 0 auto var(--sp-5);
+  color: var(--red);
+  margin: 0 auto var(--sp-4);
 }
-.delete-title     { font-size: var(--fs-lg); font-weight: 700; margin-bottom: var(--sp-2); }
+.delete-icon .icone { width: 32px; height: 32px; }
+.delete-title     { font-size: var(--fs-lg); margin-bottom: var(--sp-2); }
 .delete-subtitle  { font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: var(--sp-2); }
 .delete-item-name {
   font-size: 13px;

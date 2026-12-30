@@ -136,7 +136,7 @@ class GastoService:
         """Mensagem e severidade do alerta, ou None se o consumo ainda é normal."""
         if pct >= CAT_ALERTA_PCT_CRITICO:
             return (
-                f"{cat.icone} Limite ESTOURADO em {cat.nome}! "
+                f"{cat.icone} Limite estourado em {cat.nome}. "
                 f"{formatar_moeda(total)} de {formatar_moeda(limite)} ({pct:.0f}%)",
                 "critico",
             )

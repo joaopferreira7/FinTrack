@@ -8,7 +8,7 @@ import { falhaAoCarregar, toast } from "../core/ui.js";
 const MSG_MAX_LEN   = 1000;   // espelha IA_MSG_MAX_LEN no backend
 const HIST_MAX_MSGS = 20;     // 10 turnos — o que a API considera
 
-const SAUDACAO = "👋 Olá! Sou o FinBot, seu assistente financeiro. "
+const SAUDACAO = "Olá, sou o FinBot, seu assistente financeiro. "
                + "Posso analisar seus gastos, responder dúvidas e dar dicas personalizadas. "
                + "Como posso ajudar?";
 
@@ -29,9 +29,9 @@ export function limparAnalise() {
 export async function analisarMes(btn) {
   const caixa   = $("ia-response");
   const periodo = queryPeriodo();
-  mostrarCarregando(caixa, "Analisando seus gastos com IA...");
+  mostrarCarregando(caixa, "Analisando seus gastos…");
 
-  await comBotaoOcupado(btn, "⏳ Analisando...", async () => {
+  await comBotaoOcupado(btn, "Analisando…", async () => {
     try {
       const dados = await apiJson(`${API}/ia/analisar`, {
         method: "POST",
@@ -48,12 +48,12 @@ export async function analisarMes(btn) {
 
 export async function pedirDica(btn) {
   const caixa = $("ia-response");
-  mostrarCarregando(caixa, "Buscando uma dica...");
+  mostrarCarregando(caixa, "Buscando uma dica…");
 
-  await comBotaoOcupado(btn, "⏳ Buscando...", async () => {
+  await comBotaoOcupado(btn, "Buscando…", async () => {
     try {
       const dados = await apiJson(`${API}/ia/dica`);
-      render(caixa, textoFormatado(`💡 ${dados.dica || "Sem resposta."}`));
+      render(caixa, textoFormatado(dados.dica || "Sem resposta."));
     } catch (e) {
       falhaAoCarregar(e, "a dica");
       caixa.classList.add("u-hidden");
@@ -106,7 +106,7 @@ export async function enviarMensagemChat() {
     historico.push({ role: "assistant", content: resposta });
     if (historico.length > HIST_MAX_MSGS) historico = historico.slice(-HIST_MAX_MSGS);
   } catch {
-    adicionarMensagem("assistant", "❌ Erro ao conectar com a IA.");
+    adicionarMensagem("assistant", "Não foi possível falar com a IA agora.");
   } finally {
     aguardando.remove();
     campo.disabled = false;

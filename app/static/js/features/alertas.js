@@ -1,34 +1,42 @@
 /** Alertas de limite: listagem, marcar como lido e limpeza. */
 
 import { API, apiFetch, apiJson, mensagemErro } from "../core/api.js";
-import { $, el, emptyState, render, skeleton } from "../core/dom.js";
+import { $, aguardarCarga, el, emptyState, render } from "../core/dom.js";
 import { fmtDatetime, fmtMesAno } from "../core/format.js";
 import { falhaAoCarregar, toast } from "../core/ui.js";
 import { atualizarBadgeAlertas } from "./dashboard.js";
 
 const TIPOS_CONHECIDOS = new Set(["critico", "aviso", "info"]);
 
+// Alertas da última carga. null antes da primeira: até lá nada conta como novo.
+let conhecidos = null;
+
+/** Recarrega a lista e devolve os alertas não lidos que surgiram desde a carga anterior. */
 export async function carregarAlertas() {
   const lista = $("alertas-list");
-  render(lista, skeleton(3));
+  aguardarCarga(lista, 3);
 
   let alertas;
   try {
     alertas = await apiJson(`${API}/dashboard/alertas`);
   } catch (e) {
     falhaAoCarregar(e, "seus alertas");
-    render(lista, emptyState("⚠️", "Não foi possível carregar os alertas"));
-    return;
+    render(lista, emptyState("alerta", "Não foi possível carregar os alertas"));
+    return [];
   }
+
+  const novos = conhecidos ? alertas.filter((a) => !a.lido && !conhecidos.has(a.id)) : [];
+  conhecidos = new Set(alertas.map((a) => a.id));
 
   atualizarBadgeAlertas(alertas.filter((a) => !a.lido).length);
 
   if (!alertas.length) {
-    render(lista, emptyState("✅", "Nenhum alerta por aqui"));
-    return;
+    render(lista, emptyState("ok", "Nenhum alerta por aqui"));
+    return novos;
   }
 
   render(lista, alertas.map(linhaAlerta));
+  return novos;
 }
 
 /** Quando o alerta saiu e de qual mês ele fala (alertas antigos não guardam o mês). */
@@ -53,7 +61,7 @@ function linhaAlerta(alerta) {
     item.append(el("button", {
       class: "btn btn-ghost btn-sm",
       type:  "button",
-      text:  "✓ Lido",
+      text:  "Marcar como lido",
       data:  { action: "marcar-alerta-lido", id: alerta.id },
     }));
   }

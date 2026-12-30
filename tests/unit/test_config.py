@@ -65,3 +65,39 @@ class TestEnvVazia:
         finally:
             monkeypatch.undo()
             importlib.reload(config)
+
+
+class TestConfigFalhaFechada:
+    """Configuração errada tem de impedir a subida, nunca cair em desenvolvimento."""
+
+    @pytest.fixture
+    def producao(self, monkeypatch):
+        monkeypatch.setenv("FLASK_ENV", "production")
+        monkeypatch.setenv("DATABASE_URL", "postgresql://u:s@db/f")
+        monkeypatch.setenv("SECRET_KEY", "a" * 64)
+        monkeypatch.setenv("JWT_SECRET_KEY", "b" * 64)
+        return monkeypatch
+
+    def test_producao_com_segredos_fortes_sobe_sem_debug(self, producao):
+        from config import get_config
+        cfg = get_config()
+
+        assert cfg.DEBUG is False
+        assert cfg.JWT_SECRET_KEY == "b" * 64
+
+    @pytest.mark.parametrize("chave", ["SECRET_KEY", "JWT_SECRET_KEY"])
+    @pytest.mark.parametrize("valor", ["curta", "jwt-dev-insecure-key",
+                                       "TROQUE-POR-CHAVE-ALEATORIA-FORTE"])
+    def test_producao_recusa_segredo_fraco(self, producao, chave, valor):
+        from config import get_config
+        producao.setenv(chave, valor)
+
+        with pytest.raises(OSError, match=chave):
+            get_config()
+
+    def test_ambiente_desconhecido_nao_vira_desenvolvimento(self, monkeypatch):
+        from config import get_config
+        monkeypatch.setenv("FLASK_ENV", "prodution")
+
+        with pytest.raises(OSError, match="prodution"):
+            get_config()

@@ -132,6 +132,13 @@ class TestModoProducao:
         assert "secreta" not in str(exc.value)
 
 
+def test_smtp_fora_do_ar_nao_revela_que_o_email_existe(db, usuario, modo_producao):
+    """E-mail cadastrado e não cadastrado precisam terminar do mesmo jeito."""
+    with patch("app.services.auth_service.mail.send", side_effect=OSError("recusada")):
+        assert AuthService().solicitar_reset(usuario.email) is None
+        assert AuthService().solicitar_reset("ninguem@exemplo.com") is None
+
+
 class TestFluxoCompleto:
 
     def test_solicitar_reset_dispara_o_envio(self, db, usuario, config):

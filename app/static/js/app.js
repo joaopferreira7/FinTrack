@@ -47,7 +47,8 @@ registrarAcoes({
   "registrar":          ()    => auth.registrar($("btn-registrar")),
   "form-registro":      ()    => auth.mostrarFormRegistro(),
   "form-login":         ()    => auth.mostrarFormLogin(),
-  "logout":             ()    => auth.logout(),
+  "alternar-senha":     (btn) => auth.alternarSenha(btn),
+  "logout":            ()    => auth.logout(),
   "abrir-esqueci":      ()    => auth.abrirEsqueciSenha(),
   "fechar-esqueci":     ()    => auth.fecharEsqueciSenha(),
   "enviar-reset":       ()    => auth.enviarLinkReset($("btn-enviar-reset")),
@@ -55,24 +56,26 @@ registrarAcoes({
   // Navegação
   "mostrar-pagina":     (btn) => { fecharModal("modal-mais"); mostrarPagina(btn.dataset.page); },
   "abrir-mais":         ()    => abrirModal("modal-mais"),
+  // Atalhos dentro das telas: navegam sem virar "item de menu ativo".
+  "ir-para":            (btn) => mostrarPagina(btn.dataset.page),
 
   // Gastos
-  "salvar-gasto":       (btn) => gastos.registrarGasto(btn),
-  "abrir-edicao":       (btn) => gastos.abrirEdicao(btn),
-  "salvar-edicao":      (btn) => gastos.salvarEdicao(btn),
+  "salvar-gasto":       ()    => gastos.registrarGasto($("btn-salvar-gasto")),
+  "abrir-edicao":       (btn) => { gastos.abrirEdicao(btn); alertas.carregarAlertas(); },
+  "salvar-edicao":      ()    => gastos.salvarEdicao($("btn-salvar-edicao")),
   "exportar-gastos":    (btn) => gastos.exportarGastos(btn),
 
   // Receitas
   "salvar-receita":         ()    => receitas.registrarReceita($("btn-salvar-receita")),
   "abrir-edicao-receita":   (btn) => receitas.abrirEdicao(btn),
-  "salvar-edicao-receita":  (btn) => receitas.salvarEdicao(btn),
+  "salvar-edicao-receita":  ()    => receitas.salvarEdicao($("btn-salvar-edicao-receita")),
   "exportar-receitas":      (btn) => receitas.exportarReceitas(btn),
 
   // Recorrências
-  "salvar-recorrencia":     (btn) => recorrencias.criarRecorrencia(btn),
+  "salvar-recorrencia":     ()    => recorrencias.criarRecorrencia($("btn-salvar-recorrencia")),
   "alternar-recorrencia":   (btn) => recorrencias.alternarRecorrencia(btn),
   "abrir-edicao-recorrencia":  (btn) => recorrencias.abrirEdicao(btn),
-  "salvar-edicao-recorrencia": (btn) => recorrencias.salvarEdicao(btn),
+  "salvar-edicao-recorrencia": ()    => recorrencias.salvarEdicao($("btn-salvar-edicao-recorrencia")),
 
   // Minha conta
   "salvar-nome":             ()    => conta.salvarNome($("btn-salvar-nome")),
@@ -89,7 +92,7 @@ registrarAcoes({
   // Categorias
   "abrir-modal-categoria": ()    => categorias.abrirModalCategoria(),
   "abrir-edicao-categoria": (btn) => categorias.abrirEdicaoCategoria(btn),
-  "salvar-categoria":      (btn) => categorias.salvarCategoria(btn),
+  "salvar-categoria":      ()    => categorias.salvarCategoria($("btn-salvar-categoria")),
 
   // Alertas
   "marcar-alerta-lido": (btn) => alertas.marcarAlertaLido(btn),
@@ -116,11 +119,14 @@ registrarAcoes({
 
 /* ── Ligações entre módulos ────────────────────────────── */
 
-// Um gasto alterado muda os totais e pode gerar alerta.
-const recarregarResumo = () => Promise.all([
-  dashboard.carregarDashboard(),
-  alertas.carregarAlertas(),
-]);
+// Um gasto alterado muda os totais e pode gerar alerta. Devolve os alertas novos.
+const recarregarResumo = async () => {
+  const [, novos] = await Promise.all([
+    dashboard.carregarDashboard(),
+    alertas.carregarAlertas(),
+  ]);
+  return novos;
+};
 gastos.aoMudarGastos(recarregarResumo);
 receitas.aoMudarReceitas(() => dashboard.carregarDashboard());
 // Limite, ícone ou exclusão de categoria aparecem no resumo e nos gastos.
@@ -138,10 +144,11 @@ aoMudarPeriodo(() => {
 
 onboarding.aoConcluirOnboarding(() => dashboard.carregarDashboard());
 auth.aoEntrar(() => iniciarAplicacao());
+auth.iniciarFormulariosDeAuth();
 
 // Logout ou sessão recusada: recarrega, para nada sobrar para o próximo login.
 aoPerderSessao(() => voltarAoLogin());
-aoFalharRede(()   => toast("❌ Sem conexão com o servidor.", true));
+aoFalharRede(()   => toast("Sem conexão com o servidor.", true));
 
 // Quem salva algo não trata a falha do refresh (429, 5xx): sem isto o botão
 // só voltaria ao normal, sem dizer nada. falhaAoCarregar ignora sessão perdida.
@@ -151,6 +158,9 @@ window.addEventListener("unhandledrejection", (ev) => {
 
 // Cada página recarrega os próprios dados ao virar a ativa.
 registrarPagina("dashboard",  dashboard.carregarDashboard);
+// Quem vai anotar um gasto começa já no primeiro campo. Os alertas são renovados
+// aqui (e ao abrir a edição) para que só o que surgir depois seja atribuído ao gasto.
+registrarPagina("registrar",  () => { $("f-desc").focus(); alertas.carregarAlertas(); });
 registrarPagina("gastos",     gastos.carregarGastos);
 registrarPagina("alertas",    alertas.carregarAlertas);
 registrarPagina("categorias", categorias.carregarListaCategorias);
@@ -199,6 +209,8 @@ document.addEventListener("DOMContentLoaded", () => {
     iniciarAplicacao();
   } else {
     mostrarTelaAuth();
+    // A landing (/inicio) aponta para "/#criar-conta": abre direto no cadastro.
+    if (window.location.hash === "#criar-conta") auth.mostrarFormRegistro();
   }
   mostrarAvisoPendente();
 });

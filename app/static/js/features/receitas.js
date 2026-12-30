@@ -1,7 +1,7 @@
 /** Receitas: listagem, criação, edição, exclusão e exportação. */
 
 import { API, apiFetch, mensagemErro } from "../core/api.js";
-import { $, comBotaoOcupado, el } from "../core/dom.js";
+import { $, comBotaoOcupado, el, icone } from "../core/dom.js";
 import { baixarArquivo } from "../core/download.js";
 import { fmtDate, fmtMoeda, hojeISO } from "../core/format.js";
 import { criarListaPaginada } from "../core/lista.js";
@@ -37,11 +37,11 @@ export const carregarReceitas = () => lista.recarregar();
 export const ligarBuscaReceitas = () => lista.ligarBusca();
 
 function linhaReceita(receita) {
-  return el("div", { class: "gasto-item" },
-    el("span", { class: "gasto-icone", text: "💰" }),
+  return el("div", { class: "gasto-item", data: { item: receita.id } },
+    el("span", { class: "gasto-icone" }, icone("carteira")),
     el("div", { class: "gasto-info" },
       el("div", { class: "gasto-desc", text: receita.descricao },
-        receita.recorrencia_id ? el("span", { class: "tag-recorrente", title: "Lançamento recorrente", text: "🔁" }) : null,
+        receita.recorrencia_id ? el("span", { class: "tag-recorrente", title: "Lançamento recorrente" }, icone("repetir")) : null,
       ),
       el("div", { class: "gasto-meta", text: fmtDate(receita.data) }),
     ),
@@ -50,7 +50,7 @@ function linhaReceita(receita) {
       el("button", {
         class: "btn btn-ghost btn-sm",
         type:  "button",
-        text:  "✏",
+        icone: "lapis",
         "aria-label": `Editar ${receita.descricao}`,
         data: {
           action:      "abrir-edicao-receita",
@@ -61,9 +61,9 @@ function linhaReceita(receita) {
         },
       }),
       el("button", {
-        class: "btn btn-danger btn-sm",
+        class: "btn btn-ghost btn-sm btn-remover",
         type:  "button",
-        text:  "🗑",
+        icone: "lixeira",
         "aria-label": `Remover ${receita.descricao}`,
         data: { action: "abrir-exclusao", id: receita.id, label: receita.descricao, tipo: "receita" },
       }),
@@ -78,13 +78,14 @@ export function prepararFormulario() {
   if (campoData && !campoData.value) campoData.value = hojeISO();
 }
 
+/** Devolve o registro salvo, ou null (e o aviso) quando a API recusa. */
 async function enviar(url, metodo, payload) {
   const resp = await apiFetch(url, { method: metodo, body: JSON.stringify(payload) });
   if (!resp.ok) {
     toast(mensagemErro(await resp.json().catch(() => ({})), "Erro ao salvar"), true);
-    return false;
+    return null;
   }
-  return true;
+  return resp.json().catch(() => ({}));
 }
 
 export async function registrarReceita(btn) {
@@ -98,9 +99,11 @@ export async function registrarReceita(btn) {
     return;
   }
 
-  await comBotaoOcupado(btn, "⏳ Salvando...", async () => {
-    if (!await enviar(`${API}/receitas/`, "POST", payload)) return;
-    toast("✔ Receita registrada!");
+  await comBotaoOcupado(btn, "Salvando…", async () => {
+    const salva = await enviar(`${API}/receitas/`, "POST", payload);
+    if (!salva) return;
+    lista.destacar(salva.id);
+    toast("Receita registrada");
     $("r-desc").value  = "";
     $("r-valor").value = "";
     $("r-desc").focus();
@@ -125,9 +128,11 @@ export async function salvarEdicao(btn) {
     valor:     parseFloat($("edit-r-valor").value),
     data:      $("edit-r-data").value,
   };
-  await comBotaoOcupado(btn, "⏳ Salvando...", async () => {
-    if (!await enviar(`${API}/receitas/${$("edit-r-id").value}`, "PUT", payload)) return;
-    toast("✔ Receita atualizada!");
+  await comBotaoOcupado(btn, "Salvando…", async () => {
+    const id = $("edit-r-id").value;
+    if (!await enviar(`${API}/receitas/${id}`, "PUT", payload)) return;
+    lista.destacar(id);
+    toast("Receita atualizada");
     fecharModal("modal-edit-receita");
     await Promise.all([carregarReceitas(), _aposMudanca()]);
   });
@@ -143,7 +148,7 @@ export async function excluirReceita(id) {
 }
 
 export async function exportarReceitas(btn) {
-  await comBotaoOcupado(btn, "⏳", async () => {
+  await comBotaoOcupado(btn, "Baixando…", async () => {
     try {
       await baixarArquivo(`${API}/receitas/exportar?${filtros(lista.termo())}`, "receitas.csv");
     } catch (e) {
